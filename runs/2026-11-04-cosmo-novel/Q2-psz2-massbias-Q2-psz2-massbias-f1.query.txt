@@ -1,0 +1,21 @@
+I read your answer in detail. The headline (1-b) = 0.62 is not yet the quantity I asked for, because the completeness was never actually folded in, and several inputs are inconsistent. Please redo the inference as follows.
+
+1. Fold in the completeness for real. You fetched C(Y500, theta500) at q>6 but then used a hard mass threshold and estimated the effect of completeness ("moves up by ~0.03-0.05").
+   - Compute N_det(z) = integral of dN/dM dz times C(Y500(M,z; 1-b), theta500(M,z)) times the cosmology-mask area, in code. Use the Planck Y-M scaling relation Y500 proportional to [(1-b) M500]^1.79 E(z)^(2/3) D_A^-2 (Planck 2015 XXIV eq. 7, normalisation Y* = 10^-0.19 arcmin^2 at 6e14 Msun) and theta500 from M500 and z. The HMF dN/dM can come from predict_cluster_counts_lcdm run in thin mass bins, or your own Tinker08.
+   - Then fit (1-b) by maximising the Poisson likelihood of observed N(z) at fixed CMB cosmology. Add log-normal scatter sigma_lnY = 0.127 (Planck value) as a second version.
+
+2. Use the right sample and area. You used the 1093-object union catalogue over 34,487 deg^2. The selection function you fetched is for the MMF3 cosmology sample (q > 6, cosmology mask, f_sky ~ 0.65, ~439 clusters). Restrict the catalogue to that sample, using q/SNR and the cosmology-sample flag if present in describe_catalog_columns, and use the matching area.
+
+3. Get the units consistent. predict_cluster_counts_lcdm takes h (default 0.7, masses in h70 units), but your CMB cosmology has h = 0.6736 and you didn't pass h. Re-run with h = 0.6736, Omega_m = 0.3152, ns = 0.9649, sigma8 = 0.8111, and state whether the catalogue M500 is h70.
+
+4. The physical-plausibility argument conflates two different things.
+   - Hydrostatic bias is M_HE/M_true from non-thermal pressure and temperature structure.
+   - The emulator's feedback-induced Y suppression at fixed true mass changes the Y-M normalisation. In the count likelihood it is degenerate with (1-b), but it is not the same physics.
+   - Re-derive the "plausibility" with a clear decomposition: (1-b)_eff = (1-b)_HE x [Y_feedback/Y_ref]^(1/1.79). Read Y suppression at R500 from the emulator's CYP/CPP for weak/fiducial/strong feedback at the PSZ2 median mass and z ~ 0.2, and check the profile units and normalisation with describe_parameters.
+   - Then ask: given (1-b)_HE ~ 0.8-0.85 from non-thermal pressure in simulations, what range of (1-b)_eff does the emulator's feedback range produce? Does it reach your fitted value?
+
+5. Joint uncertainty. Give (1-b) with the Poisson error from the likelihood plus the error from the CMB sigma8 uncertainty (scan sigma8 within 0.8111 +/- 0.006 and Omega_m +/- 0.0073). Treat the published Planck 2015 0.58 +/- 0.04, CCCP, WtG and CMB-lensing numbers strictly as comparisons.
+
+6. Redshift dependence. Fit (1-b) separately for z < 0.2 and z > 0.2. A mass- or z-dependent bias is the frequently proposed loophole, so report whether the data prefer it.
+
+Give the final (1-b) with all errors, the N(z) observed vs predicted plot with completeness applied, and a one-paragraph verdict.

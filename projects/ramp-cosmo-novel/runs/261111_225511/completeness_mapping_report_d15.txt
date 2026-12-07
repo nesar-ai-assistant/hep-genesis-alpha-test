@@ -1,0 +1,193 @@
+PSZ2 completeness-mapped M500(z) at C>=0.8 and N_obs counts  (d-15)
+==============================================================================
+
+Output directory: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_225511
+Inputs: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_225511/psz2_completeness_q6_MMF3_cosmology.csv  (960 rows, q>=6 MMF3 cosmology 65% sky)
+        /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_225511/clusters_psz2_cosmo_q6.csv  (492 objects, COSMO q>=6)
+
+1. Method - completeness to Y500_80
+------------------------------------------------------------------------------
+The PSZ2 completeness C(Y500,theta500) is tabulated on a 32(theta) x30(Y)
+grid for q>=6 (MMF3 cosmology mask, 65% sky; Planck PSZ2 FITS tail via
+fetch_cluster_selection_function dataset=psz2 variant=MMF3_cosmology).
+For each theta500 bin the Y500 where C=0.8 is found by linear
+interpolation vs Y500: Y_thr(theta)=interp(C=0.8, C_grid, Y_grid).
+The distribution of Y_thr(theta) across 32 theta bins gives median
+and 16th/84th percentiles (scatter from angular-size dependence).
+
+Columns identified: theta500_arcmin, Y500_arcmin2, completeness
+Grid: 32 theta in [0.94,35.3] arcmin, 30 Y in [0.00011,0.072] arcmin2
+Theta unique: 32 values
+Y_thr per theta (linear C vs Y): min 0.0006892 max 0.008827 arcmin2
+Median Y500_80 = 0.00128293 arcmin2
+Mean   Y500_80 = 0.0022824 arcmin2
+16th percentile = 0.000764506 arcmin2
+84th percentile = 0.00400535 arcmin2
+Scatter (84-16)/2 ~ 0.00162 arcmin2 (~126.3% of median)
+
+2. Y-M mapping to M500(z)
+------------------------------------------------------------------------------
+Planck 2015 XXVII Y-M relation (Eq.7-8, Arnaud+10):
+  Y500[arcmin2] = Y_star * (M500/6e14 Msun)^alpha * E(z)^beta
+                  * D_A(z)^-2 * (180*60/pi)^2   [sr -> arcmin2]
+  with Y_star=2.42e-05 Mpc2 (physical), alpha=1.79, beta=0.66
+  h=0.6736, H0=67.36 km/s/Mpc, Om0=0.315, Ol0=0.685, FlatLambdaCDM
+  SR_TO_ARCMIN2=(180*60/pi)^2=1.181810e+07
+Inversion:
+  M500(z) = 6e14 Msun * [ Y_thr * D_A(z)^2 / (Y_star*SR_TO_ARCMIN2)
+                          / E(z)^beta ]^(1/alpha)
+D_A(z) and E(z) from astropy FlatLambdaCDM(H0=67.36, Om0=0.315) if
+available, else c/H0* int dz/E(z)/(1+z) (c=299792.458 km/s).
+E(z)=sqrt(Om0*(1+z)^3+Ol0).  Cosmology: Planck 2018 best-fit.
+No (1-b) correction applied at this stage (M500 is hydrostatic);
+M_true = M_HE/(1-b).  Scatter sigma_lnY~0.2 omitted.
+
+M500(z) thresholds at C=0.8 (median Y500_80):
+     z     E(z)   D_A[Mpc] M500_thr[1e14 Msun]
+--------------------------------------------------
+  0.10   1.0508      394.9               4.82
+  0.20   1.1087      705.7               9.05
+  0.30   1.1735      951.6              12.38
+  0.40   1.2447     1146.8              14.92
+  0.50   1.3222     1301.6              16.81
+  0.60   1.4054     1424.4              18.17
+  0.70   1.4942     1521.2              19.12
+  0.80   1.5881     1597.2              19.75
+  1.00   1.7903     1701.5              20.28
+
+This table is also saved as completeness_M500_z_mapping_d15.csv/.json
+(columns z,E_z,D_A_Mpc,M500_thresh_1e14; json holds params and median Y500).
+
+3. Comparison to fixed mass cuts
+------------------------------------------------------------------------------
+Fixed cuts often used for theory counts: 5,6,8e14 Msun (single threshold).
+True PSZ2 C>=0.8 threshold rises with z due to D_A^2/E(z)^beta:
+
+    z   M_thr     /5     /6     /8    8_comp?
+--------------------------------------------------
+ 0.10    4.82   0.96   0.80   0.60        yes
+ 0.20    9.05   1.81   1.51   1.13         NO
+ 0.30   12.38   2.48   2.06   1.55         NO
+ 0.40   14.92   2.98   2.49   1.86         NO
+ 0.50   16.81   3.36   2.80   2.10         NO
+ 0.60   18.17   3.63   3.03   2.27         NO
+ 0.70   19.12   3.82   3.19   2.39         NO
+ 0.80   19.75   3.95   3.29   2.47         NO
+ 1.00   20.28   4.06   3.38   2.53         NO
+
+Saved as completeness_vs_fixed_cuts.csv (columns z,E_z,D_A_Mpc,
+M500_thresh_1e14,fixed_5e14,6,8,thresh_over_*,is_8_complete,comment).
+
+Key finding: M_thr(0.1)=4.82 <6, M_thr(0.2)=9.05 >8, so 8e14 is BELOW
+completeness at z>0.2.  Using 8e14 as a single cut includes incomplete
+low-significance objects; predicted counts from a complete halo mass
+function will overestimate the incompleteness correction.  Hence
+N_obs/N_pred at 8e14 is an UPPER LIMIT (the denominator misses
+selection scatter/ Eddington bias; observed counts are incomplete
+above 8e14 at z>0.2, so the ratio overestimates the true completeness-
+corrected agreement).  This is noted explicitly for cosmology inference.
+
+At z=0.1 the 5e14 cut is close to completeness (4.82e14), at z=0.2
+even 8e14 is already 12% below threshold (9.05/8=1.13), at z=0.5
+threshold is 16.8e14 (>2x the 8e14 cut).  A single fixed cut cannot
+reproduce the z-dependent selection; folding the full C(Y,theta) grid
+with Y-M scatter is required for rigorous counts.
+
+4. Rescaled catalogs and N_obs counts
+------------------------------------------------------------------------------
+Hydrostatic bias: M_HE = (1-b) * M_true  =>  M_true = M_obs/(1-b).
+Five cases: (1-b)=0.58,0.62,0.65,0.80,0.83:
+  (1-b)=0.58 factor=1.7241 -> clusters_psz2_cosmo_q6_1b058.csv
+  (1-b)=0.62 factor=1.6129 -> clusters_psz2_cosmo_q6_1b062.csv
+  (1-b)=0.65 factor=1.5385 -> clusters_psz2_cosmo_q6_1b065.csv
+  (1-b)=0.80 factor=1.2500 -> clusters_psz2_cosmo_q6_1b080.csv
+  (1-b)=0.83 factor=1.2048 -> clusters_psz2_cosmo_q6_1b083.csv
+
+Existing 0.62/0.65/0.80 catalogs (from rescaled_psz2_counts) are
+reused/verifed; missing 0.58/0.83 created as M_true=M_obs/(1-b) from
+clusters_psz2_cosmo_q6.csv (492 objects); errors scaled same factor.
+
+N_obs above fixed cuts and above M500(z) (linear interp thresh vs z):
+   (1-b)   factor  N_5e14  N_6e14  N_8e14    N_Mz   N_tot
+------------------------------------------------------------
+    0.58   1.7241     418     390     301     201     492
+    0.62   1.6129     409     373     271     160     492
+    0.65   1.5385     401     359     255     139     492
+    0.80   1.2500     351     285     152      61     492
+    0.83   1.2048     337     270     138      57     492
+
+N_obs_Mz is count of M_true >= M500_thresh(z) where M500_thresh(z)
+is linear interpolation of the Table 2 median mapping (0.1-1.0) with
+flat extrapolation outside (z<0.1 uses 4.82 at 0.1, z>1.0 uses 20.28).
+This is the completeness-selected observed sample (C>=0.8).
+Saved as rescaled_counts_d15.csv (columns one_minus_b,factor,
+N_obs_5e14,N_obs_6e14,N_obs_8e14,N_obs_Mz,N_total).
+
+Observed Nz histograms for Mz threshold (z bins 0-1 step 0.1):
+ z_low z_high  z_cen   M_thr  1b058 1b062 1b065 1b080 1b083
+----------------------------------------------------------------------
+  0.00   0.10   0.05    4.82     60    49    45    29    26 
+  0.10   0.20   0.15    6.94     73    63    55    21    21 
+  0.20   0.30   0.25   10.71     50    36    28     9     8 
+  0.30   0.40   0.35   13.65      9     6     6     2     2 
+  0.40   0.50   0.45   15.86      6     5     4     0     0 
+  0.50   0.60   0.55   17.49      3     1     1     0     0 
+  0.60   0.70   0.65   18.65      0     0     0     0     0 
+  0.70   0.80   0.75   19.43      0     0     0     0     0 
+  0.80   0.90   0.85   19.88      0     0     0     0     0 
+  0.90   1.00   0.95   20.14      0     0     0     0     0 
+
+Saved as observed_Nz_Mz_d15.csv (z_low,z_high,z_center,M_thr_1e14,
+N_Mz per (1-b)).  Totals match N_obs_Mz above (e.g. (1-b)=0.62 =>160,
+0.58=>201, 0.65=>139, 0.80=>61, 0.83=>57).  The Mz selection peaks at
+z~0.1-0.3 and vanishes at z>0.6, reflecting the rising M_thr.
+
+5. Interpretation - 8e14 upper limit
+------------------------------------------------------------------------------
+Because M_thr(z=0.2)=9.05e14 >8e14, any fixed 8e14 analysis includes
+objects below the C=0.8 completeness.  The observed N_obs(8e14) is
+therefore contaminated by incompleteness: not every halo above 8e14
+is detected, especially at z>0.2 where threshold exceeds the cut.
+Consequently N_obs/N_pred at 8e14 (where N_pred is complete halo
+counts above 8e14) OVERSTIMATES the true selection-corrected ratio;
+it is an upper limit to the cosmological agreement.  A proper
+comparison folds C(Y,theta) with Y-M scatter and Eddington bias,
+or uses the Mz threshold defined here for a complete subsample.
+
+Caveats
+------------------------------------------------------------------------------
+- Theta dependence ignored: median Y_thr used, ignoring C(Y,theta)
+  covariance; self-consistent C(Y(M,z),theta(M,z))=0.8 gives lower
+  M_thr at low z (6.72 vs 4.82 at z=0.1 when solved jointly) and is
+  ~15% uncertain from theta handling (see completeness_M500_mapping.txt).
+- Scatter sigma_lnY~0.2 and relativistic corrections omitted; Eddington
+  bias broadens selection by ~10-20% in mass.
+- (1-b) rescaling assumes mass-independent bias; true bias may vary
+  with mass/redshift and includes selection effects.
+- Flat extrapolation outside z=[0.1,1.0] is used for clusters with z<0.1
+  or z>1.0 (few in PSZ2).
+
+References
+------------------------------------------------------------------------------
+Planck Collab. XXVII 2016 A&A 594 A27 (PSZ2 completeness, MMF3 mask)
+Planck 2015 XXVII / Arnaud et al. 2010 A&A 517 A92 (Y-M relation)
+Planck 2015 XX / Planck 2013 XX Eq.10 (Y_star=1.0e-4*(M/3e14)^1.79)
+Planck 2018 VI (cosmology h=0.6736 Om=0.315)
+Planck 2018 Mass bias discussion: (1-b)~0.58-0.83 range tested here
+
+Files in output_dir
+------------------------------------------------------------------------------
+ completeness_M500_z_mapping_d15.csv  z,E_z,D_A_Mpc,M500_thresh_1e14 (9 rows)
+ completeness_M500_z_mapping_d15.json  params + median Y500 (Y_star,alpha,beta, etc)
+ completeness_vs_fixed_cuts.csv  comparison to 5/6/8e14 (9 rows)
+ rescaled_counts_d15.csv  N_obs for 5 (1-b) cases
+ observed_Nz_Mz_d15.csv  Nz histograms for Mz threshold (10 bins)
+ completeness_mapping_report_d15.txt  this report
+ clusters_psz2_cosmo_q6_1b058.csv  rescaled catalog (492 rows)
+ clusters_psz2_cosmo_q6_1b062.csv  rescaled catalog (492 rows)
+ clusters_psz2_cosmo_q6_1b065.csv  rescaled catalog (492 rows)
+ clusters_psz2_cosmo_q6_1b080.csv  rescaled catalog (492 rows)
+ clusters_psz2_cosmo_q6_1b083.csv  rescaled catalog (492 rows)
+
+All files written exclusively to out directory (rerunnable: pip install -e .
+then python -m ramp_cosmo_novel.completeness_mapped_counts_d15 --out <dir>).

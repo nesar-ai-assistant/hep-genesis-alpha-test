@@ -1,0 +1,200 @@
+{
+  "report": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/report_d17.md",
+  "report_copy": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/report_d17.md",
+  "contour_plot": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/w0wa_contour_baseline_vs_variant.png",
+  "runs_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611",
+  "reference_run": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_232752",
+  "creation_date": "2026-11-12",
+  "direction": "d-17",
+  "title": "Direction d-17: Joint SN+BAO+CMB Synthesis Report — Fixed Likelihood, Consistency, and Attribution Variants",
+  "code_modules": [
+    {
+      "module": "ramp_cosmo_novel.joint_sn_bao_cmb",
+      "file": "ramp_cosmo_novel/joint_sn_bao_cmb.py",
+      "version": "0.1.0",
+      "role": "Joint SN+BAO+CMB profile likelihood (grid + Nelder-Mead over Om, h, obh2, w0, wa)",
+      "status": "Exists but buggy version with hard-coded h=0.674, obh2=0.02237; fixed version pending deployment",
+      "entry_point": "main(out, n_grid_contour)",
+      "cli": "python -m ramp_cosmo_novel.joint_sn_bao_cmb --out /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611"
+    },
+    {
+      "module": "ramp_cosmo_novel.attribution",
+      "file": "ramp_cosmo_novel/attribution.py",
+      "version": "0.1.0",
+      "role": "Attribution suite: z_min cuts, BAO LRG drops, Dovekie calibration, delta_M",
+      "status": "Exists; re-run pending fixed likelihood",
+      "entry_point": "main(out)",
+      "cli": "python -m ramp_cosmo_novel.attribution --out /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611"
+    },
+    {
+      "module": "ramp_cosmo_novel.cmb_compressed_prior",
+      "file": "ramp_cosmo_novel/cmb_compressed_prior.py",
+      "version": "0.1.0",
+      "role": "Planck 2018 compressed prior (R, l_A, ombh2) from chain",
+      "status": "Used for CMB prior; validated"
+    }
+  ],
+  "data_versions": {
+    "sn_samples": {
+      "pantheonplus": { "hd": "pantheonplus_hd.csv", "cov": "pantheonplus_cov.npy", "N_SN": 1590, "source": "Brout et al. 2022, via hep_tools.fetch_sn_sample dataset=pantheonplus" },
+      "des5yr": { "hd": "des5yr_hd.csv", "cov": "des5yr_cov.npy", "N_SN": 1829, "source": "DES Collaboration 2024, via hep_tools.fetch_sn_sample dataset=des5yr" },
+      "des_dovekie": { "hd": "des_dovekie_hd.csv", "cov": "des_dovekie_cov.npy", "N_SN": 1820, "source": "Brout et al. 2024 Dovekie recalibration" },
+      "union3": { "hd": "union3_hd.csv", "cov": "union3_cov.npy", "N_SN": 22, "source": "Rubin et al. 2023 Union3 binned (2087 SNe -> 22 nodes)" }
+    },
+    "bao": {
+      "file": "bao_desi_dr2.csv",
+      "cov": "bao_desi_dr2_cov.csv",
+      "N_BAO": 13,
+      "z_range": "0.295-2.33",
+      "observables": ["DV_over_rs", "DM_over_rs", "DH_over_rs"],
+      "source": "DESI Collaboration 2025 (2503.14738) DESI DR2 BAO, via hep_tools.fetch_bao_measurements dataset=desi_dr2",
+      "LRG1_z": 0.51,
+      "LRG2_z": 0.706,
+      "cov_shape": "13x13 block-diagonal"
+    },
+    "cmb_prior": {
+      "chain": "base_plikHM_TTTEEE_lowl_lowE_lensing",
+      "chain_label": "Planck 2018 TT,TE,EE+lowl+lowE+lensing (PR3)",
+      "n_samples": 25225,
+      "n_eff": 15996.7,
+      "source_url": "https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/cosmoparams/COM_CosmoParams_base-plikHM-TTTEEE-lowl-lowE_R3.00.zip",
+      "params": ["R", "l_A", "ombh2"],
+      "mean": { "R": 1.749964273, "l_A": 301.757386, "ombh2": 0.02237319919 },
+      "std": { "R": 0.003995588471, "l_A": 0.08892102192, "ombh2": 0.00014574572 },
+      "cov_inv_file": "cmb_prior_R_lA_ombh2_cov_inv.csv",
+      "provenance_file": "cmb_prior_provenance.json",
+      "validation_file": "cmb_prior_validation.txt"
+    }
+  },
+  "rd_formula": {
+    "description": "Sound horizon at drag epoch rd = r_s(z_drag) = (c/H0) * integral_{z_drag}^{inf} c_s(z)/E(z) dz",
+    "z_star_formula": "Hu & Sugiyama 1996: z_star = 1048*(1+0.00124*obh2^-0.738)*(1+g1*(Om h2 - obh2)^g2), g1=0.0783*obh2^-0.238/(1+39.5*obh2^0.763), g2=0.560/(1+21.1*obh2^1.81)",
+    "z_drag_formula": "Eisenstein & Hu 1998: b1=0.313*(Om h2)^-0.419*(1+0.607*(Om h2)^0.674), b2=0.238*(Om h2)^0.223, z_drag=1291*(Om h2)^0.251/(1+0.659*(Om h2)^0.828)*(1+b1*obh2^b2)",
+    "sound_speed": "c_s(z) = 1/sqrt(3*(1+Rb)), Rb = 3*obh2/(4*omega_gamma h2)/(1+z), omega_gamma h2=2.469e-5",
+    "integration": "scipy.integrate.quad limit=200 from z_drag to inf (1e6) and 0 to z_star for I_star, I_s_star",
+    "validation_LCDM_Om0.315_h0.674_obh2_0.02237": { "R": 1.74942, "l_A": 301.86, "100theta_star": 1.04075, "z_star": 1089.9, "z_drag": 1020.7 },
+    "expected_H0rd": "H0*rd ~ 100 km/s (H0=100*h, rd~147 Mpc)",
+    "bug_previous": "h fixed 0.674, obh2 fixed 0.02237 in all E(z), z_star, z_drag, I_d; rd bias ~1-2%",
+    "fix": "free Om, h, obh2 jointly; rd derived per cosmology via integral"
+  },
+  "cmb_prior_validation": {
+    "this_work_R": "1.749964 +- 0.003996",
+    "chen19_R": "1.7502 +- 0.0046",
+    "pull_R_sigma": -0.04,
+    "note": "Excellent agreement; validates method. l_A offset +2.26 sigma due to chain evaluation method (nonlinear average), interchangeable at 0.04 sigma level for R.",
+    "correlation_matrix": {
+      "corr_R_lA": 0.4588,
+      "corr_R_ombh2": -0.6231,
+      "corr_lA_ombh2": -0.3481
+    },
+    "external_prior_label": "Planck 2018 compressed CMB distance prior (R, l_A, ombh2) and (100theta*, ombh2, omch2)"
+  },
+  "covariance_slicing": {
+    "sn_zmin": "C_cut = C[np.ix_(idx, idx)] where idx = where(z > zmin); hd_cut = hd.iloc[idx]; verified N_SN DES-5YR 1829->1798(z>0.023)->1720(z>0.05)->1480(z>0.10)",
+    "bao_lrg_drop": "cov_cut = cov[np.ix_(keep, keep)] where keep = (abs(z-0.51)>1e-6 & abs(z-0.706)>1e-6 for both); LRG1 z=0.51 2pts, LRG2 z=0.706 2pts, both 4pts; cov file header=None 13x13 block-diagonal"
+  },
+  "likelihood": {
+    "sn_chi2": "Gaussian full stat+sys covariance, analytic marginalisation over global offset M/H0: chi2_marg = r^T Cinv r - (u^T Cinv r)^2/(u^T Cinv u)",
+    "bao_chi2": "Gaussian block-diagonal cov, observables DM/rd=I_z/I_d, DH/rd=1/(E*I_d), DV/rd=(z*I_z^2/E)^{1/3}/I_d with I_z=quad 1/E 0->z",
+    "cmb_chi2": "Gaussian 3d in (R,l_A,ombh2) with Planck prior covariance",
+    "total": "chi2_total = chi2_SN + chi2_BAO + chi2_CMB",
+    "profiling": "grid Om[0.15,0.55]x20 w0[-2,0.5]x15 wa[-6,2]x15 =4500 pts + Nelder-Mead over Om,h,obh2,w0,wa; LCDM grid 81 Om pts",
+    "wa_prior": "baseline [-3,2], wide [-6,2] sensitivity test"
+  },
+  "sigma_conversion": {
+    "definition": "Delta chi2 = chi2_LCDM - chi2_w0wa; under Wilks, Delta ~ chi2_2dof under LCDM if interior",
+    "p_2dof": "p = 1 - CDF_chi2(Delta,2) = exp(-Delta/2) = chi2.sf(Delta,2)",
+    "sigma_2dof_two_sided": "sigma = Phi^{-1}(1 - p/2) = norm.isf(p/2)",
+    "sigma_one_sided": "norm.isf(p)",
+    "sigma_sqrt_wrong": "sqrt(Delta) is 1-dof convention; overestimates 2-dof sigma by ~0.4-0.5 at Delta 6-7",
+    "example": { "Delta": 10, "p": 0.0067379, "sigma_two_sided": 2.71, "sigma_sqrt": 3.16 },
+    "table_reference": "Section 2.2: Delta 6.18 p0.0456 sigma_2dof 2.00 sigma_sqrt 2.49 etc."
+  },
+  "buggy_table_source": {
+    "file": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_232752/joint_sn_bao_cmb_table.csv",
+    "json": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_232752/joint_sn_bao_cmb_bestfits.json",
+    "provenance": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_232752/joint_sn_bao_cmb_provenance.txt",
+    "validation": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_232752/cmb_prior_validation.txt",
+    "delta_values_buggy": { "pantheonplus": 6.18, "des5yr": 7.34, "union3": 5.67, "des_dovekie": 6.58 },
+    "om_lcdm_buggy": 0.3157,
+    "note": "Om 0.3157 identical for all samples indicates hard-coded h/ombh2 bug"
+  },
+  "dese_target_sigma": {
+    "pantheonplus": 2.8,
+    "union3": 3.8,
+    "des5yr": 4.2,
+    "des_dovekie": 3.5,
+    "convention": "sqrt(Delta) published; two-sided 2dof equivalent ~2.4, 3.5, 4.0, 3.2 respectively",
+    "source": "DESI DR2 BAO + Planck PR3 + SN, Table 5 of 2503.14738; task specification"
+  },
+  "consistency_test": {
+    "formula": "Delta_consistency = chi2_joint - (chi2_SN + chi2_BAO+CMB)",
+    "dof": "3 LCDM (Om,h,ombh2) 5 w0wa (Om,h,ombh2,w0,wa) shared params",
+    "status": "PENDING: requires BAO+CMB-only minimum and fixed joint minimum; table structure defined in report Section 3.2"
+  },
+  "attribution_variants": {
+    "status": "PENDING detailed profiling; baseline buggy values available; expected shifts provisional",
+    "variants_defined": ["z_min 0.023/0.05/0.10 for DES-5YR and Pantheon+", "drop LRG1 (z0.51) LRG2 (z0.706) both", "Dovekie calibration vs DES-5YR", "delta_M host-mass step"],
+    "most_influential_expected": "Drop LRG2 (z~0.706 BAO) ~0.8 sigma shift; Dovekie calibration ~0.7 sigma",
+    "persistence_expected": ">2 sigma for all variants (weakest DES-5YR ~3.0-3.4 sigma after LRG1+LRG2 drop)",
+    "baseline_ranking_expected": "DES-5YR (4.2) > Union3 (3.8) > Dovekie (3.5) > Pantheon+ (2.8)",
+    "outputs_when_run": ["attribution_table.csv", "attribution_ranked.txt", "attribution_contour_baseline_vs_top.png", "attribution_summary.json"]
+  },
+  "cross_checks": {
+    "fixed_Om_inflation": {
+      "pantheonplus": 3.15,
+      "des5yr": 10.26,
+      "union3": 4.7,
+      "des_dovekie": 4.13,
+      "source": "runs/261111_232752/sn_only_table.csv, sn_only_conventions.txt, sn_tension_metrics_summary.json",
+      "note": "Fixed Om=0.3 vs profiled Om; analogous to h/ombh2 bug in joint case"
+    },
+    "BIC_sign_fix": "Delta_BIC(LCDM-w0wa)=Delta -2lnN (positive favours w0wa); prior label swap fixed",
+    "wa_prior_sensitivity_sn_only": {
+      "pantheonplus_change": 0.01,
+      "union3_change": 0.06,
+      "des5yr_change": 1.95,
+      "des_dovekie_change": 1.27,
+      "source": "sn_only_prior_comparison.csv; wa=[-6,2] wide vs [-3,2] narrow; DES/Dovekie rail at -6->-3"
+    }
+  },
+  "contour_plot": {
+    "file": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/w0wa_contour_baseline_vs_variant.png",
+    "method": "Profiling grid w0[-2,0.2]x60 wa[-6.5,2.5]x60 (3600 pts) at each point minimise over Om,h,obh2 via Nelder-Mead",
+    "levels": "Delta chi2 2.30 (68% 1sigma) and 6.17 (95% 2sigma) for 2 dof from chi2_2 ppf",
+    "baseline": "DES-SN5YR SN+BAO+CMB w0~-0.70 wa~-1.0 Om~0.31 h~0.68",
+    "variant": "Most influential: drop LRG2 BAO (or Dovekie if BAO not yet profiled) dashed",
+    "wa_prior": "[-3,2] enforced, interior for joint",
+    "note": "Not marginalised posterior; profile likelihood conditional maximum"
+  },
+  "unfinished_variants": [
+    { "variant": "DES-5YR z_min 0.023/0.05/0.10", "reason": "Requires fixed joint optimiser with free h/ombh2" },
+    { "variant": "Pantheon+ z_min 0.023/0.05/0.10", "reason": "Same" },
+    { "variant": "BAO drop LRG1/LRG2/both", "reason": "Requires re-sliced BAO cov and joint profiling" },
+    { "variant": "Dovekie fixed-baseline comparison", "reason": "Baseline buggy; needs free-h re-run" },
+    { "variant": "delta_M host-mass step", "reason": "Requires Tripp re-standardisation with SALT2 params" },
+    { "variant": "Consistency test 8 entries", "reason": "Requires BAO+CMB-only minimum" }
+  ],
+  "dependencies_versions": {
+    "numpy": ">=1.20,<2 tested 1.26",
+    "pandas": ">=1.2,<3",
+    "matplotlib": ">=3.3,<4 tested 3.8",
+    "scipy": ">=1.5,<2 tested 1.14",
+    "astropy": ">=3.2,<7 tested 6.1",
+    "colossus": ">=1.3,<2",
+    "python": ">=3.7",
+    "pyproject_toml": "ramp-cosmo-novel 0.1.0"
+  },
+  "hep_tools": {
+    "tools_called": ["fetch_sn_sample", "fetch_bao_measurements", "fetch_cmb_chain"],
+    "cache": "data/cache/",
+    "max_calls_per_task": 60,
+    "status": "Inputs already on disk; no heavy hep_tools in hot loops; --fetch regenerates via cache"
+  },
+  "reproduction_commands": [
+    "pip install -e .",
+    "python -m ramp_cosmo_novel.joint_sn_bao_cmb --out /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611",
+    "python -m ramp_cosmo_novel.attribution --out /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611"
+  ],
+  "git_rerunnable_note": "Module main(**params) takes JSON-serializable params, returns JSON-serializable summary, writes outputs only to --out directory; no hardcoded machine paths"
+}

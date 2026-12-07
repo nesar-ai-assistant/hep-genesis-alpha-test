@@ -1,0 +1,22 @@
+You stopped after two coding passes with no results, and nothing from my previous message was answered. Please continue, splitting the work into small, separate coding tasks so none hits the time limit. The per-SN SALT2 tables and summaries are already in runs/261111_222442 (pantheonplus_salt2_params.csv, des5yr_salt2_params.csv).
+
+Task 1, bootstrap errors.
+- Write one script that fits Tripp (alpha, beta, gamma, M, sigma_int) by maximum likelihood with the full per-SN (mB, x1, c) covariance and bias corrections, same as standardize_sn_salt2.
+- Run it on Pantheon+ (excluding calibrators) and on DES-SN5YR for the splits z<0.1 and z>0.1.
+- Use 200 bootstrap resamples per split.
+- Output a CSV of each parameter with its bootstrap error, plus Delta gamma and Delta beta with their significances.
+- Keep it under 10 minutes: vectorise, or use scipy.optimize with a good starting point.
+
+Task 2, gamma(z).
+- Use the same script on 5 bins: 0.01-0.05, 0.05-0.1, 0.1-0.3, 0.3-0.6, >0.6. Report gamma_i with errors and a weighted fit of gamma0 + gamma1*z.
+
+Task 3, DES contamination.
+- List the columns of des5yr_salt2_params.csv. If there is a P(Ia) column, re-fit z>0.1 for P>0.5 and P>0.9.
+- Count HOST_LOGMASS values at or below 0, or sentinel values, and re-fit without them.
+
+Task 4, end-to-end Omega_m.
+- Build mu(z) with (a) global parameters, (b) gamma(z), (c) beta split at z = 0.1.
+- Fit flat LCDM Omega_m on a 1D grid using diagonal errors plus sigma_int, with M marginalised analytically.
+- Report Omega_m for (a), (b), (c), the differences, and the bootstrap error on each difference (reuse the resamples).
+
+Then give the verdict: a 95% upper limit on |Delta Omega_m| from z-dependent standardisation, compared with the 0.03-0.05 SN-BAO gap. Also give Omega_m(a) from your own pipeline next to the released Hubble-diagram value, so the pipeline offset is visible.

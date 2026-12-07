@@ -845,3 +845,22 @@ Clean run — no flags.
 
 Clean run — no flags.
 
+
+## 2026-12-07-v054-smoke-smoke — 4 pass / 0 flagged
+
+Clean run — no flags.
+
+
+## 2026-12-07-v054-core-core — 10 pass / 0 flagged
+
+Clean run — no flags.
+
+
+## 2026-12-07-v054-cosmo-cosmo — 11 pass / 1 flagged
+
+### K10-gaia — Gaia: CMD + tool discovery
+
+- rc=0, duration=245.5s, note: traceback present (run may have continued)
+
+- transcript: runs/2026-12-07-v054-cosmo-cosmo/cases/K10-gaia.out
+

@@ -1,0 +1,78 @@
+Redshift trend fit ratio(z)=r0*(1+z)^beta with intrinsic scatter
+======================================================================
+
+Inputs:
+  SPTxPSZ2: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_225511/xmatch_planck_psz2__spt-sz.csv (N=81)
+  ACTxPSZ2: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_225511/xmatch_planck_psz2__act_dr6.csv (N=386)
+  Definitions: ratio = M500_b/M500_a = SPT/PSZ2 or ACT/PSZ2
+               z = z_a (PSZ2), ln_ratio = log(ratio)
+               sigma_meas = sqrt(sigma_a^2+sigma_b^2) where sigma = 0.5*(err_lo+err_hi)/M500
+  Model: ln_ratio = ln(r0) + beta*ln(1+z), var = sigma_ln^2 + sigma_meas^2
+  MLE: minimize -lnL, bounds sigma_ln>0, bootstrap N=500 (seed 42)
+
+Fit results:
+----------------------------------------------------------------------
+  SPT full (N=81)              r0=1.381±0.122  beta=-0.412±0.285  sigma_ln=0.186±0.027  beta significance=-1.45σ  NLL=1.8
+                         r0 16/84%: [1.277, 1.515]  beta 16/84%: [-0.710, -0.163]
+  SPT cut snr>7 & snr>7        r0=1.376±0.132  beta=-0.336±0.344  sigma_ln=0.142±0.039  beta significance=-0.98σ  NLL=-7.1
+                         r0 16/84%: [1.280, 1.520]  beta 16/84%: [-0.738, -0.114]
+  ACT full (N=386)             r0=1.305±0.058  beta=-0.361±0.152  sigma_ln=0.266±0.016  beta significance=-2.38σ  NLL=151.0
+                         r0 16/84%: [1.249, 1.367]  beta 16/84%: [-0.514, -0.206]
+  ACT cut snr>7 & snr>7        r0=1.419±0.090  beta=-0.307±0.229  sigma_ln=0.240±0.029  beta significance=-1.34σ  NLL=43.0
+                         r0 16/84%: [1.338, 1.513]  beta 16/84%: [-0.556, -0.093]
+
+Beta significance assessment:
+  SPT full: marginal trend (1.4σ); cut: no significant trend (<1σ)
+  ACT full: moderate trend (2.4σ); cut: marginal trend (1.3σ)
+
+Trend persistence statement (explicit):
+----------------------------------------------------------------------
+  SPT: No significant redshift trend in either full (-1.45σ) or cut (-0.98σ) sample -- trend absent, hence trivially persistent in null result.
+  ACT: Redshift trend WEAKENS after cut -- full -2.38σ (β=-0.36) drops to -1.34σ (β=-0.31) but retains sign; suggests selection contributes but may not fully explain.
+
+  Overall: Redshift trend is marginal/weakened after SNR>7 cuts -- see per-survey statements above; significance drops in at least one sample, indicating selection effects contribute but a residual trend cannot be ruled out at current sample size.
+
+Binned median ratios vs z (full samples):
+----------------------------------------------------------------------
+  SPT full:
+    z=[0.0,0.2) N= 14  median=1.547±0.160  mean=1.446  p16/84=[1.262,1.610]
+    z=[0.2,0.4) N= 41  median=1.209±0.060  mean=1.276  p16/84=[1.174,1.279]
+    z=[0.4,0.6) N= 23  median=1.031±0.105  mean=1.092  p16/84=[0.988,1.177]
+    z=[0.6,1.2) N=  3  median=1.258±0.173  mean=1.253  p16/84=[1.002,1.501]
+  ACT full:
+    z=[0.0,0.2) N=125  median=1.377±0.053  mean=1.404  p16/84=[1.308,1.410]
+    z=[0.2,0.4) N=188  median=1.199±0.037  mean=1.179  p16/84=[1.160,1.229]
+    z=[0.4,0.6) N= 63  median=1.257±0.065  mean=1.214  p16/84=[1.195,1.331]
+    z=[0.6,1.2) N= 10  median=1.183±0.120  mean=1.240  p16/84=[1.103,1.298]
+
+Binned vs significance (full):
+  SPT PSZ2 q:
+    [4.5,6.0) N= 33  median=1.168±0.078
+    [6.0,7.0) N= 12  median=1.263±0.109
+    [7.0,8.0) N=  7  median=1.153±0.117
+    [8.0,15.0) N= 21  median=1.285±0.070
+  ACT PSZ2 q:
+    [4.5,6.0) N=164  median=1.154±0.049
+    [6.0,7.0) N= 65  median=1.314±0.077
+    [7.0,8.0) N= 38  median=1.161±0.087
+    [8.0,15.0) N= 98  median=1.374±0.043
+  SPT ext SNR:
+    [4.5,5.0) N=  4  median=0.832±0.126
+    [5.0,7.0) N= 17  median=0.995±0.089
+    [7.0,9.0) N= 17  median=1.279±0.096
+    [9.0,25.0) N= 37  median=1.291±0.064
+  ACT ext SNR:
+    [4.5,5.0) N=  8  median=0.628±0.261
+    [5.0,7.0) N= 56  median=0.851±0.057
+    [7.0,9.0) N= 45  median=0.842±0.056
+    [9.0,25.0) N=213  median=1.314±0.038
+
+Figures:
+  d13_ratio_vs_z_spt.png  -- SPT ratio vs z with best-fit
+  d13_ratio_vs_z_act.png  -- ACT ratio vs z
+  d13_ratio_vs_significance.png -- 2-panel significance dependence
+
+Data provenance:
+  SPT 81 matches: crossmatch_catalogs radius 3' max_dz 0.1 (tc-261111_2-w1-d-10-54 median PSZ2/SPT 0.827 => SPT/PSZ2 ~1.21) [SPT-SZ 677 x PSZ2 1653]
+  ACT 386 matches: same (tc-261111_2-w1-d-10-55 median PSZ2/ACT 0.798 => ACT/PSZ2 ~1.25) [ACT DR6 10040 x PSZ2 1653]
+  Cached in data/cache/crossmatch_catalogs-*.json and data/xmatch_*.csv (see MANIFEST.jsonl)

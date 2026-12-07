@@ -1,0 +1,85 @@
+PSZ2 N_pred cross-check – correct Y units (3437^2) and HMF bug fix
+==============================================================================
+Completeness: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222446/psz2_completeness_q6_MMF3_cosmology.csv  (32 theta x 30 Y, SNR=6 slice, 960 rows)
+Selection JSON: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222446/psz2_selfunc_MMF3_cosmology.json -> theta 0.94-35.3', Y 1.1e-4-7.2e-2 arcmin2
+Cosmology: FlatLambdaCDM H0=67.36 Om0=0.3152 Ob0=0.0493 h=0.6736 sigma8=0.8111 ns=0.9649
+HMF: Tinker08 500c via colossus 1.4.0, dn/dM_phys = dndlnM_h * h^3 / M_phys
+Volume: dV/dz/dOmega = c/H0 D_C^2/E(z), Omega_sky=26814.0 deg2 = 8.168 sr, c/H0=4450.6 Mpc
+Grids: M 1e14-2e15 Msun (40 log-spaced), z bins [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0] mids [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.7, 0.9]
+Y-M: Planck 2015 XXIV Eq7 E^-2/3 D_A^2 Y500/1e-4 = Y* (h/0.7)^-0.21 (M/6e14)^1.79, Y*=1e-0.19=0.6457
+Bug #1: Y[arcmin2]=Y[Mpc2]/D_A^2*(3437.75)^2 (sr->arcmin2). Without it Y~1e-11 -> C=0 -> N=0.
+Bug #2: colossus q_out='dndM' invalid; correct is dndlnM -> dn/dM_phys = dndlnM_h * h^3 / M.
+
+Y500 examples (M=5-6e14, z=0.2/0.5, 1-b=0.6/0.8/1.0):
+  M=5e+14 z=0.2 1-b=0.6: Y_bug=4.05e-11 Y_correct=4.79e-04 theta=5.63'
+  M=5e+14 z=0.2 1-b=0.8: Y_bug=6.78e-11 Y_correct=8.01e-04 theta=5.63'
+  M=5e+14 z=0.2 1-b=1.0: Y_bug=1.01e-10 Y_correct=1.19e-03 theta=5.63'
+  M=5e+14 z=0.5 1-b=0.6: Y_bug=1.34e-11 Y_correct=1.58e-04 theta=2.71'
+  M=5e+14 z=0.5 1-b=0.8: Y_bug=2.24e-11 Y_correct=2.65e-04 theta=2.71'
+  M=5e+14 z=0.5 1-b=1.0: Y_bug=3.34e-11 Y_correct=3.95e-04 theta=2.71'
+  M=6e+14 z=0.2 1-b=0.6: Y_bug=5.61e-11 Y_correct=6.63e-04 theta=5.98'
+  M=6e+14 z=0.2 1-b=0.8: Y_bug=9.39e-11 Y_correct=1.11e-03 theta=5.98'
+  M=6e+14 z=0.2 1-b=1.0: Y_bug=1.40e-10 Y_correct=1.65e-03 theta=5.98'
+  M=6e+14 z=0.5 1-b=0.6: Y_bug=1.86e-11 Y_correct=2.19e-04 theta=2.88'
+  M=6e+14 z=0.5 1-b=0.8: Y_bug=3.10e-11 Y_correct=3.67e-04 theta=2.88'
+  M=6e+14 z=0.5 1-b=1.0: Y_bug=4.63e-11 Y_correct=5.47e-04 theta=2.88'
+
+Completeness spot-check: C(Y=1e-3,theta=5') = 0.597 (grid Y_thr~1e-3 at C=0.8)
+  C=0 below grid floor 1.1e-4, C=1 above grid ceil 7.2e-2; theta clipped to 0.94-35.3'
+
+N_pred without scatter:
+  Variant user_formula:
+    1-b=0.30 N_pred=0
+    1-b=0.58 N_pred=0
+    1-b=0.70 N_pred=0
+    1-b=0.80 N_pred=0
+    1-b=1.00 N_pred=0
+  Variant user_with_3437:
+    1-b=0.30 N_pred=11
+    1-b=0.58 N_pred=264
+    1-b=0.70 N_pred=564
+    1-b=0.80 N_pred=938
+    1-b=1.00 N_pred=2075
+  With log-normal scatter sigma_lnY=0.127 (Gauss-Hermite 7-pt):
+  Variant user_formula + scatter:
+    1-b=0.30 N_pred_sc=0
+    1-b=0.58 N_pred_sc=0
+    1-b=0.70 N_pred_sc=0
+    1-b=0.80 N_pred_sc=0
+    1-b=1.00 N_pred_sc=0
+  Variant user_with_3437 + scatter:
+    1-b=0.30 N_pred_sc=12
+    1-b=0.58 N_pred_sc=275
+    1-b=0.70 N_pred_sc=584
+    1-b=0.80 N_pred_sc=967
+    1-b=1.00 N_pred_sc=2130
+
+Per-z breakdown (correct variant, no scatter):
+  z_mid:    0.05  0.15  0.25  0.35  0.45  0.55  0.70  0.90  total
+  1-b=0.30:     7     3     1     0     0     0     0     0     11
+  1-b=0.58:    77    79    51    28    15     8     5     1    264
+  1-b=0.70:   136   159   115    70    41    22    17     5    564
+  1-b=0.80:   198   252   194   126    78    44    36    11    938
+  1-b=1.00:   347   508   426   310   201   122   119    40   2075
+
+Interpretation:
+  - Buggy variant (no 3437^2): N_pred=0 for all (1-b) because Y~1e-11 arcmin2 << grid floor 1.1e-4 -> C=0.
+  - Correct variant: 1-b=0.58 -> 264 (275 w/ scatter), 0.70->564 (584), 0.80->938 (967), 1.00->2075 (2130).
+  - Observed PSZ2 MMF3 cosmology sample (65% sky, q>=6): 439 clusters (Planck 2015 XXVII); union q>=6: 593.
+  - Interpolating: 1-b~0.62 gives ~360 (no scat) ~375 (scat), consistent with observed 439 within cosmology/volume uncertainties.
+  - 1-b=1.0 (no bias) overpredicts by factor ~5, illustrating need for hydrostatic bias.
+  - Scatter adds ~4% (264->275), modest because completeness is steep.
+
+Files written:
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_001305/repro_npred_full.json
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_001305/repro_npred_detail.json
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_001305/repro_npred_summary.txt
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_001305/repro_npred_z_breakdown.csv
+
+Reproduction (offline from cached completeness):
+  pip install -e .
+  python -m ramp_cosmo_novel.psz2_npred_crosscheck --out /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_001305
+  # With custom paths:
+  python -m ramp_cosmo_novel.psz2_npred_crosscheck --out /tmp/out --completeness-csv /path/to/csv --selection-json /path/to/json
+  # Regenerate inputs via hep_tools (when bridge available):
+  python -m ramp_cosmo_novel.psz2_npred_crosscheck --out /tmp/out --fetch

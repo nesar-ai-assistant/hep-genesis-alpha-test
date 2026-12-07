@@ -1,0 +1,42 @@
+I checked this independently, and the headline (1-b) = 0.30 is a bug, not a Y-M normalisation effect. Please find and fix it before anything else.
+
+My cross-check:
+- I used your exact recipe: Tinker08 500c (colossus), Planck 2018 cosmology with h = 0.6736, 26814 deg^2, z from 0.01 to 1.0.
+- For the Y-M relation: Y500 = 1e-4 * 10^-0.19 * E^(2/3) * [(1-b) M / 6e14]^1.79 * (h/0.7)^-0.21 / D_A^2, in arcmin^2.
+- theta500 = R500 / D_A.
+- I used the MMF3-cosmology q>6 completeness grid from run 261111_225511, interpolated in (ln theta, ln Y), with sigma_lnY = 0.127 folded in via 7-point Gauss-Hermite.
+
+That gives N_pred(1-b):
+
+| 1-b | 0.30 | 0.58 | 0.70 | 0.80 | 1.00 |
+|---|---|---|---|---|---|
+| N_pred | 152 | 408 | 708 | 1081 | 2228 |
+
+So the counts match 439 at 1-b of about 0.60, and 593 at about 0.66. Neither is anywhere near 0.30. Your pipeline over-predicts by a factor of about 4 at fixed (1-b). Your inference_summary.json also reports "b_best = 0.72", so check whether b and 1-b got swapped somewhere. Also check:
+- the units of Y fed to the completeness. The CSV is in arcmin^2. The server's heat-map axis label says "1e-4 arcmin^2", which is a labelling error in the plot only, not in the data.
+- D_A in Mpc versus Mpc/h.
+- the mass grid in Msun versus Msun/h, when calling colossus (which expects Msun/h).
+- the volume factor.
+
+Reproduce my four numbers to within about 5% before refitting.
+
+Then:
+1. Use the actual cosmology sample. Your SNR>6 proxy has 593 objects against 439 in the real sample, a 35% count difference that maps directly onto (1-b). Check whether the PSZ2 catalogue served by the clusters server has a COSMO, Q_NEURAL or VALIDATION column. If not, say so and give results for both N = 439 and N = 593. Fit N(z) bins, not just the total.
+
+2. Hydro, using the real emulator outputs. I read your saved CSVs:
+   - Pk-ratio at k = 1 h/Mpc, z = 0.5: weak 0.999, fid 0.979, strong 0.990.
+   - Pk-ratio at k = 1 h/Mpc, z = 0: strong 0.984.
+   - Integrated CYP Y_fid/Y_weak = 1.055 and Y_strong/Y_weak = 1.085.
+   So your "strong" parameter set is not the strongest feedback in the design: fid suppresses P(k) more than strong does. Three hand-picked points do not bound feedback.
+   - Scan the emulator design range (kappa_w, e_w, M_seed, v_kin, eps_kin) with at least 30 Latin-hypercube points.
+   - For each, compute Y500(<R500) from CYP at z = 0.25, relative to the weak case.
+   - Report the minimum Y ratio anywhere in the design, plus the corresponding Pk-ratio at k = 1 and fgas.
+   That minimum is the real bound on how much of (1 - (1-b)) feedback can absorb.
+
+3. Decomposition. For the corrected (1-b)_eff:
+   - What (1-b)_HE is required for (a) the weak case, and (b) the feedback setting that minimises Y in the design?
+   - Compare with simulated non-thermal pressure (0.80-0.85) and with weak-lensing (1-b) from CCCP/WtG/CMB lensing. Those are published results, for comparison only.
+
+4. Errors. Propagate sigma8/Omega_m by re-running N_pred at +/-1 sigma rather than via dlnN/d(1-b), and add the Y* uncertainty (+/-0.02 dex) and the alpha uncertainty (1.79 +/- 0.08).
+
+Final answer: the corrected (1-b) with a full error budget, the z-split, and one sentence on whether the PSZ2-Planck tension needs anything beyond simulated non-thermal pressure plus the feedback range this emulator allows.

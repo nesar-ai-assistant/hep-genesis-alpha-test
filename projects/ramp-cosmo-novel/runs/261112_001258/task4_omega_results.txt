@@ -1,0 +1,65 @@
+==============================================================================
+Task 4: End-to-end Omega_m propagation
+==============================================================================
+
+Inputs: Pantheon+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheonplus_salt2_params.csv (1580 cosmology SNe)
+        DES-5YR /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des5yr_salt2_params.csv (1829 SNe)
+Tripp fits at Om_fid=0.3, H0=70.0 (diagonal var, biasCor_mB, step ±0.5 at 10)
+Om grid: [0.05,0.65] 200 points, H0=70.0, chi2 with analytic M marginalisation
+Scenarios: (a) global, (b) gamma(z) split at 0.1, (c) beta(z) split
+Bootstrap: 50 resamples, seed=42
+
+------------------------------------------------------------------------------
+Tripp fits (global / z<0.1 / z>=0.1)
+------------------------------------------------------------------------------
+pantheonplus:
+  global N=1580  alpha=0.14803 beta=3.14781 gamma=-0.00727 sigma_int=0.08030 chi2/dof=0.914 M=-19.3032
+  low    N= 620  alpha=0.15002 beta=3.20268 gamma=-0.00188 sigma_int=0.10686 chi2/dof=0.966 M=-19.2899
+  high   N= 960  alpha=0.14340 beta=3.06950 gamma=-0.00976 sigma_int=0.04505 chi2/dof=0.908 M=-19.3177
+
+des5yr:
+  global N=1829  alpha=0.17804 beta=3.07189 gamma=+0.07524 sigma_int=0.15881 chi2/dof=1.023 M=-29.9429
+  low    N= 197  alpha=0.14132 beta=2.97015 gamma=+0.01566 sigma_int=0.08483 chi2/dof=0.956 M=-29.9316
+  high   N=1632  alpha=0.18376 beta=3.05464 gamma=+0.08534 sigma_int=0.17455 chi2/dof=0.994 M=-29.9455
+
+------------------------------------------------------------------------------
+Omega_m fits (diagonal errors, M marginalised)
+------------------------------------------------------------------------------
+sample       scenario        Om    -err    +err     chi2  chi2/dof        M     N
+---------------------------------------------------------------------------------
+pantheonplus global      0.3515  0.0145  0.0136   1426.9     0.904 -19.2882  1580
+pantheonplus gamma_z     0.3515  0.0144  0.0138   1427.0     0.904 -19.2880  1580
+pantheonplus beta_z      0.3575  0.0154  0.0129   1429.7     0.906 -19.2877  1580
+  Delta_Om gamma(z)-global = +0.0000 ± 0.0004
+  Delta_Om beta(z)-global  = +0.0060 ± 0.0014
+
+des5yr       global      0.3786  0.0189  0.0189   1847.1     1.011 -29.8996  1829
+des5yr       gamma_z     0.3636  0.0178  0.0193   1851.2     1.013 -29.9086  1829
+des5yr       beta_z      0.3786  0.0193  0.0184   1855.1     1.015 -29.8996  1829
+  Delta_Om gamma(z)-global = -0.0151 ± 0.0023
+  Delta_Om beta(z)-global  = +0.0000 ± 0.0014
+
+------------------------------------------------------------------------------
+Comparison to released Hubble-diagram fits (full covariance)
+------------------------------------------------------------------------------
+Pantheon+ released LCDM: Om=0.3326 sd=0.0183 chi2=1386.4 dof=1578  [/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/sn_pantheon_lcdm/fit_pantheonplus_lcdm_e89ae1_summary.json]
+DES-5YR   released LCDM: Om=0.3520 sd=0.0169 chi2=1640.1 dof=1827  [/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/sn_des5yr_lcdm/fit_des5yr_lcdm_cb446b_summary.json]
+DESI DR2 BAO LCDM:       Om=0.2962 ±0.0086  [/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/bao_desi_dr2_fit/bao_fit_desi_dr2.json]
+
+------------------------------------------------------------------------------
+Verdict: 95% upper limit on |Delta_Om| vs SN-BAO gap 0.03-0.05
+------------------------------------------------------------------------------
+SN-BAO gap (released SN Om - BAO Om): Pantheon+ 0.036, DES 0.056 (BAO Om=0.296±0.0086)
+Task defines gap range 0.03-0.05 to bridge.
+pantheonplus: |Delta_Om|_gamma(z)= 0.0000 ±0.0004 UL95=0.0008 ; |Delta_Om|_beta(z)= 0.0060 ±0.0014 UL95=0.0088
+  -> gamma_z UL95 0.0008 is BELOW the lower end of SN-BAO gap (0.03); cannot explain gap.
+  -> beta_z UL95 0.0088 is BELOW the lower end of SN-BAO gap (0.03); cannot explain gap.
+des5yr: |Delta_Om|_gamma(z)= 0.0151 ±0.0023 UL95=0.0196 ; |Delta_Om|_beta(z)= 0.0000 ±0.0014 UL95=0.0027
+  -> gamma_z UL95 0.0196 is BELOW the lower end of SN-BAO gap (0.03); cannot explain gap.
+  -> beta_z UL95 0.0027 is BELOW the lower end of SN-BAO gap (0.03); cannot explain gap.
+OVERALL: Neither gamma(z) nor beta(z) can account for the 0.03-0.05 SN-BAO Omega_m offset at 95% CL; 95% UL on |Delta_Om| <0.03.
+
+Notes:
+ - Diagonal-covariance Om differs from released full-covariance by ~0.01-0.02; shape trend is the focus.
+ - UL95 = |Delta_Om| + 1.96*sigma_bootstrap (conservative).
+ - If task1_bootstrap.npz was present, Tripp-param bootstrap errors also computed (keys _tripp_boot).

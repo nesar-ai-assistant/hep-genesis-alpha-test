@@ -1,0 +1,78 @@
+Combining your three probes on flat LCDM — fitting Pantheon+ supernovae and DESI DR2 BAO for Omega_m, then pulling Planck 2018 for the sigma comparison.
+All three Omega_m fits are in — Pantheon+ supernovae, DESI DR2 BAO, and Planck 2018. Now I'll build the sigma-level comparison and a summary plot.
+Combined flat LCDM (flat Lambda Cold Dark Matter, where Omega_m is the present-day matter fraction of the critical density, dimensionless) fits from late-Universe probes agree with the early-Universe Planck 2018 value within about 1.7 sigma or better.
+
+**What was fit, where it ran:**
+
+* Pantheon+ Type Ia supernovae (SN, distance modulus vs redshift with full statistical plus systematic covariance, absolute magnitude / H0 offset marginalised analytically) — fit locally with `fit_sn_cosmology` on 1590 SNe.
+* DESI DR2 Baryon Acoustic Oscillation (BAO, standard-ruler distances D_M/r_d and D_H/r_d) — fit locally with `fit_bao_cosmology` on an 80-point grid in Omega_m and H0*r_d.
+* Planck 2018 TT,TE,EE+lowE+lensing — published result for comparison only, analysed locally with `analyze_chain` on the public Planck PR3 chain (25,225 samples). This is not a new fit and was not fed into the SN or BAO fits.
+
+**Results (mean ± 1-sigma, 68% interval):**
+
+| Probe | Omega_m | How obtained | Goodness of fit |
+|-------|---------|--------------|-----------------|
+| Pantheon+ SN (this work, summary statistic) | 0.332 ± 0.018 (best-fit 0.332, 68% 0.313 to 0.350) | Flat LCDM grid + refinement, chi2_min = 1402.9 for 1588 degrees of freedom | chi2/dof ≈ 0.88, good fit |
+| DESI DR2 BAO (this work, summary statistic) | 0.298 ± 0.009 (best-fit 0.296, marginalised 0.2978 ± 0.0086, H0*r_d = 101.5 ± 0.7 km/s) | LCDM fit to 13 BAO distance points, chi2_min = 10.4 for 11 dof | chi2/dof ≈ 0.94, good fit; matches expected DESI DR2 BAO-only Omega_m ~0.297, H0*r_d ~101.5 km/s |
+| Planck 2018 TT,TE,EE+lowE+lensing (published chain) | 0.315 ± 0.007 (mean 0.3153 ± 0.0073, 68% 0.308 to 0.323) | getdist on Planck Collaboration 2020, A&A 641, A6 (arXiv:1807.06209) public chain | Published inference product, for comparison only |
+
+Pantheon+ SN gives a slightly higher matter fraction than DESI BAO and Planck, but uncertainties overlap.
+
+**Agreement in sigma (Gaussian, uncorrelated approximation: tension = difference / sqrt(sigma1^2 + sigma2^2)):**
+
+* Pantheon+ vs Planck: difference = +0.0170, combined sigma = 0.0196, tension = 0.9 sigma.
+* DESI DR2 BAO vs Planck: difference = -0.0175, combined sigma = 0.0113, tension = 1.5 sigma.
+* Pantheon+ vs DESI DR2 BAO: difference = +0.0345, combined sigma = 0.0201, tension = 1.7 sigma.
+
+No pair exceeds 2 sigma. An inverse-variance weighted late-Universe mean of SN+BAO is Omega_m = 0.304 ± 0.008, which differs from Planck by 0.011 (1.0 sigma combined).
+
+Figure 1 (parameter_whisker_omegam.png) shows the same picture for published Omega_m constraints versus the Planck 2018 reference: SPT-3G D1, ACT DR6, CMB-SPA, DES Y3 3x2pt and others all lie within 1.2 sigma of Planck, with the tool reporting no >=2 sigma tensions. Your own SN and BAO fits fall in the same range.
+
+In short: under flat LCDM, Pantheon+ supernovae, DESI DR2 BAO, and Planck 2018 CMB independently prefer Omega_m ≈ 0.30 to 0.33 with percent-level precision, and they are mutually consistent at the ~1 to 1.7 sigma level. No significant tension is seen.
+
+Files written to `/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_020831`:
+* `fit_pantheonplus_lcdm_ddf384_summary.json` and `fit_pantheonplus_lcdm_ddf384_1d_Om.csv` (SN fit)
+* `bao_fit_desi_dr2.json` and `bao_fit_desi_dr2_grid.npz` (BAO fit)
+* `chain_stats_planck_pr3.json/.csv` (Planck chain statistics)
+* `parameter_whisker_omegam.png/.csv` (published whisker comparison, Figure 1)
+
+Loading MCP servers…
+[12/07/26 02:08:33] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+[12/07/26 02:08:34] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+[12/07/26 02:08:35] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+Loaded 73 tools
+[tool] fit_sn_cosmology {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_020831", "dataset": "pantheonplus", "model": "lcdm"}
+[12/07/26 02:08:41] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fit_sn_cosmology -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_020831/fit_pantheonplus_lcdm_ddf384_summary.j
+[tool] fit_bao_cosmology {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_020831", "dataset": "desi_dr2", "fit_w0wa": false, "n_grid": 80}
+[12/07/26 02:08:43] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fit_bao_cosmology -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_020831/bao_fit_desi_dr2.json",     "/Users/nr
+[tool] analyze_chain {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_020831", "chain": "planck_pr3", "params": ["omegam", "H0", "sigma8", "S8"]}
+[12/07/26 02:08:46] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] analyze_chain -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_020831/chain_stats_planck_pr3.json",     "/Us
+[tool] compare_with_published_constraints {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_020831", "params": ["omegam"], "chains": ["planck_pr3"], "include_published": true, "reference": "Planck 2018 (T
+[12/07/26 02:08:54] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] compare_with_published_constraints -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_020831/parameter_whisker_omegam.png",     "/U
+Tokens: 76K in · 4.3K out (2.6K reasoning) · 3 calls
+
+Chat: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/chats/multi-1207.json
+Updating the session report…
+Writing the title, abstract and introduction…
+Writing the discussion and conclusions…
+The closing sections model produced no text before its output cap; retrying with a larger cap…
+Compiling PDF…
+Compiling the supplement and the transcript…
+Report generated: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest/report.pdf
+Title: Flat $\Lambda$CDM $\Omega_m$ from Pantheon+, DESI DR2 BAO and Planck 2018 Comparison
+Supplement (implementation, tool-call log, board, extra figures, code index): /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest/supplement.pdf
+Transcript: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest/transcript.pdf
+Folder: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest (report.tex, supplement.tex, transcript.tex, figures/, bundle.json)
+Warning: The closing sections model returned no text within 16000 output tokens (it spent 15997 on reasoning); retried with 32000. Set LLM_REPORT_MAX_TOKENS higher or pick a model that reasons less.
+Warning: Tool-flow chart skipped: Graphviz is not installed (macOS: brew install graphviz; Linux: apt/dnf install graphviz; Windows: winget install graphviz).

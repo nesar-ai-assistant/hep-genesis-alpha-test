@@ -1,0 +1,30 @@
+Joint SN+BAO+CMB w0waCDM with free Om,h,obh2 (critical fix)
+============================================================
+Bug fixed: previous joint_sn_bao_cmb.py hard-coded h=0.674 and obh2=0.02237
+in compute_integrals, bao_chi2, cmb_chi2, freezing R,l_A,H0*rd as delta prior on Om.
+Now Om,h,obh2 free in LCDM (3 params) and w0wa (5 params), obh2 constrained by CMB prior.
+
+Cosmology: flat w0waCDM w(a)=w0+wa*(1-a)
+  E(z)=sqrt(Om*(1+z)^3 + (1-Om)*(1+z)**(3*(1+w0+wa))*exp(-3*wa*z/(1+z)))
+  D_C=c/H0*I(z), I(z)=int_0^z dz'/E(z'), D_M=D_C, D_H=c/(100*h*E(z)), D_V=(z*D_M^2*D_H)**1/3
+  c=299792.458 km/s, H0=100*h km/s/Mpc, z*=1089.92 fixed
+  rd=147.05*(obh2/0.02236)**-0.13*(Om*h^2/0.1432)**-0.23 Mpc
+  rs_star=144.43*(Om*h^2/0.1432)**-0.23*(obh2/0.02236)**-0.13 Mpc
+  R=sqrt(Om*h^2)*100*DM_star/c, l_A=pi*DM_star/rs_star
+CMB prior R,l_A,obh2 mean=[1.749964273, 301.757386, 0.02237319919] from /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/cmb_prior_R_lA_ombh2_mean.csv
+Cov:
+[[ 1.59647272e-05  1.63009823e-04 -3.62870618e-07]
+ [ 1.63009823e-04  7.90694814e-03 -4.51146003e-06]
+ [-3.62870618e-07 -4.51146003e-06  2.12418149e-08]]
+Cov_inv:
+[[ 1.14903451e+05 -1.42110549e+03  1.66105514e+06]
+ [-1.42110549e+03  1.61486175e+02  1.00208479e+04]
+ [ 1.66105514e+06  1.00208479e+04  7.75807890e+07]]
+Fallback Chen+19: R=1.7502+-0.0046, l_A=301.471+-0.09, obh2=0.02236+-0.00015, corr [[1,0.46,-0.66],[0.46,1,-0.33],[-0.66,-0.33,1]]
+BAO: DESI DR2 13 pts D_M/rd,D_H/rd,D_V/rd with full cov bao_desi_dr2_cov.csv
+SN: Pantheon+, DES5yr, Union3, DES-Dovekie hd.csv + cov.npy, mu=5log10((1+z)*DM*1e6/10), analytic M marg
+Priors: Om[0.1,0.5] h[0.5,0.9] obh2[0.018,0.026] w0[-3,1] wa[-3,2] LCDM fixes w0=-1,wa=0
+Optimization: scipy.optimize.minimize Nelder-Mead (maxiter 2000-3000) + Powell, multiple starts Om=0.3,h=0.68,obh2=0.02236,w0=-0.7,wa=-1.0 etc.
+Stats: Delta_chi2=chi2_LCDM-chi2_w0wa 2dof, p=chi2.sf(Delta,2), sigma_sqrt=sqrt(Delta), sigma_2dof=norm.isf(p/2)
+Code: ramp_cosmo_novel.joint_sn_bao_cmb, samples=['pantheonplus', 'des5yr', 'union3', 'des_dovekie']
+Validation Om=0.315 h=0.674 obh2=0.02237 w0=-1 wa=0: R=1.75800 lA=303.02 rd=147.07 rs=144.45 H0*rd=9912.2

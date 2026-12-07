@@ -1,0 +1,76 @@
+Checking facility sign-in and dispatch, then exporting the compute pack to list kernels.
+Facility dispatch is local-only here, but the client-side pack handoff still works — I'll export it and list the kernels.
+Got the dispatch status — now I'll pull the kernel list from the exported pack.
+The pack export is ready — I'll extract the kernel names and dependencies for you.
+I've checked the facility status and exported the pack — now I'll list the available kernels and their dependencies.
+Auth and dispatch status checked, and the compute pack exported. File contents not printed as requested.
+
+**auth_status:**
+- hep-genesis backend not installed in this server's environment — server-side remote dispatch unavailable. Client-side `export_dispatch_pack` handoff still works. Install: `pip install -e <hep-genesis-agent>/backend[iri]` to enable server-side IRI dispatch.
+
+**get_dispatch:**
+- Dispatch: local execution. Heavy tools run on this machine. Light tools always run locally.
+
+**export_dispatch_pack:**
+- Pack: `tools` from server `supernova-data-server`
+- File count: 8 files, 103,542 bytes total
+- Saved locally by the client (do not echo contents). Full result cached at `.../261207_020342/tool-results/chatcmpl-tool-895f1f1e2d7eba49.txt`
+
+**Kernels in this server (from pack manifest and `hpc-dispatch-handoff` skill):**
+
+* `sn.kernels.fit_sn_cosmology` — fits flat LCDM / wCDM / w0waCDM to SN Hubble diagram with full stat+sys covariance, offset marginalised. Worth dispatching for `model="w0wacdm"` with `n_grid >= 61` or many wCDM fits. Duration hint: 1800 s. pip_deps: `numpy`, `scipy`, `astropy`. Args shape: `{"model": "lcdm"|"wcdm"|"w0wacdm", "source": {"dataset": "pantheonplus"|"des5yr"|"union3"|"des_dovekie", "zmin": 0.01, "zmax": 10, "calibrators": "include"}, "ranges": {"w0": [-2,0], "wa": [-6,3]}|null, "n_grid": 0, "refine": true}` or `{"data": {"z","zhel","mu","cov"}}`. Returns best_fit, chi2_min, 1D/2D gridded marginals with HPD levels.
+
+* `sn.kernels.standardize_sn_salt2` — Tripp standardisation from catalog to Hubble diagram (fits alpha, beta, gamma, sigma_int). Duration hint: 120 s. pip_deps: `numpy`, `scipy`, `astropy`.
+
+Both kernels download public release files themselves via URLs in `kernels.SOURCES`; no local paths are passed. Client-side use: save `files` from `export_dispatch_pack`, then on the facility server call `run_pack_kernel(pack=<saved>/tools, function="sn.kernels.fit_sn_cosmology", args={...}, pip_deps=["numpy","scipy","astropy"], duration>=1800, artifact_dir=<run dir>)`.
+
+Previous Pantheon+ flat LCDM fit (local, z>0.01, 1590 SNe) remains: Omega_m = 0.332 +/- 0.018, chi2_min 1402.9 for 1588 dof.
+Loading MCP servers…
+[12/07/26 02:03:44] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+Loaded 21 tools
+[tool] auth_status {}
+[12/07/26 02:03:48] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] auth_status -> ok: hep-genesis backend not installed in this server's environment - server-side remote dispatch unavailable (the client-side export_dispatch_pack handoff still wor
+[tool] get_dispatch {}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] get_dispatch -> ok: Dispatch: local execution.
+[tool] export_dispatch_pack {}
+[12/07/26 02:03:49] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] export_dispatch_pack -> ok: {   "dispatch_pack": {     "name": "tools",     "server": "supernova-data-server",     "file_count": 8,     "bytes": 103542,     "files": {       "tools/__init_
+[tool] load_sn_skill {"name": "trustworthy-analysis"}
+[12/07/26 02:03:51] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] load_sn_skill -> ok: Error executing tool load_sn_skill: No skill named 'trustworthy-analysis'. Available: hpc-dispatch-handoff, reproduce-pantheon-plus-om, salt2-standardization, s
+[tool] list_sn_skills {}
+[12/07/26 02:03:53] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] list_sn_skills -> ok: {   "status": "success",   "files": [],   "message": "5 skills available. Load one when a task matches its description.",   "metadata": {     "skills": {       
+[tool] load_sn_skill {"name": "hpc-dispatch-handoff"}
+[12/07/26 02:03:55] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] load_sn_skill -> ok: {   "status": "success",   "files": [],   "message": "Loaded skill 'hpc-dispatch-handoff'. Follow these instructions.",   "metadata": {     "instructions": "---
+[tool] load_sn_skill {"name": "sn-tour"}
+[12/07/26 02:03:57] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] load_sn_skill -> ok: {   "status": "success",   "files": [],   "message": "Loaded skill 'sn-tour'. Follow these instructions.",   "metadata": {     "instructions": "---\nname: sn-to
+Tokens: 109K in · 2.7K out (1.6K reasoning) · 7 calls
+
+Chat: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/chats/sn-1207.json
+Updating the session report…
+Writing the title, abstract and introduction…
+Writing the discussion and conclusions…
+The closing sections model produced no text before its output cap; retrying with a larger cap…
+The closing sections text hit the output cap; asking the model to continue (1/3)…
+Compiling PDF…
+Compiling the supplement and the transcript…
+Report generated: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest/report.pdf
+Title: Flat $\Lambda$CDM Fit to Pantheon+ Hubble Diagram with $z>0.01$ Cut
+Supplement (implementation, tool-call log, board, extra figures, code index): /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest/supplement.pdf
+Transcript: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest/transcript.pdf
+Folder: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest (report.tex, supplement.tex, transcript.tex, figures/, bundle.json)
+Warning: The closing sections model returned no text within 16000 output tokens (it spent 15997 on reasoning); retried with 32000. Set LLM_REPORT_MAX_TOKENS higher or pick a model that reasons less.
+Warning: Tool-flow chart skipped: Graphviz is not installed (macOS: brew install graphviz; Linux: apt/dnf install graphviz; Windows: winget install graphviz).

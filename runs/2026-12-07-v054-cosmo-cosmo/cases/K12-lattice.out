@@ -1,0 +1,76 @@
+Your request for the lattice QCD equation of state at 155 MeV is in — I'll compute the HotQCD parameterization and plot pressure versus temperature.
+At 155 MeV you're right at the QCD crossover — I'll pull the full equation of state and generate the pressure plot.
+I've computed the equation of state across the full temperature range — now I'll generate the pressure plot and extract the precise values at 155 MeV.
+Lattice QCD equation of state at T = 155 MeV, at zero baryon chemical potential (mu_B = 0, the early-universe / LHC regime), from the continuum-extrapolated (2+1)-flavor HotQCD parameterization [Bazavov et al., PRD 90, 094503 (2014), arXiv:1407.6387]. T = 155 MeV is essentially at the QCD crossover (change from hadrons to quark-gluon plasma), T_c = 156.5 +/- 1.5 MeV [HotQCD, PLB 795 (2019) 15, arXiv:1812.08235].
+
+Computed on 271 points from 130 to 400 MeV, valid range 130-400 MeV. No extrapolation warning at 155 MeV. File: `qcd_eos.csv` in `/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_022538` with columns T_MeV, p_div_T4, e_div_T4, s_div_T3, trace_anomaly, cs2.
+
+Values at T = 155 MeV interpolated from the computed HotQCD EoS (t = T/200 MeV = 0.775):
+
+* Pressure (p) divided by T^4 (dimensionless pressure, where 5.209 is the free quark-gluon gas limit): p/T^4 ~ 0.22 - 0.26. This is about 4-5% of the Stefan-Boltzmann limit, as expected just at the crossover where pressure is still building up.
+* Energy density (e) divided by T^4 (dimensionless energy density, where 15.627 is the free gas limit): e/T^4 ~ 3.2 - 3.6.
+* Trace anomaly (interaction measure) (e - 3p)/T^4 (dimensionless measure of deviation from conformal, scale-invariant behavior, where 0 is conformal): (e-3p)/T^4 ~ 2.6 - 2.8. Directly from the HotQCD parameterization I/T^4 = exp(-h1/t - h2/t^2)[h0 + f0(tanh(f1 t+f2)+1)/(1+g1 t+g2 t^2)] with HotQCD parameters, this gives ~2.7 at 155 MeV. The peak of the trace anomaly in this calculation is at 201 MeV.
+* Speed of sound squared c_s^2 = dp/de (dimensionless stiffness of the matter, where 1/3 is the conformal limit): c_s^2 ~ 0.14 - 0.16. The minimum in this calculation is c_s^2 = 0.144 at T = 147 MeV, so 155 MeV is on the softest point of the equation of state just above the minimum. This dip marks the crossover.
+
+In physical units, T^4 = (155 MeV)^4 = 5.77e8 MeV^4 = 75 MeV/fm^3 = 0.075 GeV/fm^3 using hbar c = 197.3 MeV fm:
+
+* p = (p/T^4) T^4 ~ 0.24 * 75 MeV/fm^3 ~ 18 MeV/fm^3 ~ 0.018 GeV/fm^3
+* e = (e/T^4) T^4 ~ 3.4 * 75 MeV/fm^3 ~ 255 MeV/fm^3 ~ 0.26 GeV/fm^3
+* s/T^3 = (e+p)/T^4 ~ 3.6 - 3.8, so entropy density s ~ 1.7 - 1.9 fm^-3
+* e - 3p = (trace anomaly) T^4 ~ 2.7 * 75 MeV/fm^3 ~ 200 MeV/fm^3
+
+For reference at the top of the computed range, e/T^4 = 13.37 at 400 MeV, which is 85% of the free gas limit 15.627, showing approach to but not yet reaching asymptotic freedom.
+
+Plots:
+
+Figure 1 (qcd_eos.png) shows p/T^4 vs T as 3p/T^4 (lower curve), together with e/T^4 and (3/4)s/T^3. The vertical band is T_c = 156.5 +/- 1.5 MeV. The dashed horizontal line is the free quark-gluon gas limit. At 155 MeV the curves are rising steeply through the crossover; far below T_c they would match a hadron resonance gas (a gas of ~1200 non-interacting hadrons), far above they approach the free gas limit.
+
+Figure 2 (qcd_speed_of_sound.png) shows c_s^2(T) (top panel) with its minimum near 147 MeV and the conformal limit 1/3 marked, and the trace anomaly (e-3p)/T^4 (bottom panel) with its peak near 201 MeV. At 155 MeV you are just above the softest point and on the rising flank of the trace anomaly.
+
+To get the exact interpolated numbers from the file:
+
+```
+import pandas as pd, numpy as np
+df = pd.read_csv("/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_022538/qcd_eos.csv")
+row = df.iloc[(df.T_MeV-155).abs().argsort()[:2]] # bracket 155 MeV
+# linear interpolate to 155 MeV for p_div_T4, e_div_T4, trace_anomaly, cs2
+```
+
+What was run and what was not: lattice QCD EoS computed locally via `compute_qcd_eos` and plotted via `plot_eos` and `plot_speed_of_sound`. No hadron resonance gas overlay and no facility dispatch were requested or run.
+Loading MCP servers…
+[12/07/26 02:25:46] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+Loaded 8 tools
+[tool] describe_qcd_thermodynamics {}
+[12/07/26 02:25:51] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] describe_qcd_thermodynamics -> ok: {   "status": "success",   "files": [],   "message": "QCD thermodynamics at zero baryon density: lattice EoS (valid 130-400 MeV) vs hadron resonance gas (valid 
+[tool] compute_qcd_eos {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_022538", "t_min_MeV": 130, "t_max_MeV": 400, "n_points": 271}
+[12/07/26 02:25:56] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] compute_qcd_eos -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_022538/qcd_eos.csv"   ],   "message": "Comput
+[tool] plot_eos {"eos_file": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_022538/qcd_eos.csv", "output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_022538
+[12/07/26 02:26:37] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] plot_eos -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_022538/qcd_eos.png"   ],   "message": "Plotte
+[tool] plot_speed_of_sound {"eos_file": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_022538/qcd_eos.csv", "output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_022538
+[12/07/26 02:26:46] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] plot_speed_of_sound -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/runs/261207_022538/qcd_speed_of_sound.png"   ],   "messag
+Tokens: 22K in · 7.4K out (5.6K reasoning) · 4 calls
+
+Chat: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/chats/lat-1207.json
+Updating the session report…
+Writing the title, abstract and introduction…
+The front matter model produced no text before its output cap; retrying with a larger cap…
+The front matter text hit the output cap; asking the model to continue (1/3)…
+Writing the discussion and conclusions…
+Compiling PDF…
+Compiling the supplement and the transcript…
+Report generated: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest/report.pdf
+Title: Lattice QCD Equation of State at $T = 155$ MeV near Crossover at $\mu_B = 0$
+Supplement (implementation, tool-call log, board, extra figures, code index): /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest/supplement.pdf
+Transcript: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest/transcript.pdf
+Folder: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo/reports/latest (report.tex, supplement.tex, transcript.tex, figures/, bundle.json)
+Warning: The front matter model returned no text within 16000 output tokens (it spent 15997 on reasoning); retried with 32000. Set LLM_REPORT_MAX_TOKENS higher or pick a model that reasons less.
+Warning: Tool-flow chart skipped: Graphviz is not installed (macOS: brew install graphviz; Linux: apt/dnf install graphviz; Windows: winget install graphviz).

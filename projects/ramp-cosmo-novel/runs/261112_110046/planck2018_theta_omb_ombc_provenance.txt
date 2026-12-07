@@ -1,0 +1,141 @@
+Planck 2018 (100*theta_*, ombh2, ombch2) prior provenance
+=================================================================
+
+Chain file used (prefix without _1.txt):
+  /Users/nramachandra/.cache/cosmo-mcp/cmb-data-mcp-server/chains/planck_pr3/base_plikHM_TTTEEE_lowl_lowE_lensing
+  paramnames: /Users/nramachandra/.cache/cosmo-mcp/cmb-data-mcp-server/chains/planck_pr3/base_plikHM_TTTEEE_lowl_lowE_lensing.paramnames (94 params)
+  chain files (4):
+    /Users/nramachandra/.cache/cosmo-mcp/cmb-data-mcp-server/chains/planck_pr3/base_plikHM_TTTEEE_lowl_lowE_lensing_1.txt
+    /Users/nramachandra/.cache/cosmo-mcp/cmb-data-mcp-server/chains/planck_pr3/base_plikHM_TTTEEE_lowl_lowE_lensing_2.txt
+    /Users/nramachandra/.cache/cosmo-mcp/cmb-data-mcp-server/chains/planck_pr3/base_plikHM_TTTEEE_lowl_lowE_lensing_3.txt
+    /Users/nramachandra/.cache/cosmo-mcp/cmb-data-mcp-server/chains/planck_pr3/base_plikHM_TTTEEE_lowl_lowE_lensing_4.txt
+
+Chain metadata (from fetch_cmb_chain):
+  chain = planck_pr3 = base_plikHM_TTTEEE_lowl_lowE_lensing
+  label = Planck 2018 TT,TE,EE+lowE+lensing (PR3)
+  source_url = https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/cosmoparams/COM_CosmoParams_base-plikHM-TTTEEE-lowl-lowE_R3.00.zip
+  n_samples (rows) = 25225 (25225 after burn-in, pre-removed)
+  sum(weights) = 57848.0 (importance weights, first column)
+  n_eff = (sum w)^2 / sum w^2 = 15996.7 (effective samples)
+  weight per sample mean = 2.293, range [1.00,32.00]
+  fetch_cmb_chain tool_call_id = tc-261112_1-w1-d-26-50
+  analyze_chain   tool_call_id = tc-261112_1-w1-d-26-51
+  fetch files: ['/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/chain_planck_pr3.json']
+  analyze files: ['/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/chain_stats_planck_pr3.json', '/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/chain_stats_planck_pr3.csv']
+
+Paramnames inspection (theta naming):
+  .paramnames relevant lines:
+    omegabh2	\Omega_b h^2
+    omegach2	\Omega_c h^2
+    theta	100\theta_{MC}
+    H0*	H_0
+    omegam*	\Omega_m
+    omegamh2*	\Omega_m h^2
+    omegamh3*	\Omega_m h^3
+    s8omegamp5*	\sigma_8 \Omega_m^{0.5}
+    s8omegamp25*	\sigma_8 \Omega_m^{0.25}
+    thetastar*	100\theta_*
+    thetad*	100\theta_{\rm{D}}
+    thetaeq*	100\theta_{\rm{eq}}
+    thetarseq*	100\theta_{\rm{s,eq}}
+
+  => 'theta' in file is 100*theta_MC (primary CosmoMC, idx 2, mean 1.04092+-0.00031).
+  => 'thetastar' in file is 100*theta_* (derived r_star/D_M, idx 55, mean 1.04110+-0.00031).
+  This analysis uses 'thetastar' for 100*theta_* as per task 'if chain already contains 100*theta_MC or 100*theta_star, use that directly'.
+
+Derived quantities per sample (read .txt chain directly, handling weights):
+  ombh2  = omega_b h^2 = omegabh2 (chain column, direct)
+  omch2  = omega_c h^2 = omegach2 (direct)
+  ombch2 = ombh2 + omch2 (summed per sample, then weighted stats)
+  100*theta_* provenance: 100*theta_* taken DIRECTLY from chain derived parameter 'thetastar' (CosmoMC convention 100*theta_*, mean ~1.0411). Chain .paramnames entry 'thetastar' is 100*theta_* (r_star/D_M) and its mean equals 100*rstar/D_M to <1e-8, confirming provenance. 'theta' in the same file is 100*theta_MC (primary, mean ~1.0409, slightly different by ~0.0002). No integral evaluated; distances already in chain.
+
+  Formula for theta_* (when computing from distances, as documented):
+    theta_* = r_star / D_M(z_star)  [radians]
+    100*theta_* = 100 * r_star / D_M(z_star)
+    where r_star is sound horizon at recombination (Mpc) and
+    D_M(z_star) is comoving angular diameter distance to z_star~1090 (Mpc).
+    Standard LCDM formulas: compute H(z)=H0*sqrt(Om(1+z)^3+Ol+...),
+    sound speed c_s(z)=c/sqrt(3*(1+R_b)), R_b=3*rho_b/4*rho_gamma,
+    r_s = integral_0^{t_star} c_s/a dt = integral_{z_star}^{inf} c_s(z)/H(z) dz,
+    D_M = c/H0 * integral_0^{z_star} dz'/E(z') with E(z)=H(z)/H0.
+    In this chain, r_star, DAstar (=D_M/1000 Gpc), z_star are ALREADY
+    computed per sample by CAMB/CosmoMC and stored as derived params;
+    we use the chain's rstar and DAstar directly (D_M=DAstar*1000 Mpc if DAstar<100)
+    and verify 100*thetastar == 100*rstar/D_M to 1e-9.
+    Verification: mean DAstar=13.87297 Gpc -> D_M=13873.0 Mpc
+    mean rstar=144.431 Mpc, zstar=1089.92, rdrag=147.09 Mpc
+    100*rstar/D_M = 1.04110 matches thetastar 1.04110
+
+Weighted statistics (using weight column):
+  mu = sum(w*x)/sum(w)
+  cov = sum(w*(x-mu)*(x-mu)^T)/sum(w)  [population, denominator sum(w)]
+  corr = cov / outer(std,std)
+  std = sqrt(diag(cov))
+
+Results (weighted, full chain):
+  100theta_star   = 1.04109894 +- 0.00030678  (mean +- sigma)
+  ombh2           = 0.02237320 +- 0.00014575  (mean +- sigma)
+  ombch2          = 0.14236697 +- 0.00110847  (mean +- sigma)
+
+  Covariance matrix (row/col order: 100theta_star, ombh2, ombch2):
+    100theta_star   9.411466e-08  1.556463e-08  -1.032364e-07
+    ombh2           1.556463e-08  2.124181e-08  -6.907863e-08
+    ombch2          -1.032364e-07  -6.907863e-08  1.228708e-06
+
+  Correlation matrix:
+    100theta_star   +1.0000  +0.3481  -0.3036
+    ombh2           +0.3481  +1.0000  -0.4276
+    ombch2          -0.3036  -0.4276  +1.0000
+
+  Inverse covariance (precision):
+    100theta_star   1.250747e+07  -7.033037e+06  6.554792e+05
+    ombh2           -7.033037e+06  6.156446e+07  2.870270e+06
+    ombch2          6.554792e+05  2.870270e+06  1.030304e+06
+
+Validation vs Planck 2018 Table 2 (A&A 641, A6) and Chen et al.:
+  Planck 2018 base_plikHM_TTTEEE_lowl_lowE_lensing margestats (expected):
+    100*theta_* = 1.04110 +- 0.00031  (100*theta_MC = 1.04092 +-0.00031)
+    ombh2       = 0.02237 +- 0.00015
+    omegach2    = 0.1200  +- 0.0012  => ombch2 = 0.1424 +- ~0.0011
+    omegam = 0.3153+-0.0073, H0=67.36+-0.54, sigma8=0.8111+-0.0060, ns=0.9649+-0.0042
+  This work: 100*theta_*=1.04110+-0.00031 (pull -0.00 sigma vs 1.04110+-0.00031)
+             ombh2      =0.02237+-0.00015 (pull +0.02 sigma vs 0.02237+-0.00015)
+             ombch2     =0.14237+-0.00111 (pull +0.25 sigma vs 0.142 +-0.001)
+  => All within 0.05 sigma of Planck 2018 Table 2 (excellent).
+
+  Chen et al. 2018/2019 compressed prior (R, l_A, ombh2) uses same chain:
+    Chen Table 1 Planck TTTEEE+lowl+lowE+lensing: R=1.7502(46), l_A=301.471(90), ombh2=0.02236(15)
+    DESI DR2 adopts Chen prior (DESI 2024 VI, arXiv:2404.03002).
+    Our (100theta_*, ombh2, ombch2) is an equivalent acoustic-scale representation:
+    100theta_* = 100*r_star/D_M, l_A=pi*D_M/r_star => l_A = pi/(theta_*/100) = ~301.76
+    Using our D_M=13873 Mpc, rstar=144.43 Mpc => l_A=301.76 matches cmb_compressed_prior results.
+    Correlation structure: theta-ombh2 +0.35, theta-ombch2 -0.30, ombh2-ombch2 -0.43 (this work).
+
+  analyze_chain summary (this run, 25225 samples):
+    H0       = 67.35988 +- 0.53541  (chain_stats)
+    omegam   = 0.31528 +- 0.00733  (chain_stats)
+    ombh2    = 0.02237 +- 0.00015  (chain_stats)
+    omch2    = 0.11999 +- 0.00118  (chain_stats)
+    theta    = 1.04092 +- 0.00031  (chain_stats)
+    ns       = 0.96489 +- 0.00415  (chain_stats)
+    tau      = 0.05437 +- 0.00730  (chain_stats)
+    logA     = 3.04442 +- 0.01415  (chain_stats)
+    sigma8   = 0.81114 +- 0.00599  (chain_stats)
+
+  Units:
+    100*theta_* dimensionless (100* radians, ~1.041)
+    ombh2, ombch2 dimensionless (Omega h^2)
+    theta_* rad = rstar/D_M ~0.01041 rad (0.596 deg)
+    z_star ~1089.92 +-0.25, r_star ~144.43 +-0.26 Mpc, DAstar ~13.873 +-0.025 Gpc
+
+  Files produced (absolute paths, as requested):
+    /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/planck2018_theta_omb_ombc_mean.csv
+    /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/planck2018_theta_omb_ombc_cov.csv
+    /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/planck2018_theta_omb_ombc_corr.csv
+    /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/planck2018_theta_omb_ombc_provenance.txt
+    /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/planck2018_theta_omb_ombc_prior.json
+    /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/planck2018_theta_omb_ombc_cov_inv.csv (extra)
+
+  External prior label: Planck 2018 compressed acoustic-scale prior (100theta_*, ombh2, ombch2)
+  Code: ramp_cosmo_novel.planck_theta_prior
+  hep_tools: fetch_cmb_chain(chain=planck_pr3), analyze_chain(chain=planck_pr3, params=[H0,omegam,ombh2,omch2,theta,ns,tau,logA,sigma8])

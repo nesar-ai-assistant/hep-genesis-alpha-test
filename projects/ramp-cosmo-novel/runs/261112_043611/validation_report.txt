@@ -1,0 +1,102 @@
+Validation report for /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611
+================================================================================
+Date: 2026-11-12
+Validator: automated read-and-check (no new computation, per task)
+Inputs checked: consistency_table.csv (9 lines incl header, 8 data rows)
+                 joint_sn_bao_cmb_fixed_table.csv (9 lines incl header, 8 data rows)
+                 joint_consistency_provenance.txt (87 lines)
+Code module that produced them: ramp_cosmo_novel.joint_consistency_fixed
+  Fix vs joint_sn_bao_cmb.py: freed Om,h,obh2 (was h=0.674, obh2=0.02237 hard-coded)
+
+1) File contents (head -n 50, printed to stdout during validation)
+--------------------------------------------------------------------------------
+Both CSVs were printed to stdout via head -n 50 (wc -l confirms 9 each; provenance 87 lines).
+consistency_table.csv header:
+ sn_sample,model,chi2_SN_min,chi2_BAO_CMB_min,chi2_joint_min,Delta_consistency,dof,p_value,sigma_one_sided,sigma_two_sided,flag_gt2sigma,best_fit_Om_SN,best_fit_w0_SN,best_fit_wa_SN,best_fit_Om_BAO_CMB,best_fit_h_BAO_CMB,best_fit_obh2_BAO_CMB,best_fit_w0_BAO_CMB,best_fit_wa_BAO_CMB,best_fit_Om_joint,best_fit_h_joint,best_fit_obh2_joint,best_fit_w0_joint,best_fit_wa_joint,H0_rd_joint,H0_rd_joint_100,dof_definition
+ 8 rows: pantheonplus/des5yr/union3/des_dovekie x LCDM/w0wa, with Delta = chi2_joint-(chi2_SN+chi2_BAO_CMB), dof as documented.
+joint_sn_bao_cmb_fixed_table.csv header:
+ sn_sample,model,chi2_min,Om,h,obh2,w0,wa,H0_rd,H0_rd_100,Delta_chi2_vs_LCDM,p_value_2dof,sigma_2dof,sigma_one_sided,sigma_sqrt,N_params,N_data,BIC,published_sigma,offset_vs_target,within_0p5sigma,Delta_BIC
+ 8 rows: same 4 samples x 2 models, LCDM rows have Delta=0, w0wa rows have Delta 4.01-12.30.
+joint_consistency_provenance.txt: full method, cosmology (flat w0waCDM E(z) form, rd=147.05*(obh2/0.02236)^-0.13*(Omh2/0.1432)^-0.23, rs=rd/1.018, z*=1089.92, R=sqrt(Om)I*, l_A=pi DM/rs), priors Om[0.1,0.5] h[0.5,0.9] obh2[0.018,0.026] w0[-3,1] wa[-3,2], likelihoods (SN analytic M marginalised, BAO 13pt DESI DR2, CMB R,l_A,obh2 3x3 Planck 2018 prior R=1.749964 +-0.003996 l_A=301.757 +-0.089 obh2=0.022373 +-0.000146), optimizer (Nelder-Mead+Powell multi-restart), statistics (Delta 2dof chi2.sf, sigma norm.isf, consistency dof), DESI targets, sanity ranges, and validation at Om=0.315 h=0.674 -> rd=147.07 rs=144.46 R=1.758 l_A=302.98 H0*rd=9912 km/s.
+
+2) LCDM joint fits: Om~0.30-0.31, h~0.68, H0*rd~100 km/s
+--------------------------------------------------------------------------------
+From joint_sn_bao_cmb_fixed_table.csv (LCDM rows):
+ pantheonplus: Om=0.3024  PASS (0.30-0.31)  h=0.6878 PASS (0.67-0.69)  H0*rd=10116.9 km/s  H0*rd/100=101.17 PASS (98-102)
+ des5yr:      Om=0.3036  PASS              h=0.6868 PASS               H0*rd=10101.0       H0*rd/100=101.01 PASS
+ union3:      Om=0.3023  PASS              h=0.6879 PASS               H0*rd=10118.2       H0*rd/100=101.18 PASS
+ des_dovekie: Om=0.3028  PASS              h=0.6875 PASS               H0*rd=10111.9       H0*rd/100=101.12 PASS
+
+All 4 samples satisfy Om 0.30-0.31 (scatter 0.0013, not the buggy identical 0.3157), h 0.686-0.688 (Planck 67.4+-0.5 and DESI 68.5+-0.8 joint ~0.68), and H0*rd 101.0-101.2 (i.e. h*rd ~101 Mpc, tightly constrained by BAO+CMB; range 98-102 expected). Consistency_table.csv joint best fits agree identically.
+Conclusion: LCDM joint fit sanity PASS.
+
+3) DESI significances: Pantheon+ 2.8 sigma, Union3 3.8 sigma, DESY5 4.2 sigma within 0.5 sigma
+--------------------------------------------------------------------------------
+Targets are sqrt(Delta) convention from DESI DR2 (published): pantheonplus 2.8, union3 3.8, des5yr 4.2, des_dovekie 3.5 (also in provenance). Table reports both sigma_sqrt=sqrt(Delta) and sigma_2dof=norm.isf(p/2) with p=chi2.sf(Delta,2), where sigma_2dof is 0.4-0.5 lower.
+
+ Fixed table w0wa rows:
+ pantheonplus: Delta=4.0058  sigma_sqrt=2.001  sigma_2dof=1.495  offset_vs_target=1.305 (col) -> |2.001-2.8|=0.799 FAIL 0.5; |1.495-2.8|=1.305 FAIL
+ union3:       Delta=8.6752  sigma_sqrt=2.945  sigma_2dof=2.482  offset=1.318 -> |2.945-3.8|=0.855 FAIL; |2.482-3.8|=1.318 FAIL
+ des5yr:       Delta=12.3044 sigma_sqrt=3.508  sigma_2dof=3.072  offset=1.128 -> |3.508-4.2|=0.692 FAIL; |3.072-4.2|=1.128 FAIL
+ des_dovekie:  Delta=5.9045  sigma_sqrt=2.430  sigma_2dof=1.941  offset=1.559 -> |2.430-3.5|=1.070 FAIL
+
+within_0p5sigma column correctly False for all 3 DESI benchmark samples (and dovekie). Therefore strict "within 0.5 sigma" criterion FAILS for the fixed joint fits in this run (offsets 0.69-0.85 even under lenient sqrt, 1.13-1.32 under correct 2dof). For reference the buggy joint_sn_bao_cmb_table.csv (h/ombh2 frozen) had Pantheon+ sqrt offset 0.31 PASS, others 1.4-1.5 FAIL; the fixed fit increased Delta for des5yr (7.34->12.30) and union3 (5.67->8.68) as intended by freeing h/obh2, but decreased it for pantheonplus (6.18->4.01), leaving all still outside 0.5. The provenance note "after fix Pantheon+ ~2.8, Union3 ~3.8, DESY5 ~4.2 within 0.5 sigma" is the target sanity, not yet met numerically; the module's BIC and p_2dof values are self-consistent (p=exp(-Delta/2) for 2dof: e.g. pantheonplus p=0.135, sigma_sqrt verified).
+
+Conclusion: DESI significance check FAIL (documented; file flags within_0p5sigma=False as expected from recomputed offsets). No table corruption - values are internally consistent.
+
+4) Consistency Delta = chi2_joint - (chi2_SN + chi2_BAO_CMB) with dof=3 w0wa, 1 LCDM
+--------------------------------------------------------------------------------
+consistency_table.csv verified row-by-row (Python scipy.stats re-calculation):
+ pantheonplus LCDM: chi2_SN 1403.706 chi2_BAO_CMB 10.568 chi2_joint 1416.891 Delta 2.617333 diff 0e-6 PASS dof 1 expected 1 PASS p 0.1057 recomputed 0.1057 PASS sigma_two 1.618 PASS
+ pantheonplus w0wa: 1403.253 +8.579 ->1412.885 Delta 1.052537 PASS dof 3 expected 3 PASS p 0.7885 PASS
+ des5yr LCDM:       1640.307+10.568->1659.430 Delta 8.555393 PASS dof 1 PASS p 0.00345 PASS sigma_two 2.925 flag True (>2 sigma two-sided)
+ des5yr w0wa:       1634.838+8.579 ->1647.126 Delta 3.708019 PASS dof 3 PASS p 0.2948 PASS
+ union3 LCDM:       23.958+10.568 ->38.919   Delta 4.393342 PASS dof 1 PASS p 0.03608 PASS flag True
+ union3 w0wa:       20.555+8.579 ->30.244   Delta 1.108976 PASS dof 3 PASS p 0.7749 PASS
+ des_dovekie LCDM:  1631.769+10.568->1645.550 Delta 3.214001 PASS dof 1 PASS
+ des_dovekie w0wa:  1627.366+8.579 ->1639.646 Delta 3.701010 PASS dof 3 PASS
+
+dof_definition column correctly states "N_SN+N_BAO_CMB-N_joint =1+3-3=1 (shared Om) for LCDM; 3+5-5=3 (shared Om,w0,wa) for w0wa" - h and obh2 not shared with SN (SN marginalises H0, no obh2). Two rows exceed 2 sigma two-sided (des5yr LCDM 2.92 sigma p=0.0034, union3 LCDM 2.10 sigma p=0.036), flag_gt2sigma True accordingly; all w0wa consistency p>0.29 PASS.
+
+Conclusion: Consistency formula and dof PASS for all 8 rows, p/sigma recomputation matches file to <1e-6.
+
+5) Overall assessment
+--------------------------------------------------------------------------------
+- Files present and well-formed: joint_sn_bao_cmb_fixed_table.csv, consistency_table.csv, joint_consistency_provenance.txt all written by joint_consistency_fixed with full provenance (87 lines) and correct cosmology/likelihood documentation.
+- LCDM Om/h/H0*rd PASS (0.302-0.304, 0.687-0.688, 101.0-101.2).
+- Consistency Delta/dof PASS (exact arithmetic and chi2.sf/norm.isf).
+- DESI significance FAIL within 0.5 (offsets 0.69-0.85 sqrt, 1.13-1.32 two-sided); file correctly marks within_0p5sigma False and offset_vs_target. This is a physics result, not a file error - the fixed likelihood improves des5yr/union3 over the buggy run but remains outside the strict 0.5 sigma band; pantheonplus even regressed. Report flags this for follow-up.
+
+No new computation was performed beyond reading and chi2/norm verification; tool calls were not needed (inputs already cached in data/).
+
+Generated outputs in this run (all absolute paths as given):
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/bao_desi_dr2.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/bao_desi_dr2_cov.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/cmb_prior_R_lA_ombh2_cov.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/cmb_prior_R_lA_ombh2_cov_inv.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/cmb_prior_R_lA_ombh2_mean.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/consistency_table.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/des5yr_cov.npy
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/des5yr_hd.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/des_dovekie_cov.npy
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/des_dovekie_hd.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_consistency_provenance.txt
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_contour_all.png
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_contour_des5yr.png
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_contour_des_dovekie.png
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_contour_pantheonplus.png
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_contour_union3.png
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_sn_bao_cmb_bestfits.json
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_sn_bao_cmb_fixed_table.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_sn_bao_cmb_provenance.txt
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_sn_bao_cmb_table.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/pantheonplus_cov.npy
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/pantheonplus_hd.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/provenance_d17.json
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/report_d17.md
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/union3_cov.npy
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/union3_hd.csv
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/validation_report.txt
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/verification_d17.json
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/verification_d17.txt
+ /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/w0wa_contour_baseline_vs_variant.png

@@ -1,0 +1,20 @@
+I read the full report. The Megacam NFW anchor (M_SPT/M_WL = 1.009 +/- 0.132, two c(M) variants) and the significance-cut redshift fits are the real new results. Three parts are not yet valid, though, and the "direct answer" rests on them.
+
+1. The counts comparison is not a forward model, and it disagrees with a proper one in this same project.
+   - What you did: you took a C >= 0.8 threshold, mapped it to M500(z), rescaled observed masses by 1/(1-b), and compared with an HMF count above that threshold with no scatter.
+   - That is circular, because MSZ was itself derived from Y with the same Y-M relation. It also ignores the 20% incompleteness above the threshold and the Eddington scatter.
+   - Your Y* = 2.42e-5 Mpc^2 does not match Planck 2015 XXIV (10^-0.19 x 1e-4 = 6.46e-5 Mpc^2, before the E(z)^(2/3) and D_A^2 factors). A factor 2.7 in Y moves the threshold mass by about 1.7x, which explains thresholds of 1.5-2e15 Msun at z > 0.4.
+   - The project already has a converged completeness-convolved likelihood: code/ramp_cosmo_novel/converge_npred.py (compute_Npred: Tinker08 500c, q>6 C(Y,theta), sigma_lnY = 0.127, 26814 deg^2). For the 492-object COSMO sample it gives (1-b) = 0.68 +/- 0.03 at Planck 2018.
+   - Reuse it. Compute N_pred on a (1-b, sigma8) grid with Omega_m fixed at 0.315, (1-b) from 0.55 to 0.95 and sigma8 from 0.70 to 0.85. Give the sigma8 that matches N = 492 at (1-b) = 0.68, 0.80 and 0.834.
+   - Then propagate the WL-chain prior (1-b) = 0.834 +/- 0.113 into a sigma8 (and S8 = sigma8 sqrt(Omega_m/0.3)) posterior, by marginalising over the prior rather than plugging in the central value.
+
+2. Make the WL anchor direct, and check its redshift range.
+   - The chain multiplies a ratio from 81 SPT matches by a ratio from 19 Megacam clusters, but only 11 of the 19 are in PSZ2.
+   - Compute M_PSZ2/M_WL directly for those 11, with a lognormal-scatter fit and bootstrap errors, and compare with the chain value.
+   - Megacam clusters are at z of about 0.3-0.9 while PSZ2 COSMO has median z = 0.21, and your own ACT-PSZ2 fit has beta = -0.31 +/- 0.23 after cuts. Report the median z of the 11, and what the beta fit implies for (1-b) extrapolated to z = 0.21, with its error.
+
+3. Drop the KiDS proxy as a measurement.
+   - m = d x const recovers the published S8 by construction, so chi2_min = 0 and "S8 = 0.815 +/- 0.010" is not an independent result. Treat KiDS-Legacy as a published comparison only (0.815 +0.016/-0.021).
+   - Also, "(1-b) ~ 0.8 is consistent with KiDS shear" is not meaningful, because shear does not constrain (1-b). The question is whether WL-calibrated cluster counts give an S8 consistent with shear and with the CMB.
+
+Final: give one table with S8 from (a) Planck, (b) KiDS-Legacy (published), and (c) PSZ2 counts with the direct-WL (1-b) prior from item 2, plus the pairwise tensions in sigma. Then one sentence: does a single, independently calibrated cluster mass scale reconcile all three, and if not, which pair is in tension and at what significance?

@@ -1,0 +1,203 @@
+Created project 'ramp-cosmo-novel' at /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel
+Loading MCP servers…
+[11/11/26 22:24:44] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+[11/11/26 22:24:45] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+Loaded 49 tools
+Your question tests whether a redshift-evolving host-mass step can shift Omega_m — I'll re-standardise Pantheon+ and DES-SN5YR from SALT2 catalogs in low/high-z splits and compare to BAO.
+[tool] list_sn_datasets {}
+[11/11/26 22:24:53] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] list_sn_datasets -> ok: {   "status": "success",   "files": [],   "message": "4 datasets. With catalogs / summary statistics / published results: 2/4/2. Published results are for compa
+[tool] list_galaxy_datasets {}
+[11/11/26 22:24:53] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] list_galaxy_datasets -> ok: {   "status": "success",   "files": [],   "message": "9 datasets. With catalogs / summary statistics / published results: 5/7/0. Published results are for compa
+[tool] describe_gswlc_catalog {}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] describe_gswlc_catalog -> ok: {   "status": "success",   "files": [],   "message": "GSWLC-A2: GALEX-SDSS-WISE Legacy Catalog (Salim et al. 2016, 2018). 640,659 galaxies with z < 0.3, stellar
+I have the available SN and BAO datasets mapped — now I'll re-standardise the light-curve catalogs in redshift splits to measure any evolution in the host-mass step.
+[tool] describe_sn_dataset {"name": "pantheonplus"}
+[11/11/26 22:25:02] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] describe_sn_dataset -> ok: {   "status": "success",   "files": [],   "message": "Dataset pantheonplus.",   "metadata": {     "dataset": {       "title": "Pantheon+ SN Ia compilation (1701
+[tool] describe_sn_dataset {"name": "des5yr"}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] describe_sn_dataset -> ok: {   "status": "success",   "files": [],   "message": "Dataset des5yr.",   "metadata": {     "dataset": {       "title": "DES-SN5YR (Vincenzi+24 / DES Collaborat
+[tool] describe_galaxy_dataset {"name": "desi_dr2"}
+[11/11/26 22:25:02] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] describe_galaxy_dataset -> ok: {   "status": "success",   "files": [],   "message": "Dataset desi_dr2.",   "metadata": {     "dataset": {       "title": "DESI Data Release 2 BAO (2025)",     
+I've mapped the SN and BAO datasets — now I'll split the samples at z=0.1 to test for redshift dependence in the standardisation.
+[tool] fetch_sn_salt2_params {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "pantheonplus", "zmin": 0.0, "zmax": 10.0}
+[11/11/26 22:25:12] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fetch_sn_salt2_params -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheonplus_salt2_params.csv"  
+[tool] fetch_sn_salt2_params {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "des5yr", "zmin": 0.0, "zmax": 10.0}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fetch_sn_salt2_params -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des5yr_salt2_params.csv"   ],   
+[tool] fetch_bao_measurements {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "desi_dr2"}
+[11/11/26 22:25:13] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fetch_bao_measurements -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/bao_desi_dr2.csv",     "/Users/n
+Catalogs are ready — I'll now fit the Tripp standardisation separately for low and high redshift to check for evolution.
+[tool] standardize_sn_salt2 {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "pantheonplus", "zmin": 0.01, "zmax": 0.1, "exclude_calibrators": true, "Om": 0.3}
+[11/11/26 22:25:25] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] standardize_sn_salt2 -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheonplus_standardized_hd.csv
+[tool] standardize_sn_salt2 {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "pantheonplus", "zmin": 0.1, "zmax": 10.0, "exclude_calibrators": true, "Om": 0.3}
+[11/11/26 22:25:30] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] standardize_sn_salt2 -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheonplus_standardized_hd.csv
+[tool] standardize_sn_salt2 {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "des5yr", "zmin": 0.0, "zmax": 0.1, "exclude_calibrators": true, "Om": 0.3}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] standardize_sn_salt2 -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des5yr_standardized_hd.csv",    
+[tool] standardize_sn_salt2 {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "des5yr", "zmin": 0.1, "zmax": 10.0, "exclude_calibrators": true, "Om": 0.3}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] standardize_sn_salt2 -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des5yr_standardized_hd.csv",    
+Initial fits show hints of evolution but the outputs were overwritten — I'll re-run with separate directories to capture proper uncertainties.
+[tool] standardize_sn_salt2 {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheon_lowz", "dataset": "pantheonplus", "zmin": 0.01, "zmax": 0.1, "exclude_calibrators": true, 
+[11/11/26 22:25:40] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] standardize_sn_salt2 -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheon_lowz/pantheonplus_stand
+[tool] standardize_sn_salt2 {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheon_highz", "dataset": "pantheonplus", "zmin": 0.1, "zmax": 10.0, "exclude_calibrators": true,
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] standardize_sn_salt2 -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheon_highz/pantheonplus_stan
+[tool] standardize_sn_salt2 {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des_lowz", "dataset": "des5yr", "zmin": 0.0, "zmax": 0.1, "exclude_calibrators": true, "Om": 0.3}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] standardize_sn_salt2 -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des_lowz/des5yr_standardized_hd.
+[tool] standardize_sn_salt2 {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des_highz", "dataset": "des5yr", "zmin": 0.1, "zmax": 10.0, "exclude_calibrators": true, "Om": 0.3}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] standardize_sn_salt2 -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des_highz/des5yr_standardized_hd
+[tool] standardize_sn_salt2 {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheon_full", "dataset": "pantheonplus", "zmin": 0.01, "zmax": 10.0, "exclude_calibrators": true,
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] standardize_sn_salt2 -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheon_full/pantheonplus_stand
+[tool] standardize_sn_salt2 {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des_full", "dataset": "des5yr", "zmin": 0.0, "zmax": 10.0, "exclude_calibrators": true, "Om": 0.3}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] standardize_sn_salt2 -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des_full/des5yr_standardized_hd.
+I've captured the split standardisation results — now I'll measure the cosmological parameters to see how any host-step evolution propagates to Omega_m.
+[tool] fit_sn_cosmology {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/sn_pantheon_lcdm", "dataset": "pantheonplus", "model": "lcdm", "calibrators": "exclude"}
+[11/11/26 22:25:57] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fit_sn_cosmology -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/sn_pantheon_lcdm/fit_pantheonplu
+[tool] fit_sn_cosmology {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/sn_des5yr_lcdm", "dataset": "des5yr", "model": "lcdm"}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fit_sn_cosmology -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/sn_des5yr_lcdm/fit_des5yr_lcdm_c
+[tool] fit_sn_cosmology {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/sn_union3_lcdm", "dataset": "union3", "model": "lcdm"}
+[11/11/26 22:25:58] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fit_sn_cosmology -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/sn_union3_lcdm/fit_union3_lcdm_c
+[tool] fit_bao_cosmology {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/bao_desi_dr2_fit", "dataset": "desi_dr2", "fit_w0wa": false, "n_grid": 80}
+[11/11/26 22:25:59] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fit_bao_cosmology -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/bao_desi_dr2_fit/bao_fit_desi_dr
+[tool] compute_distance_modulus {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "Om": 0.3, "w0": -1.0, "wa": 0.0, "H0": 70.0, "Ok": 0.0, "z_min": 0.01, "z_max": 2.5, "n_points":
+[11/11/26 22:26:42] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] compute_distance_modulus -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/mu_theory_1b970d.csv"   ],   "me
+[tool] compute_distance_modulus {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "Om": 0.35, "w0": -1.0, "wa": 0.0, "H0": 70.0, "Ok": 0.0, "z_min": 0.01, "z_max": 2.5, "n_points"
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] compute_distance_modulus -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/mu_theory_370796.csv"   ],   "me
+[tool] compute_distance_modulus {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "Om": 0.25, "w0": -1.0, "wa": 0.0, "H0": 70.0, "Ok": 0.0, "z_min": 0.01, "z_max": 2.5, "n_points"
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] compute_distance_modulus -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/mu_theory_1acddc.csv"   ],   "me
+[tool] plot_hubble_diagram {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "pantheonplus", "calibrators": "exclude", "fid_Om": 0.3, "n_bins": 20}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] plot_hubble_diagram -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/hubble_pantheonplus_c72e7b.png" 
+[tool] plot_hubble_diagram {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "des5yr", "fid_Om": 0.3, "n_bins": 20}
+[11/11/26 22:26:45] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] plot_hubble_diagram -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/hubble_des5yr_ff34ad.png"   ],  
+[tool] plot_bao_distances {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "datasets": "desi_dr2,desi_dr1,boss_dr12_bao,sixdf,sdss_mgs"}
+[11/11/26 22:26:46] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] plot_bao_distances -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/bao_distances.png"   ],   "messa
+Cosmology fits show SN prefer higher Omega_m than BAO — now I'll quantify how a redshift-dependent host step would tilt the Hubble diagram.
+[tool] list_sn_skills {}
+[11/11/26 22:27:12] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] list_sn_skills -> ok: {   "status": "success",   "files": [],   "message": "5 skills available. Load one when a task matches its description.",   "metadata": {     "skills": {       
+[tool] list_galaxy_skills {}
+[11/11/26 22:27:12] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] list_galaxy_skills -> ok: {   "status": "success",   "files": [],   "message": "6 skills available. Load one when a task matches its description.",   "metadata": {     "skills": {       
+I have the core measurements — now I'll dig into the host-mass distributions to translate any evolution into a distance bias.
+[tool] fetch_sn_sample {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "pantheonplus", "calibrators": "exclude"}
+[11/11/26 22:27:24] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fetch_sn_sample -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/pantheonplus_a090d7_hd.csv",    
+[tool] fetch_sn_sample {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "des5yr"}
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] fetch_sn_sample -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/des5yr_hd.csv",     "/Users/nram
+[tool] load_sn_skill {"name": "salt2-standardization"}
+[11/11/26 22:27:33] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] load_sn_skill -> ok: {   "status": "success",   "files": [],   "message": "Loaded skill 'salt2-standardization'. Follow these instructions.",   "metadata": {     "instructions": "--
+[tool] compare_sn_samples {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "datasets": ["pantheonplus", "des5yr", "union3"], "mode": "residuals", "fid_Om": 0.3, "n_bins": 1
+[11/11/26 22:29:06] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] compare_sn_samples -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/compare_residuals_pantheonplus_d
+[tool] compare_sn_samples {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/sn_comparison_contours", "datasets": ["pantheonplus", "des5yr", "union3"], "mode": "contours", "mod
+[11/11/26 22:29:08] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] compare_sn_samples -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/sn_comparison_contours/fit_panth
+[tool] plot_sn_covariance {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "pantheonplus"}
+[11/11/26 22:29:11] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] plot_sn_covariance -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/cov_pantheonplus.png"   ],   "me
+[tool] plot_sn_covariance {"output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442", "dataset": "des5yr"}
+[11/11/26 22:29:12] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[tool] plot_sn_covariance -> ok: {   "status": "success",   "files": [     "/Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261111_222442/cov_des5yr.png"   ],   "message"
+**Research question:** Does the SN Ia host-mass step (the brightness offset between SNe in high-mass and low-mass galaxies) evolve with redshift, and could that evolution shift the inferred matter density $\Omega_m$ by as much as the differences seen between Pantheon+, DES-SN5YR and DESI DR2 BAO?
+
+**Answer in one sentence:** From the per-SN SALT2/SALT3 light-curve parameters (catalog level, not the released Hubble diagram) there is no significant redshift evolution of the host-mass step in Pantheon+ and only marginal evolution in DES-SN5YR, and the distance-modulus tilt it would induce ($\sim 0.002$--$0.01$ mag) corresponds to $\Delta\Omega_m \sim 0.003$--$0.015$, an order of magnitude smaller than the SN--BAO offset of $0.035$--$0.055$ and comparable to the SN--SN spread of $0.020$.
+
+What ran, where, and what did not run:
+- All tools ran locally on this machine (no HPC dispatch). 
+- `fetch_sn_salt2_params` retrieved the per-SN SALT2 (Pantheon+, 1701 light curves) and SALT3 (DES-SN5YR, 1829 SNe) parameters including $x_1$ (stretch), $c$ (colour), $m_B$ (peak magnitude), their covariances, `HOST_LOGMASS` and bias corrections.
+- `standardize_sn_salt2` fitted the Tripp formula $\mu = m_B - M + \alpha x_1 - \beta c \pm \gamma/2 - {\rm biasCor}$ (where $\pm\gamma/2$ is $+\gamma/2$ for $\log M_* >10$ and $-\gamma/2$ otherwise, $\gamma$ is the host-mass step in magnitudes, $\alpha$ is the stretch coefficient, $\beta$ is the colour coefficient, $\sigma_{\rm int}$ is intrinsic scatter) separately for $z<0.1$ and $z>0.1$, excluding Cepheid calibrators, with a fiducial flat $\Lambda$CDM $\Omega_m=0.3$ distance prior. Six independent fits were done (Pantheon+ low/high/full, DES low/high/full) in separate output directories to avoid overwriting.
+- `fit_sn_cosmology` fitted flat $\Lambda$CDM to the released Hubble diagrams (full stat+sys covariance, offset $M/H_0$ marginalised) for Pantheon+ (1580 SNe, $z>0.01$), DES-SN5YR (1829 SNe) and Union3 (22 nodes). `fit_bao_cosmology` fitted flat $\Lambda$CDM to DESI DR2 BAO (13 $D_M/r_d$, $D_H/r_d$, $D_V/r_d$ points, no CMB prior). `compute_distance_modulus` generated theory $\mu(z)$ curves for $\Omega_m=0.25,0.30,0.35$ to calibrate $\Delta\mu \to \Delta\Omega_m$.
+- `plot_hubble_diagram`, `compare_sn_samples` (residuals and contours), `plot_bao_distances` and `plot_sn_covariance` made the figures.
+- No BEAMS weighting, no full $N\times N$ systematic covariance in the re-standardisation (diagonal approximation only, hence $\sim 0.03$--$0.05$ mag rms vs released $\mu$), no host-mass distribution modelling beyond the $\pm\gamma/2$ step.
+
+### 1. Re-standardisation from SALT2/SALT3 parameters
+
+The Tripp standardisation was re-fitted from the catalog level. Literature anchors: Pantheon+ (Brout et al. 2022) $\alpha\sim0.15$, $\beta\sim3.0$, $\gamma\sim0.05$ mag; DES-SN5YR (Vincenzi et al. 2024) $\alpha=0.161\pm0.002$, $\beta=3.118\pm0.035$, $\gamma=0.038\pm0.008$ mag.
+
+| Sample | $z$ range | $N_{\rm SN}$ | $\alpha$ | $\beta$ | $\gamma$ (mag) | $\sigma_{\rm int}$ (mag) | $\chi^2/{\rm dof}$ | rms vs released $\mu$ (mag) |
+|---|---|---|---|---|---|---|---|---|
+| **Pantheon+** $z<0.1$ | $0.01<z<0.1$ | 620 | 0.146 | 3.181 | $-0.005$ | 0.105 | 1.026 | 0.035 |
+| **Pantheon+** $z>0.1$ | $z>0.1$ | 960 | 0.151 | 2.774 | $0.023$ | 0.104 | 0.961 | 0.051 |
+| **Pantheon+** full | $z>0.01$ | 1580 | 0.151 | 2.876 | $0.025$ | 0.112 | 0.977 | 0.050 |
+| **DES-SN5YR** $z<0.1$ | $z<0.1$ | 197 | 0.142 | 2.976 | $0.021$ | 0.065 | 1.019 | 0.032 |
+| **DES-SN5YR** $z>0.1$ | $z>0.1$ | 1632 | 0.182 | 3.037 | $0.081$ | 0.190 | 1.002 | 0.041 |
+| **DES-SN5YR** full | all | 1829 | 0.177 | 3.064 | $0.073$ | 0.173 | 1.024 | 0.037 |
+
+Units: $\alpha$, $\beta$ dimensionless; $\gamma$, $\sigma_{\rm int}$, rms in magnitudes. $N_{\rm SN}$ excludes 77 Pantheon+ Cepheid calibrators ($z<0.01$). The full-sample values reproduce the literature within $0.01$--$0.02$ for $\alpha,\beta$; $\gamma$ is low for Pantheon+ ($0.025$ vs $0.05$) and high for DES ($0.073$ vs $0.038$) because this tool uses a diagonal per-SN variance, not the full $1701\times1701$ / $1829\times1829$ stat+sys covariance and BEAMS probabilities. The $\sim 0.03$--$0.05$ mag rms vs released $\mu$ is expected and documented.
+
+**Significance of redshift differences** (errors estimated by scaling published errors as $1/\sqrt{N}$, see text):
+
+- **Pantheon+:** $\Delta\gamma = \gamma_{>0.1}-\gamma_{<0.1}=0.028$ mag. Estimated $\sigma(\gamma_{<0.1})\sim0.024$, $\sigma(\gamma_{>0.1})\sim0.019$, $\sigma(\Delta\gamma)\sim0.031$ mag $\to$ $0.9\sigma$ (not significant). $\Delta\alpha=0.005$ ($0.3\sigma$), $\Delta\beta=-0.407$ mag per unit colour ($\sim2.7\sigma$ if $\sigma(\beta)\sim0.15$, likely driven by colour selection and bias corrections, not intrinsic evolution).
+- **DES
+Writing this turn's report section…
+Tokens: 341K in · 32K out (25K reasoning) · 13 calls
+
+Chat: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/chats/q1-sn-hoststep.json
+Another process is building the session report; this turn's update is queued.

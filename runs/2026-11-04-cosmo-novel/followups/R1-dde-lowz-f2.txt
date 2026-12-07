@@ -1,0 +1,26 @@
+Your previous turn was terminated by the wall clock before writing a report. I read the outputs it left in runs/261111_232752: joint_sn_bao_cmb_table.csv, the provenance file, d11_diagnosis.txt, and code/ramp_cosmo_novel/joint_sn_bao_cmb.py. The SN-only part is now right. The fixed-Om inflation is quantified (+3.2/+10.3/+4.7/+4.1), the BIC sign is fixed, and the wa-prior sensitivity is done. The compressed Planck prior also validates against Chen+19 (R to 0.04 sigma). The joint fit has a structural bug, though, and that is why DES-SN5YR and Union3 miss DESI by about 1.4 sigma.
+
+1. The bug.
+   - compute_integrals, bao_chi2 and cmb_chi2 hard-code h = 0.674 and obh2 = 0.02237.
+   - R = sqrt(Om h^2) D_M/c and l_A depend on Om h^2. With h frozen, the CMB prior acts as a delta function on Om. That is why Om_LCDM = 0.3157 identically for all four SN samples, and Om_w0wa only reaches 0.319-0.321.
+   - The BAO side also has H0 r_d frozen instead of being determined by (Om h^2, obh2).
+   - In w0wa the CMB+BAO degeneracy runs along Om-h (higher Om, lower H0). Freezing h removes exactly the direction that the DESI DR2 preference uses. So your Delta chi2 values of 6.2-7.3 are biased low, and they cluster because the SN can barely move anything.
+   - Fix: make (Om, h, obh2) free in both models, with (w0, wa) added for w0wa. obh2 is constrained by the CMB prior. Compute r_d from your own z_drag integral, or with the DESI approximation r_d = 147.05 (obh2/0.02236)^-0.13 (omh2/0.1432)^-0.23 Mpc. Then check, for LCDM: Om ~ 0.30-0.31, h ~ 0.68, and H0 r_d ~ 100 km/s.
+   - Then reproduce DESI DR2 BAO+CMB+SN: Pantheon+ ~2.8 sigma, Union3 ~3.8 sigma, DESY5 ~4.2 sigma. Use the DESI wa prior [-3, 2] and convert with the 2-dof chi2 rule, not sqrt(Delta chi2). Report which conversion DESI uses. Give the joint best fit (Om, h, w0, wa) for each sample.
+   - If you are still more than 0.5 sigma off, check that you use the full released SN covariances (Union3 binned, DES with its covariance) and DESI DR2's 13-point vector with its full covariance.
+
+2. SN-BAO consistency.
+   - For each compilation, report chi2_joint_min minus (chi2_SN_min + chi2_BAO+CMB_min) in w0wa, as a consistency test with the appropriate dof.
+
+3. Attribution. This is the actual question, and none of it has run yet. Use the fixed joint fit and DES-SN5YR as the baseline, since it is the strongest. Write it as one script that loops over variants, and keep the grid coarse (Nelder-Mead from the baseline best fit) so it fits the time:
+   - (a) SN z_min = 0.023 (baseline), 0.05, 0.1, slicing the full covariance. Also do this for Pantheon+.
+   - (b) BAO: drop LRG1 (z=0.51), drop LRG2 (z=0.71), drop both, slicing the covariance.
+   - (c) Calibration: DES-SN5YR vs DES-Dovekie.
+   - (d) Mass step: optional, only if time remains. Add a nuisance offset delta_M applied to the low-z (z<0.1) SNe and refit, as a proxy for a low-z / host-step calibration offset.
+
+Deliverables:
+- one table of Delta chi2 and significance (2-dof) for every variant;
+- a w0-wa contour plot of baseline vs the most influential variant, profiled over (Om, h, obh2) rather than fixed at the best fit;
+- a ranked statement of which single change moves the joint significance most (in sigma), and whether the preference stays above 2 sigma under all of them.
+
+Please write the report even if some variants do not finish, and list which did not.

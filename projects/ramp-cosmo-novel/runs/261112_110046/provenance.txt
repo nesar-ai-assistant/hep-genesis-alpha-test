@@ -1,0 +1,64 @@
+global_minimum_corrected provenance
+======================================================================
+Date: 2026-11-12T19:39:52Z
+Code: ramp_cosmo_novel.global_minimum_corrected
+Out dir: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046
+
+Inputs:
+  sn_hd: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/des5yr_hd.csv  (N=1829, z=[0.02509,1.12132])
+  sn_cov: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/des5yr_cov.npy  shape (1829, 1829)
+  bao_csv: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/bao_desi_dr2.csv  N=13
+  bao_cov: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/bao_desi_dr2_cov.csv  shape (13, 13)
+  CMB prior: task default diag (Chen et al. 2019-like) mean [1.7502, 301.471, 0.02236] cov diag [2.116e-05, 0.0081, 2.2499999999999996e-08]
+    choice documented: Diagonal [0.0046^2,0.09^2,0.00015^2] per task spec; correlation [[1,0.46,-0.66],[0.46,1,-0.33],[-0.66,-0.33,1]] stored but NOT used (see CMB_prior_choice_documented in JSON)
+    full corr cov stored for reference: [[2.116e-05, 0.00019044, -4.554e-07], [0.00019044, 0.0081, -4.455e-06], [-4.554e-07, -4.455e-06, 2.2499999999999996e-08]]
+
+Cosmology:
+  flat w0waCDM w(a)=w0+wa*(1-a)
+  E(z)=sqrt(Om*(1+z)^3+(1-Om)*(1+z)^(3*(1+w0+wa))*exp(-3*wa*z/(1+z)))
+  D_M = c/H0 * int dz/E, c=299792.458 km/s, z*=1089.92
+  D_L = (1+z) D_M, mu=5*log10(D_L/10pc) with D_L in pc (H0=70, offset-marginalised)
+  BAO: DM/rd, DH/rd, DV/rd with DH=c/(H0*E), DV=(z*DM^2*DH)^(1/3)
+  rd=147.05*(ombh2/0.02236)^-0.13*(Om*h^2/0.1432)^-0.23, ombh2 fixed 0.02236
+  CMB: R=sqrt(Om*h^2)*100*DM_star/c, lA=pi*DM_star/rs_star, rs_star=144.43*(Om*h^2/0.1432)^-0.23*(ombh2/0.02236)^-0.13
+  h enters BAO/CMB via rd and distances; SN uses H0=70 fixed with offset marginalisation
+
+Likelihoods:
+  SN: chi2 = r^T Cinv r - (u^T Cinv r)^2/(u^T Cinv u), r=mu_obs-mu_th, u=ones
+  BAO: chi2 = delta^T Cinv delta, delta=obs-theory
+  CMB: chi2 = (x-mu)^T Cinv (x-mu), x=[R,lA,ombh2]
+  Total chi2 = SN+BAO+CMB; 2 params LCDM (Om,h), 4 params w0wa (Om,h,w0,wa)
+  Delta_M variant: mu_th -> mu_th+Delta_M for z<0.1, fit Delta_M jointly, bounds [-0.1,0.1]
+
+Optimizer:
+  scipy.optimize.differential_evolution bounds Om[0.1,0.6] h[0.5,0.9] w0[-3,1] wa[-6,2] maxiter=100 popsize=10 seed=0 polish=True workers=1
+  +5x Nelder-Mead refinements (DE best +4 random perturbations), maxiter 3000 xatol=1e-6 fatol=1e-6
+  For Delta_M: +Delta_M bounds [-0.1,0.1]
+  For narrow priors: w0[-2,0] wa[-3,2]
+
+Versions (pinned per pyproject.toml actual run):
+  numpy 1.21.4 scipy 1.10.1 pandas 2.0.3
+  Task required: scipy differential_evolution with above settings; offset-marginalised SN; full BAO cov; CMB diag
+
+Outputs (this run):
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/global_minimum_corrected.json
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/attribution_table_corrected.csv  (7 variants)
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/sigma_conversion_check.txt
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/prior_edge_impact.txt
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/provenance.txt
+
+Baseline best-fit (this run):
+  LCDM: Om=0.305077 h=0.687378 chi2=1659.2009
+  w0wa: Om=0.318870 h=0.673081 w0=-0.821597 wa=-0.507273 chi2=1647.4612
+  Delta_chi2=11.7396 p=0.002823 sigma_2dof=2.9863 sigma_sqrt=3.4263
+
+Attribution drops vs baseline:
+  baseline             N_SN=1829 N_BAO=13 Delta=11.740 sigma=2.986 drop=0.000
+  z_min_0.05           N_SN=1689 N_BAO=13 Delta=3.763 sigma=1.431 drop=7.977
+  z_min_0.10           N_SN=1632 N_BAO=13 Delta=0.606 sigma=0.334 drop=11.133
+  Delta_M_free_zlt0.1  N_SN=1829 N_BAO=13 Delta=0.669 sigma=0.364 drop=11.071
+  BAO_no_LRG1_LRG2     N_SN=1829 N_BAO= 9 Delta=9.450 sigma=2.617 drop=2.290
+  BAO_no_LRG1          N_SN=1829 N_BAO=11 Delta=12.038 sigma=3.032 drop=-0.298
+  BAO_no_LRG2          N_SN=1829 N_BAO=11 Delta=9.338 sigma=2.598 drop=2.401
+
+Note: Previous run global_minimum.json had Delta=12.87 sigma=3.16 with similar settings but used correlated CMB prior; this corrected run uses diag per spec (small shift expected ~0.1-0.2).

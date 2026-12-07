@@ -1,0 +1,191 @@
+{
+  "id": "322d3a92cc05",
+  "name": "smoke-lattice",
+  "created_at": "2026-12-07T00:56:23",
+  "messages": [
+    {
+      "id": "0eda403a85e4",
+      "role": "user",
+      "content": "Using the lattice QCD server: compute the HotQCD equation of state (pressure, energy density, speed of sound) from 130 to 400 MeV, report the minimum of c_s^2 and its temperature, and plot the EOS. Give numbers and plot path.",
+      "ts": "2026-12-07T00:56:23",
+      "tool_calls": [],
+      "artifact_ids": []
+    },
+    {
+      "id": "51d4da25dce2",
+      "role": "assistant",
+      "content": "Computing your HotQCD equation of state from 130 to 400 MeV \u2014 I'll extract the speed-of-sound minimum and generate the EOS plots.\n\nGot the QCD thermodynamics context \u2014 now I'll compute the HotQCD EOS across your temperature range to locate the softest point.\n\nFound the speed-of-sound minimum at 147.6 MeV \u2014 now I'll generate the EOS and sound-speed plots to complete your request.\n\nHotQCD equation of state computed from 130 to 400 MeV at zero baryon density (zero net quark excess, as in the early universe).\n\n**Result: the softest point of hot QCD matter**\n\n* Minimum speed of sound squared (a measure of stiffness, where 1/3 is the free gas limit): **c_s^2 = 0.1444**\n* Temperature of the minimum: **T = 147.6 MeV**\n* This dip just below the crossover temperature (the smooth transition from hadrons to quark-gluon plasma at T_c = 156.5 \u00b1 1.5 MeV) marks where the matter is most compressible. The trace anomaly (a measure of deviation from a scale-free gas, (e-3p)/T^4) peaks at **T = 200.6 MeV**.\n\nThese numbers come from the continuum-extrapolated (2+1)-flavor lattice QCD parameterization of Bazavov et al. (HotQCD), PRD 90, 094503 (2014), valid for 130 \u2264 T \u2264 400 MeV. The parameterization carries no point-by-point uncertainties; published lattice errors are a few percent.\n\n**Equation of state across the range**\n\nThe full table was written to:\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_523abb.csv`\nColumns: T_MeV, p/T^4 (pressure over T^4), e/T^4 (energy density over T^4), s/T^3 (entropy density over T^3), trace_anomaly, c_s^2. 200 points from 130 to 400 MeV.\n\nKey values at the high-temperature end (T = 400 MeV):\n* e/T^4 = 13.369, compared to the Stefan-Boltzmann free quark-gluon gas limit of 15.627\n* p/T^4 = 0.728 \u00d7 the Stefan-Boltzmann limit (p/T^4_SB = 5.209)\n* The matter is still ~15-27% below the free gas limit at 400 MeV, showing residual strong interactions.\n\n**Plots**\n\n* EOS plot (energy density, pressure, and entropy vs temperature, with crossover band and Stefan-Boltzmann limit):\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_858589.png` (and .pdf) \u2014 shown as Figure 1.\n\n* Speed of sound and trace anomaly plot (top: c_s^2 with conformal limit 1/3 marked; bottom: trace anomaly):\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_speed_of_sound_858589.png` (and .pdf) \u2014 shown as Figure 2.\n\nFigure 1 shows e/T^4, 3p/T^4 and (3/4)s/T^3 rising steeply through the crossover and approaching the common Stefan-Boltzmann limit from below. Figure 2 shows the pronounced dip in c_s^2 to 0.1444 at 147.6 MeV and the peak in the trace anomaly near 200 MeV, the classic signatures of the QCD crossover.\n\nComputation ran locally via the lattice QCD server (AnalysisToolbox HotQCD parameterization); no facility dispatch was used.",
+      "ts": "2026-12-07T00:56:23",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-8527ececd4f4ecc1",
+          "tool": "describe_qcd_thermodynamics",
+          "server": "lattice",
+          "args": {},
+          "result": "{\n  \"status\": \"success\",\n  \"files\": [],\n  \"message\": \"QCD thermodynamics at zero baryon density: lattice EoS (valid 130-400 MeV) vs hadron resonance gas (valid below the crossover at T_c = 156.5 +/- 1.5 MeV).\",\n  \"metadata\": {\n    \"equation_of_state\": {\n      \"description\": \"Continuum-extrapolated (2+1)-flavor lattice QCD equation of state at mu_B = 0, as the published HotQCD parameterization.\",\n      \"reference\": \"Bazavov et al. (HotQCD), PRD 90, 094503 (2014), arXiv:1407.6387\",\n      \"valid_T_MeV\": [\n        130.0,\n        400.0\n      ]\n    },\n    \"hadron_resonance_gas\": {\n      \"description\": \"Non-interacting gas of ~1200 hadrons and resonances (QMHRG2020 list). Standard low-temperature description; it must FAIL above the crossover, where quarks and gluons are the true degrees of freedom \u2014 comparing it to the lattice EoS locates deconfinement.\",\n      \"reference\": \"Bollweg et al. (HotQCD), PRD 104, 074512 (2021), arXiv:2107.10011\",\n      \"valid_T_MeV\": [\n        30.0,\n        180.0\n      ]\n    },\n    \"crossover_temperature_MeV\": {\n      \"value\": 156.5,\n      \"error\": 1.5,\n      \"reference\": \"HotQCD, PLB 795 (2019) 15, arXiv:1812.08235\"\n    },\n    \"ideal_gas_limits\": {\n      \"p_div_T4\": 5.209,\n      \"e_div_T4\": 15.627,\n      \"note\": \"Stefan-Boltzmann limit of a free quark-gluon gas (Nc=3, Nf=3).\"\n    },\n    \"early_universe\": \"The universe passed through the QCD crossover about 10 microseconds after the Big Bang; this EoS governs its expansion during that epoch.\",\n    \"software\": \"LatticeQCD/AnalysisToolbox (pip: latqcdtools)\"\n  }\n}",
+          "raw": "{\n  \"status\": \"success\",\n  \"files\": [],\n  \"message\": \"QCD thermodynamics at zero baryon density: lattice EoS (valid 130-400 MeV) vs hadron resonance gas (valid below the crossover at T_c = 156.5 +/- 1.5 MeV).\",\n  \"metadata\": {\n    \"equation_of_state\": {\n      \"description\": \"Continuum-extrapolated (2+1)-flavor lattice QCD equation of state at mu_B = 0, as the published HotQCD parameterization.\",\n      \"reference\": \"Bazavov et al. (HotQCD), PRD 90, 094503 (2014), arXiv:1407.6387\",\n      \"valid_T_MeV\": [\n        130.0,\n        400.0\n      ]\n    },\n    \"hadron_resonance_gas\": {\n      \"description\": \"Non-interacting gas of ~1200 hadrons and resonances (QMHRG2020 list). Standard low-temperature description; it must FAIL above the crossover, where quarks and gluons are the true degrees of freedom \u2014 comparing it to the lattice EoS locates deconfinement.\",\n      \"reference\": \"Bollweg et al. (HotQCD), PRD 104, 074512 (2021), arXiv:2107.10011\",\n      \"valid_T_MeV\": [\n        30.0,\n        180.0\n      ]\n    },\n    \"crossover_temperature_MeV\": {\n      \"value\": 156.5,\n      \"error\": 1.5,\n      \"reference\": \"HotQCD, PLB 795 (2019) 15, arXiv:1812.08235\"\n    },\n    \"ideal_gas_limits\": {\n      \"p_div_T4\": 5.209,\n      \"e_div_T4\": 15.627,\n      \"note\": \"Stefan-Boltzmann limit of a free quark-gluon gas (Nc=3, Nf=3).\"\n    },\n    \"early_universe\": \"The universe passed through the QCD crossover about 10 microseconds after the Big Bang; this EoS governs its expansion during that epoch.\",\n    \"software\": \"LatticeQCD/AnalysisToolbox (pip: latqcdtools)\"\n  }\n}",
+          "is_error": false,
+          "artifact_ids": []
+        },
+        {
+          "id": "chatcmpl-tool-99e899c929a048fc",
+          "tool": "compute_qcd_eos",
+          "server": "lattice",
+          "args": {
+            "output_dir": "/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620",
+            "t_min_MeV": 130,
+            "t_max_MeV": 400,
+            "n_points": 200
+          },
+          "result": "{\n  \"status\": \"success\",\n  \"files\": [\n    \"/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_523abb.csv\"\n  ],\n  \"message\": \"Computed lattice QCD EoS on 200 points in [130, 400] MeV.\",\n  \"metadata\": {\n    \"T_range_MeV\": [\n      130.0,\n      400.0\n    ],\n    \"trace_anomaly_peak_T_MeV\": 200.6,\n    \"cs2_minimum\": {\n      \"T_MeV\": 147.6,\n      \"cs2\": 0.1444\n    },\n    \"p_div_T4_at_Tmax_over_SB\": 0.728,\n    \"e_div_T4_at_Tmax\": 13.369,\n    \"stefan_boltzmann_e_div_T4\": 15.627,\n    \"reference\": \"Bazavov et al. (HotQCD), PRD 90, 094503 (2014)\"\n  }\n}",
+          "raw": "{\n  \"status\": \"success\",\n  \"files\": [\n    \"/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_523abb.csv\"\n  ],\n  \"message\": \"Computed lattice QCD EoS on 200 points in [130, 400] MeV.\",\n  \"metadata\": {\n    \"T_range_MeV\": [\n      130.0,\n      400.0\n    ],\n    \"trace_anomaly_peak_T_MeV\": 200.6,\n    \"cs2_minimum\": {\n      \"T_MeV\": 147.6,\n      \"cs2\": 0.1444\n    },\n    \"p_div_T4_at_Tmax_over_SB\": 0.728,\n    \"e_div_T4_at_Tmax\": 13.369,\n    \"stefan_boltzmann_e_div_T4\": 15.627,\n    \"reference\": \"Bazavov et al. (HotQCD), PRD 90, 094503 (2014)\"\n  }\n}",
+          "is_error": false,
+          "artifact_ids": [
+            "dfac2e57594b"
+          ]
+        },
+        {
+          "id": "chatcmpl-tool-9657e9fdefc8cd79",
+          "tool": "plot_qcd_eos",
+          "server": "lattice",
+          "args": {
+            "eos_file": "/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_523abb.csv",
+            "output_dir": "/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620",
+            "save_pdf": true
+          },
+          "result": "{\n  \"status\": \"success\",\n  \"files\": [\n    \"/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_858589.png\",\n    \"/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_858589.pdf\"\n  ],\n  \"message\": \"Plotted the lattice QCD EoS.\",\n  \"metadata\": {\n    \"crossover_T_MeV\": [\n      156.5,\n      1.5\n    ],\n    \"stefan_boltzmann_e_div_T4\": 15.627,\n    \"hrg_overlaid\": false\n  }\n}\n[1 figure(s) displayed to the user as Figure 1 (qcd_eos_858589.png) \u2014 reference them by figure number; never embed them with markdown image syntax or file paths, the application shows them.]",
+          "raw": "{\n  \"status\": \"success\",\n  \"files\": [\n    \"/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_858589.png\",\n    \"/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_858589.pdf\"\n  ],\n  \"message\": \"Plotted the lattice QCD EoS.\",\n  \"metadata\": {\n    \"crossover_T_MeV\": [\n      156.5,\n      1.5\n    ],\n    \"stefan_boltzmann_e_div_T4\": 15.627,\n    \"hrg_overlaid\": false\n  }\n}\n[1 figure(s) displayed to the user as Figure 1 (qcd_eos_858589.png) \u2014 reference them by figure number; never embed them with markdown image syntax or file paths, the application shows them.]",
+          "is_error": false,
+          "artifact_ids": [
+            "d50faa561a84",
+            "9b7c6fdef6e3"
+          ]
+        },
+        {
+          "id": "chatcmpl-tool-af69d75d06140897",
+          "tool": "plot_qcd_speed_of_sound",
+          "server": "lattice",
+          "args": {
+            "eos_file": "/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_523abb.csv",
+            "output_dir": "/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620",
+            "save_pdf": true
+          },
+          "result": "{\n  \"status\": \"success\",\n  \"files\": [\n    \"/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_speed_of_sound_858589.png\",\n    \"/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_speed_of_sound_858589.pdf\"\n  ],\n  \"message\": \"Plotted c_s^2(T) and the trace anomaly.\",\n  \"metadata\": {\n    \"cs2_minimum\": {\n      \"T_MeV\": 147.6,\n      \"cs2\": 0.1444\n    },\n    \"trace_anomaly_peak_T_MeV\": 200.6,\n    \"conformal_limit\": 0.3333333333333333\n  }\n}\n[1 figure(s) displayed to the user as Figure 2 (qcd_speed_of_sound_858589.png) \u2014 reference them by figure number; never embed them with markdown image syntax or file paths, the application shows them.]",
+          "raw": "{\n  \"status\": \"success\",\n  \"files\": [\n    \"/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_speed_of_sound_858589.png\",\n    \"/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_speed_of_sound_858589.pdf\"\n  ],\n  \"message\": \"Plotted c_s^2(T) and the trace anomaly.\",\n  \"metadata\": {\n    \"cs2_minimum\": {\n      \"T_MeV\": 147.6,\n      \"cs2\": 0.1444\n    },\n    \"trace_anomaly_peak_T_MeV\": 200.6,\n    \"conformal_limit\": 0.3333333333333333\n  }\n}\n[1 figure(s) displayed to the user as Figure 2 (qcd_speed_of_sound_858589.png) \u2014 reference them by figure number; never embed them with markdown image syntax or file paths, the application shows them.]",
+          "is_error": false,
+          "artifact_ids": [
+            "f863060192df",
+            "02a2ec03c224"
+          ]
+        }
+      ],
+      "artifact_ids": [
+        "dfac2e57594b",
+        "d50faa561a84",
+        "9b7c6fdef6e3",
+        "f863060192df",
+        "02a2ec03c224"
+      ],
+      "usage": {
+        "quick": {
+          "input": 25114,
+          "cached": 0,
+          "output": 2687,
+          "reasoning": 1387,
+          "calls": 4
+        }
+      },
+      "segments": [
+        {
+          "kind": "text",
+          "text": "Computing your HotQCD equation of state from 130 to 400 MeV \u2014 I'll extract the speed-of-sound minimum and generate the EOS plots."
+        },
+        {
+          "kind": "tool",
+          "call_id": "chatcmpl-tool-8527ececd4f4ecc1"
+        },
+        {
+          "kind": "text",
+          "text": "Got the QCD thermodynamics context \u2014 now I'll compute the HotQCD EOS across your temperature range to locate the softest point."
+        },
+        {
+          "kind": "tool",
+          "call_id": "chatcmpl-tool-99e899c929a048fc"
+        },
+        {
+          "kind": "text",
+          "text": "Found the speed-of-sound minimum at 147.6 MeV \u2014 now I'll generate the EOS and sound-speed plots to complete your request."
+        },
+        {
+          "kind": "tool",
+          "call_id": "chatcmpl-tool-9657e9fdefc8cd79"
+        },
+        {
+          "kind": "tool",
+          "call_id": "chatcmpl-tool-af69d75d06140897"
+        },
+        {
+          "kind": "text",
+          "text": "HotQCD equation of state computed from 130 to 400 MeV at zero baryon density (zero net quark excess, as in the early universe).\n\n**Result: the softest point of hot QCD matter**\n\n* Minimum speed of sound squared (a measure of stiffness, where 1/3 is the free gas limit): **c_s^2 = 0.1444**\n* Temperature of the minimum: **T = 147.6 MeV**\n* This dip just below the crossover temperature (the smooth transition from hadrons to quark-gluon plasma at T_c = 156.5 \u00b1 1.5 MeV) marks where the matter is most compressible. The trace anomaly (a measure of deviation from a scale-free gas, (e-3p)/T^4) peaks at **T = 200.6 MeV**.\n\nThese numbers come from the continuum-extrapolated (2+1)-flavor lattice QCD parameterization of Bazavov et al. (HotQCD), PRD 90, 094503 (2014), valid for 130 \u2264 T \u2264 400 MeV. The parameterization carries no point-by-point uncertainties; published lattice errors are a few percent.\n\n**Equation of state across the range**\n\nThe full table was written to:\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_523abb.csv`\nColumns: T_MeV, p/T^4 (pressure over T^4), e/T^4 (energy density over T^4), s/T^3 (entropy density over T^3), trace_anomaly, c_s^2. 200 points from 130 to 400 MeV.\n\nKey values at the high-temperature end (T = 400 MeV):\n* e/T^4 = 13.369, compared to the Stefan-Boltzmann free quark-gluon gas limit of 15.627\n* p/T^4 = 0.728 \u00d7 the Stefan-Boltzmann limit (p/T^4_SB = 5.209)\n* The matter is still ~15-27% below the free gas limit at 400 MeV, showing residual strong interactions.\n\n**Plots**\n\n* EOS plot (energy density, pressure, and entropy vs temperature, with crossover band and Stefan-Boltzmann limit):\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_858589.png` (and .pdf) \u2014 shown as Figure 1.\n\n* Speed of sound and trace anomaly plot (top: c_s^2 with conformal limit 1/3 marked; bottom: trace anomaly):\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_speed_of_sound_858589.png` (and .pdf) \u2014 shown as Figure 2.\n\nFigure 1 shows e/T^4, 3p/T^4 and (3/4)s/T^3 rising steeply through the crossover and approaching the common Stefan-Boltzmann limit from below. Figure 2 shows the pronounced dip in c_s^2 to 0.1444 at 147.6 MeV and the peak in the trace anomaly near 200 MeV, the classic signatures of the QCD crossover.\n\nComputation ran locally via the lattice QCD server (AnalysisToolbox HotQCD parameterization); no facility dispatch was used."
+        }
+      ],
+      "final_text": "HotQCD equation of state computed from 130 to 400 MeV at zero baryon density (zero net quark excess, as in the early universe).\n\n**Result: the softest point of hot QCD matter**\n\n* Minimum speed of sound squared (a measure of stiffness, where 1/3 is the free gas limit): **c_s^2 = 0.1444**\n* Temperature of the minimum: **T = 147.6 MeV**\n* This dip just below the crossover temperature (the smooth transition from hadrons to quark-gluon plasma at T_c = 156.5 \u00b1 1.5 MeV) marks where the matter is most compressible. The trace anomaly (a measure of deviation from a scale-free gas, (e-3p)/T^4) peaks at **T = 200.6 MeV**.\n\nThese numbers come from the continuum-extrapolated (2+1)-flavor lattice QCD parameterization of Bazavov et al. (HotQCD), PRD 90, 094503 (2014), valid for 130 \u2264 T \u2264 400 MeV. The parameterization carries no point-by-point uncertainties; published lattice errors are a few percent.\n\n**Equation of state across the range**\n\nThe full table was written to:\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_523abb.csv`\nColumns: T_MeV, p/T^4 (pressure over T^4), e/T^4 (energy density over T^4), s/T^3 (entropy density over T^3), trace_anomaly, c_s^2. 200 points from 130 to 400 MeV.\n\nKey values at the high-temperature end (T = 400 MeV):\n* e/T^4 = 13.369, compared to the Stefan-Boltzmann free quark-gluon gas limit of 15.627\n* p/T^4 = 0.728 \u00d7 the Stefan-Boltzmann limit (p/T^4_SB = 5.209)\n* The matter is still ~15-27% below the free gas limit at 400 MeV, showing residual strong interactions.\n\n**Plots**\n\n* EOS plot (energy density, pressure, and entropy vs temperature, with crossover band and Stefan-Boltzmann limit):\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_858589.png` (and .pdf) \u2014 shown as Figure 1.\n\n* Speed of sound and trace anomaly plot (top: c_s^2 with conformal limit 1/3 marked; bottom: trace anomaly):\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_speed_of_sound_858589.png` (and .pdf) \u2014 shown as Figure 2.\n\nFigure 1 shows e/T^4, 3p/T^4 and (3/4)s/T^3 rising steeply through the crossover and approaching the common Stefan-Boltzmann limit from below. Figure 2 shows the pronounced dip in c_s^2 to 0.1444 at 147.6 MeV and the peak in the trace anomaly near 200 MeV, the classic signatures of the QCD crossover.\n\nComputation ran locally via the lattice QCD server (AnalysisToolbox HotQCD parameterization); no facility dispatch was used.",
+      "section": "HotQCD equation of state computed from 130 to 400 MeV at zero baryon density (zero net quark excess, as in the early universe).\n\n**Result: the softest point of hot QCD matter**\n\n* Minimum speed of sound squared (a measure of stiffness, where 1/3 is the free gas limit): **c_s^2 = 0.1444**\n* Temperature of the minimum: **T = 147.6 MeV**\n* This dip just below the crossover temperature (the smooth transition from hadrons to quark-gluon plasma at T_c = 156.5 \u00b1 1.5 MeV) marks where the matter is most compressible. The trace anomaly (a measure of deviation from a scale-free gas, (e-3p)/T^4) peaks at **T = 200.6 MeV**.\n\nThese numbers come from the continuum-extrapolated (2+1)-flavor lattice QCD parameterization of Bazavov et al. (HotQCD), PRD 90, 094503 (2014), valid for 130 \u2264 T \u2264 400 MeV. The parameterization carries no point-by-point uncertainties; published lattice errors are a few percent.\n\n**Equation of state across the range**\n\nThe full table was written to:\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_523abb.csv`\nColumns: T_MeV, p/T^4 (pressure over T^4), e/T^4 (energy density over T^4), s/T^3 (entropy density over T^3), trace_anomaly, c_s^2. 200 points from 130 to 400 MeV.\n\nKey values at the high-temperature end (T = 400 MeV):\n* e/T^4 = 13.369, compared to the Stefan-Boltzmann free quark-gluon gas limit of 15.627\n* p/T^4 = 0.728 \u00d7 the Stefan-Boltzmann limit (p/T^4_SB = 5.209)\n* The matter is still ~15-27% below the free gas limit at 400 MeV, showing residual strong interactions.\n\n**Plots**\n\n* EOS plot (energy density, pressure, and entropy vs temperature, with crossover band and Stefan-Boltzmann limit):\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_858589.png` (and .pdf) \u2014 shown as Figure 1.\n\n[[FIGURE 1]]\n\n* Speed of sound and trace anomaly plot (top: c_s^2 with conformal limit 1/3 marked; bottom: trace anomaly):\n`/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_speed_of_sound_858589.png` (and .pdf) \u2014 shown as Figure 2.\n\n[[FIGURE 2]]\n\nFigure 1 shows e/T^4, 3p/T^4 and (3/4)s/T^3 rising steeply through the crossover and approaching the common Stefan-Boltzmann limit from below. Figure 2 shows the pronounced dip in c_s^2 to 0.1444 at 147.6 MeV and the peak in the trace anomaly near 200 MeV, the classic signatures of the QCD crossover.\n\nComputation ran locally via the lattice QCD server (AnalysisToolbox HotQCD parameterization); no facility dispatch was used.",
+      "section_source": "answer"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "dfac2e57594b",
+      "path": "/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_523abb.csv",
+      "name": "qcd_eos_523abb.csv",
+      "kind": "csv",
+      "tool": "compute_qcd_eos",
+      "server": "lattice",
+      "figure": 0,
+      "caption": ""
+    },
+    {
+      "id": "d50faa561a84",
+      "path": "/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_858589.png",
+      "name": "qcd_eos_858589.png",
+      "kind": "image",
+      "tool": "plot_qcd_eos",
+      "server": "lattice",
+      "figure": 1,
+      "caption": "plot_qcd_eos"
+    },
+    {
+      "id": "9b7c6fdef6e3",
+      "path": "/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_eos_858589.pdf",
+      "name": "qcd_eos_858589.pdf",
+      "kind": "pdf",
+      "tool": "plot_qcd_eos",
+      "server": "lattice",
+      "figure": 0,
+      "caption": ""
+    },
+    {
+      "id": "f863060192df",
+      "path": "/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_speed_of_sound_858589.png",
+      "name": "qcd_speed_of_sound_858589.png",
+      "kind": "image",
+      "tool": "plot_qcd_speed_of_sound",
+      "server": "lattice",
+      "figure": 2,
+      "caption": "plot_qcd_speed_of_sound"
+    },
+    {
+      "id": "02a2ec03c224",
+      "path": "/Users/nramachandra/hep-genesis-testing/projects/hepke-audit/runs/261207_005620/qcd_speed_of_sound_858589.pdf",
+      "name": "qcd_speed_of_sound_858589.pdf",
+      "kind": "pdf",
+      "tool": "plot_qcd_speed_of_sound",
+      "server": "lattice",
+      "figure": 0,
+      "caption": ""
+    }
+  ],
+  "digest": null,
+  "title": "Using the lattice QCD server: compute the HotQCD equation\u2026"
+}

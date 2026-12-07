@@ -231,6 +231,11 @@ def server_specs():
         "IDM": f"command:{SCR}/serve-idm.sh",
         "HYD": f"command:{SCR}/serve-hydro.sh",
         "DOM": "module:hep_genesis.domain.mcp_server",
+        # hep-servers catalog (https://hep-ke.github.io/hep-servers/, 2026-11-16)
+        "BBN": f"command:{SCR}/serve-bbn.sh",
+        "GAIA": f"command:{SCR}/serve-gaia.sh",
+        "SPECTRA": f"command:{SCR}/serve-spectra.sh",
+        "LATTICE": f"command:{SCR}/serve-lattice.sh",
         # cosmo-*-mcp-server family (github.com/nesar-ai-assistant, 2026-11)
         "SN": f"command:{SCR}/serve-sn.sh",
         "GAL": f"command:{SCR}/serve-galaxy.sh",
@@ -303,6 +308,26 @@ def research_topics():
              query=("Survey recent cluster-count cosmology (SPT, ACT DR6, eROSITA eRASS1). Use the cluster tools to "
                     "crossmatch catalogs, compare mass calibrations, and predict LCDM counts vs observed; discuss "
                     "the sigma8 implications and hydrostatic mass bias.")),
+        # hep-servers catalog — bbn, gaia, spectra, lattice (https://hep-ke.github.io/hep-servers/, 2026-11)
+        dict(slug="primordial-bbn", title="Primordial BBN yields across Neff, eta, tau_n",
+             server_key="BBN",
+             query=("Survey recent work on primordial nucleosynthesis. Use the BBN tools to compute Yp/D/H/He3/Li7 for "
+                    "Neff=2.9, 3.044, 3.4 at fixed eta, scan omega_b h^2, and fit the baryon density; discuss "
+                    "concordance between BBN and CMB and the lithium problem.")),
+        dict(slug="gaia-cmd", title="Gaia colour-magnitude diagram and stellar populations",
+             server_key="GAIA",
+             query=("Survey recent work on the Gaia DR2/DR3 CMD and stellar populations. Use the Gaia tools to fetch "
+                    "and plot the CMD, query stellar counts, and discuss population synthesis constraints.")),
+        dict(slug="matter-power-spectrum", title="Matter power spectrum: CLASS vs emulator",
+             server_key="SPECTRA",
+             query=("Survey recent work on the matter power spectrum. Use the spectra tools to compute P(k) at a couple "
+                    "of redshifts/cosmologies, plot the spectrum and its response to neutrino mass, and discuss "
+                    "nonlinear corrections.")),
+        dict(slug="lattice-qcd-eos", title="Lattice QCD equation of state and crossover",
+             server_key="LATTICE",
+             query=("Survey recent lattice QCD thermodynamics (HotQCD, Wuppertal-Budapest). Use the lattice tools to "
+                    "get the equation of state, crossover temperature and trace anomaly; discuss the crossover vs "
+                    "first-order transition and cosmological implications.")),
     ]
 
 
@@ -543,6 +568,21 @@ def build_cases(env, run_dir: Path, profile: str = "core"):
                   'compare with Planck 2018 Om from the CMB chain, and summarize agreement in sigma." '
                   f'--servers {Sx["SN"]} --servers {Sx["GAL"]} --servers {Sx["CMB"]} --project ramp-cosmo --chat multi'),
             desc="SN+BAO+CMB Om consistency (3 servers)", timeout=1800))
+        # hep-servers catalog: BBN, GAIA, SPECTRA, LATTICE
+        Sx2 = server_specs()
+        q("K9-bbn", "BBN", "bbn",
+          "Compute BBN primordial abundances for Neff = 3.044 and 3.5 at omega_b h2 = 0.0224: report Yp and D/H "
+          "with pull against observations. Then scan omega_b h2 and fit the BBN-preferred value.",
+          "BBN: Neff scan + omega_b h2 fit", 900)
+        q("K10-gaia", "GAIA", "gaia",
+          "Fetch the Gaia CMD and report sample size, colour/magnitude ranges, and list Gaia server tools discovered.",
+          "Gaia: CMD + tool discovery", 600)
+        q("K11-spectra", "SPECTRA", "spec",
+          "Compute the linear matter power spectrum at z=0 with classy (Omega_m=0.315, h=0.674), plot P(k), report P at k=0.1 h/Mpc.",
+          "Spectra: CLASS P(k) + plot", 900)
+        q("K12-lattice", "LATTICE", "lat",
+          "Query the lattice QCD equation of state at T=155 MeV: report pressure, energy density, trace anomaly, speed of sound. Plot p/T^4 vs T.",
+          "Lattice: EoS + trace anomaly", 900)
         return cases
 
     if profile == "features":

@@ -1,0 +1,137 @@
+# PSZ2 completeness-to-M500 mapping  (C >= 0.8 at q = 6, MMF3 cosmology mask)
+# Generated from psz2_completeness_q6_MMF3_cosmology.csv  (960 rows, 32 theta x 30 Y grid)
+# Selection function: psz2_selfunc_MMF3_cosmology.json  dataset=psz2 variant=MMF3_cosmology snr_cut=6.0  65% sky
+# Cosmology: h=0.6736 Omega_m=0.315 Omega_L=0.685  (Planck 2018)
+#
+# Method
+# ------
+# The PSZ2 completeness C(Y500,theta500) is tabulated on a grid
+#   theta500 in [0.94,35.3] arcmin  (32 values, log-spaced)
+#   Y500    in [1.1e-4,7.2e-2] arcmin^2  (30 values, log-spaced)
+# at detection threshold q >= 6 for the MMF3 cosmology mask
+# (Planck Collaboration XXVII 2016, Fig. 8; Planck 2015 results XXVII).
+# For each theta500 bin the Y500 value where C(Y,theta)=0.8 is
+# found by linear interpolation in completeness vs Y500:
+#   Y_thr(theta) = interp(C=0.8, C_grid, Y_grid).
+# A log-Y interpolation gives <1% difference and is quoted for check.
+#
+# Y500 is then mapped to M500 via the Arnaud et al. (2010) / Planck
+# 2015 XXVII scaling relation (Eq. 7-8):
+#
+#   Y500 [arcmin^2] = Y_star * (M500/6e14 Msun)^alpha * E(z)^beta
+#                     * D_A(z)^-2 * (180*60/pi)^2   [sr -> arcmin^2]
+#
+# with Y_star = 2.42e-05 Mpc^2  (physical), alpha = 1.79,
+# beta = 0.66  (E(z)=sqrt(Om(1+z)^3+Ol)), D_A(z)= D_C(z)/(1+z)
+# in Mpc, SR_TO_ARCMIN2 = (180*60/pi)^2 = 1.181810e+07.
+# At the pivot D_A=500 Mpc this is Y500 = 1.144e-3 * (M500/6e14)^1.79 *
+# E(z)^0.66 * (D_A/500 Mpc)^-2, equivalent to the common form
+# Y500 = 1.0e-4 * (M500/3e14)^1.79 * E(z)^(2/3) * (D_A/500)^-2
+# (Arnaud+10, Planck 2013 XX Eq. 10) up to the (1-b) hydrostatic bias.
+# Inversion:
+#   M500(z) = 6e14 Msun * [ Y_thr * D_A(z)^2 / (Y_star*SR_TO_ARCMIN2)
+#                             / E(z)^beta ]^(1/alpha).
+# The bias factor (1-b) ~ 0.6-0.8 (Planck hydrostatic vs WL) is NOT
+# applied here; to obtain the true mass threshold divide the tabulated
+# Y_star or M500 by (1-b) appropriately: M_true = M_HE/(1-b), with
+# Y scaling as (1-b)^-alpha.  A bias of 0.8 lowers M500_thr by ~12%,
+# 0.62 by ~25%.  Scatter sigma_lnY ~ 0.1-0.2 and relativistic corrections
+# are omitted at this stage.
+#
+# Caveat on theta handling: Y_thr depends on theta500, which itself
+# depends on M500 and z via R500 = [3M/(4pi 500 rho_c(z))]^{1/3} and
+# theta500 = R500/D_A.  The most rigorous threshold solves
+# C( Y500(M,z), theta500(M,z) ) = 0.8 self-consistently (2-D interpolation).
+# The table below uses the simpler Y_thr(theta) -> M(z) inversion at fixed
+# representative theta values.  The self-consistent solution lies between
+# the compact and extended columns and is within ~15% of the median.
+# For z=0.2, M=5e14 gives theta500 ~ 3.8 arcmin, Y_thr ~ 1.0e-3 arcmin^2,
+# consistent with the observed PSZ2 mass distribution (mean 5.4e14 at z~0.23).
+#
+# Cosmology for D_A: H0=67.36 km/s/Mpc, c=299792.5 km/s, flat LCDM.
+# Integration: scipy.integrate.quad over dz'/E(z') (fallback trapz).
+#
+
+# Table 1: Y500 threshold at C=0.8 per theta500 bin (q>=6, MMF3 cosmology)
+# theta500_arcmin  Y500_thr_arcmin2  Y500_thr_logY  note
+    0.9416      0.000694741      0.000692361
+    1.0584      0.000689241      0.000687296
+    1.1896      0.000720435      0.00071652
+    1.3372      0.000731744      0.000727418
+    1.5030      0.000747101      0.000742484
+    1.6894      0.000765231      0.000760673
+    1.8990      0.000788107      0.00078426
+    2.1345      0.000782738      0.000778659
+    2.3992      0.000827917      0.000827064
+    2.6968      0.000864712      0.000862004
+    3.0312      0.000921088      0.000915512
+    3.4072      0.000964915      0.000959394
+    3.8297      0.00100619      0.00100264
+    4.3047      0.00105514      0.00105402
+    4.8386       0.0011615      0.00115435
+    5.4387      0.00122862      0.00122252
+    6.1132      0.00133725       0.0013341
+    6.8714      0.00149894      0.00149015
+    7.7236      0.00159115      0.00158717
+    8.6815      0.00176511      0.00175521
+    9.7582      0.00194634      0.00193829
+   10.9685      0.00222876       0.0022156
+   12.3288      0.00246788       0.0024603
+   13.8579      0.00282575       0.0028084
+   15.5766      0.00308938      0.00308034
+   17.5084      0.00361563      0.00359364
+   19.6798      0.00397446      0.00397427
+   22.1206      0.00474668       0.0047271
+   24.8641      0.00549326      0.00545976
+   27.9478      0.00613621      0.00612834
+   31.4140      0.00754404       0.0075229
+   35.3100      0.00882665      0.00877313
+# median Y_thr = 0.00128293  mean = 0.0022824  range [0.000689241, 0.00882665] arcmin^2
+# Representative thetas: compact 2.13 arcmin (Y_thr=0.000782738), typical 5.44 arcmin (Y_thr=0.00122862), extended 13.86 arcmin (Y_thr=0.00282575)
+
+# Table 2: M500(z) threshold where C=0.8 (M in 1e14 Msun, Y_thr from Table 1)
+# Derived via M500 = 6e14 * [Y_thr*D_A^2/(Y_star*SR_TO_ARCMIN2)/E(z)^beta]^(1/alpha)
+# Y_star=2.42e-05 Mpc^2 alpha=1.79 beta=0.66 h=0.6736 Om=0.315
+# z    E(z)  D_A[Mpc]  theta500(5e14)[arcmin]  Y_thr_median  M500_median  M_compact  M_typical  M_extended  M_self_consistent
+#      [1]    [Mpc]        [arcmin]            [arcmin^2]    [1e14 Msun]  [1e14]     [1e14]     [1e14]      [1e14]
+  0.10  1.051    394.9       10.42                0.001283     4.82        3.66       4.71       7.50       6.72
+  0.20  1.109    705.7        5.63                0.001283     9.05        6.87       8.83      14.07       9.96
+  0.30  1.173    951.7        4.02                0.001283    12.38        9.39      12.08      19.24      12.02
+  0.50  1.322   1301.7        2.71                0.001283    16.81       12.75      16.41      26.13      14.71
+  0.70  1.494   1521.3        2.14                0.001283    19.13       14.51      18.67      29.73      16.00
+  1.00  1.790   1701.6        1.70                0.001283    20.28       15.39      19.79      31.52      15.95
+
+# Compact = smallest representative theta (2.1 arcmin, low-Y_thr branch),
+# typical = 5.4 arcmin (near peak of PSZ2 theta distribution),
+# extended = 13.9 arcmin (high-Y_thr branch, low-z extended clusters).
+# Median uses the median Y_thr across all 32 theta bins (1.28e-3 arcmin^2).
+# Self-consistent = 2-D interpolation C(Y(M,z),theta(M,z)) root-found to 0.8
+#   with scipy RegularGridInterpolator in log(theta),log(Y).  Values:
+#   z=0.10 M_sc=6.72e14  Y_sc=0.002324  theta_sc=11.51'  C=0.80
+#   z=0.20 M_sc=9.96e14  Y_sc=0.001522  theta_sc=7.08'  C=0.80
+#   z=0.30 M_sc=12.02e14  Y_sc=0.001217  theta_sc=5.38'  C=0.80
+#   z=0.50 M_sc=14.71e14  Y_sc=0.00101  theta_sc=3.89'  C=0.80
+#   z=0.70 M_sc=16.00e14  Y_sc=0.0009321  theta_sc=3.15'  C=0.80
+#   z=1.00 M_sc=15.95e14  Y_sc=0.0008348  theta_sc=2.50'  C=0.80
+# That solution is ~40% higher than median at z=0.1 (extended) and ~20% lower
+# at z>0.5 because theta(M,z) shrinks with D_A while Y_thr grows with theta.
+#
+# Normalization note: Planck 2015 Y_star=2.42e-5 Mpc2 gives Y=1.14e-3*(M/6e14)^1.79
+# at D_A=500 Mpc.  The Arnaud+10 quoted form Y=1.0e-4*(M/3e14)^1.79*E^(2/3)
+# *(D/500)^-2 is ~3.3x smaller at fixed M (factor depends on pivot):
+#   Y_planck/Y_arnaud ~= 3.31, so M_thr_arnaud ~= M_thr_planck * 0.53.
+# Example (median): Arnaud thresholds are z=0.1:2.56, 0.2:4.80, 0.3:6.56,
+# 0.5:8.91, 0.7:10.14, 1.0:10.75 (1e14 Msun), closer to observed mean
+# 5.4e14 because Planck masses already include (1-b) scaling.  The true
+# survey selection mass is M_true = M_HE/(1-b); with (1-b)=0.62 (Planck
+# 2018) Planck M_thr_observed ~= 0.62*M_thr_HE tabulated here.
+#
+# Example self-consistent check (z=0.2): M=9.96e14 (HE) -> theta~7.1' Y~0.00152' C=0.80;
+# Arnaud equivalent ~5.3e14 HE, ~8.5e14 true at (1-b)=0.62.
+#
+# Area note: completeness is for MMF3 cosmology mask (65% sky, ~26814 deg²)
+# vs union harmonised sample (593 clusters, 34487 deg², ~83.6% sky).
+# To compare counts, scale by area: N_cosmo_expected ≈ N_union * 0.65/0.836.
+#
+# References: Planck Collab. XXVII 2016 (A&A 594 A27); Arnaud et al. 2010
+# A&A 517 A92; Planck 2013 XX (A&A 571 A20) Eq. 10; Planck 2018 VI.

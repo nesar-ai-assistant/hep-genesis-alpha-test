@@ -1,0 +1,32 @@
+Thanks, this is much better. The 39 deg^2, 15-pair measurement and the corrected ell ~ 1/theta are what I wanted. Reading the numbers closely, though, there are internal inconsistencies that have to be resolved before the verdict stands. You now have code execution, so compute these rather than estimate them.
+
+1. xi+ diagonal-jackknife result contradicts itself. You report A_jack(xi+) = 0.35 +/- 0.13, which is a 5 sigma deficit, alongside chi^2 = 133.7/135 against the release, i.e. consistent with A = 1. Both cannot be true for the same errors. Meanwhile A_cv = 0.82 +/- 0.23.
+   - Load the measured CSV and the release vector. Recompute A by weighted least squares, A = (m^T C^-1 d)/(m^T C^-1 m), with (a) diagonal jackknife, (b) the full 25-patch jackknife covariance (with the Hartlap factor), and (c) the area-scaled release covariance.
+   - Report which theta bins and bin pairs dominate the weight in (a). I suspect a few small-theta points with tiny jackknife errors.
+   - Also report the chi^2 at A = 1 and at the best-fit A for each case.
+
+2. Negative signal. You quote 5x5 xi+ at 10 arcmin = -1.56e-5. The release is about +1 to +2e-5 there. List every bin pair and theta bin where measured xi+ is negative at more than 2 sigma. Check:
+   - the sign convention of e1/e2 versus the release (KiDS uses e2 with flipped sign relative to some conventions);
+   - whether the c-term was subtracted with the weighted or unweighted mean.
+
+   A sign or c issue would bias A low in xi+ but not xi-, which would mimic your A(xi-)/A(xi+) = 2.3.
+
+3. Systematics toggles. Dividing by (1+m_i)(1+m_j) with |m| < 0.015 changes xi by at most about 3%. Yet you report a 23% change at 10 arcmin with m-bias off. That cannot come from m alone.
+   - Rerun with exactly one toggle changed at a time: apply_m_bias off only, then remove_c off only.
+   - Report Delta A for each and explain the 23%.
+
+4. B-modes. Inferring "no B-mode" from chi^2 is not a test. Measure them in code with treecorr on the cached catalogue:
+   - the cross-shear xi_x(theta) for all 15 pairs, or at least the 5 auto pairs;
+   - the E/B decomposition via xi_B from xi+ and xi-, or the COSEBI B-modes if feasible.
+
+   Report chi^2 of B against zero with the jackknife covariance.
+
+5. Do the Limber projection properly. Use pyccl or camb in code to get the nonlinear P_DMO(k, z) (Halofit/HMcode) at Omega_m ~ 0.29, sigma8 = 0.81 and the KiDS SOM n(z) per bin (from fetch_nz or the downloaded files).
+   - Compute xi+/- with and without multiplying by the emulator Pk-ratio(k, z), interpolated in z across 0.3, 0.5, 0.75, 1.0, set to 1 below the emulator's k_min, and with a stated treatment above k_max.
+   - Report R+(theta) and R-(theta) for 1x1, 3x3 and 5x5, weak/fiducial/strong, and the projected ratio R-/R+ averaged over theta > 2 arcmin.
+
+6. Derive the S8 exponent rather than citing a figure. With the same code, compute xi+/- at sigma8 = 0.81 and 0.76 (fixed Omega_m), fit d ln xi / d ln S8 for each of xi+ and xi-, as a function of theta, and propagate A into S8 with that exponent.
+
+7. Finish the answer. It was truncated mid-sentence in section 5.
+
+Close with the updated three-way verdict, based on the corrected A(xi+), A(xi-), the B-mode result, and the projected R-/R+ compared with the measured ratio, and give a likelihood statement for each hypothesis. Include the measured-vs-predicted xi-/xi+ figure.

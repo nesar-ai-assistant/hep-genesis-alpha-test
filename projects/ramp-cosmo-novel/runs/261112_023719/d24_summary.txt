@@ -1,0 +1,61 @@
+ACT-PSZ2 redshift evolution analysis (d24)
+======================================================================
+
+Inputs:
+  matched: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/xmatch_planck_psz2__act_dr6.csv (N=386)
+  also: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/clusters_psz2_dc1320.csv (N=1093) and clusters_act_dr6_dc1320.csv (N=10040)
+  cross-match: hep_tools.crossmatch_catalogs radius 3' max_dz 0.1 (tc ACT 386 matches median PSZ2/ACT 0.798 => ACT/PSZ2 ~1.25)
+
+Definitions: R = M500_b/M500_a = ACT/PSZ2, z=z_a, snr_a=PSZ2 q, snr_b=ACT SNR
+Model: lnR = ln(r0) + beta*ln(1+z), var=sigma_ln^2+sigma_meas^2 where sigma_meas=sqrt(sigma_a^2+sigma_b^2) sigma=0.5*(err_lo+err_hi)/M500
+MLE via scipy.optimize.minimize L-BFGS-B, bootstrap N=500 seed 42
+
+Sample statistics:
+  R median 1.253 mean 1.260 std 0.446 range [0.309,3.201]
+  z median 0.251 mean 0.277 range [0.030,0.972]
+  snr_a median 6.40 [4.5,28.4] snr_b median 13.93 [4.1,83.4]
+  full N=386 cut N=146 (snr_a>7 & snr_b>7)
+
+Fit results:
+  ACT full         N=386 r0=1.305±0.058 [1.255,1.364] beta=-0.361±0.151 [-0.509,-0.218] sigma_ln=0.266±0.017 beta_sig=-2.39σ NLL=151.0
+  ACT cut SNR>7    N=146 r0=1.419±0.088 [1.342,1.517] beta=-0.307±0.216 [-0.551,-0.105] sigma_ln=0.240±0.029 beta_sig=-1.42σ NLL=43.0
+
+Diagnostics:
+  Spearman z vs logR r=-0.144 p=4.598e-03
+  Pearson ln1pz vs lnR r=-0.127 p=1.273e-02
+  OLS beta=-0.404 lnr0=0.262 r0=1.299
+
+Trend assessment: full moderate (2.4σ); cut marginal (1.4σ)
+Persistence: Redshift trend WEAKENS after cut -- full -2.39σ (β=-0.36) drops to -1.42σ (β=-0.31) but retains sign; selection contributes but residual not ruled out (cut N=146 smaller).
+
+Binned medians vs z (full):
+  z=[0.0,0.2) N=125 median=1.377±0.053 mean=1.404 std=0.556 p16/84=[1.308,1.410]
+  z=[0.2,0.4) N=188 median=1.199±0.037 mean=1.179 std=0.390 p16/84=[1.160,1.229]
+  z=[0.4,0.6) N= 63 median=1.257±0.065 mean=1.214 std=0.292 p16/84=[1.195,1.331]
+  z=[0.6,1.2) N= 10 median=1.183±0.120 mean=1.240 std=0.260 p16/84=[1.103,1.298]
+
+Binned vs PSZ2 q:
+  [4.5,6.0) N=164 median=1.154±0.049
+  [6.0,7.0) N= 65 median=1.314±0.077
+  [7.0,8.0) N= 38 median=1.161±0.087
+  [8.0,15.0) N= 98 median=1.374±0.043
+
+Binned vs ACT SNR:
+  [4.5,5.0) N=  8 median=0.628±0.261
+  [5.0,7.0) N= 56 median=0.851±0.057
+  [7.0,9.0) N= 45 median=0.842±0.056
+  [9.0,25.0) N=213 median=1.314±0.038
+
+Outputs:
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/d24_summary_table.csv
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/d24_fit_results.json
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/d24_binned_z.csv
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/d24_binned_significance.csv
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/d24_ratio_vs_z.png
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/d24_ratio_vs_significance.png
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/d24_ratio_hist.png
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/d24_z_snr_scatter.png
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/d24_binned_z_detail.png
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_023719/d24_summary.txt
+
+Data provenance: cross-match via hep_tools crossmatch_catalogs (see data/cache/crossmatch_catalogs-*.json, data/MANIFEST.jsonl); catalogs via fetch_cluster_catalog psz2/act_dr6.

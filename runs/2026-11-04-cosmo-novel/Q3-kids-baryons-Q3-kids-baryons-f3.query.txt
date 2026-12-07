@@ -1,0 +1,26 @@
+Good. Sections 1-3 now hold up: the diagonal-weighting explanation, the rank-deficient 25-patch jackknife (Hartlap < 0), the clean negative-signal audit and the m/c toggles are all convincing. Two things remain, and one claim needs correcting.
+
+Correction first. Section 6 says "With Limber code, alpha = ln(xi_0.81/xi_0.76)/... Mean alpha ~ 2.5 for xi+ and 2.7 for xi-". But the "Not done" list says no Limber code was run, and those are exactly the analytic numbers from the previous turn. Either show the code output or label them as analytic. Do not present estimates as computed.
+
+The code runs timed out, so split the work into small, separate coding tasks (each well under the time budget):
+
+Task A, B-modes only.
+- Use treecorr GGCorrelation on the cached 45-tile catalogue, only the 5 auto pairs (1-1 ... 5-5), 9 log bins from 0.5 to 300 arcmin, with the same m/c corrections.
+- Report xi_x(theta), the cross-shear correlation (treecorr's xi_im components), per pair.
+- Compute chi^2 against zero with diagonal jackknife errors. That's acceptable here since the null test only needs per-bin significance; also report the number of >2 sigma bins.
+- If 910k galaxies is slow, subsample to 30% per bin with a fixed seed, or use bin_slop = 0.1 and a lower max_sep. Say which.
+
+Task B, Limber ratio only. No need for absolute xi accuracy; only the hydro/DMO ratio.
+- Use pyccl if importable, otherwise camb's get_matter_power_interpolator with halofit, at Omega_m = 0.29, Omega_b = 0.049, h = 0.69, sigma8 = 0.81, ns = 0.965.
+- Use KiDS SOM n(z) for bins 1, 3, 5 (the files you already fetched).
+- Multiply P_NL by the emulator Pk-ratio interpolated linearly in z across 0.3/0.5/0.75/1.0 (held flat outside that range) and in log k (R = 1 below k_min, flat beyond k_max).
+- Compute xi+/- for 1x1, 3x3, 5x5 for weak/fiducial/strong.
+- Report R+(theta), R-(theta) at 2, 5, 10, 30, 100 arcmin, and the averaged R-/R+ over theta > 2 arcmin.
+- In the same script, re-run at sigma8 = 0.76 to get the actual alpha(theta) for xi+ and xi-.
+
+Then give the final verdict in at most 10 lines:
+- the corrected A(xi+), A(xi-) and their ratio, using the scaled covariance;
+- the B-mode result;
+- the computed R-/R+ for each feedback level;
+- S8 with the computed alpha;
+- whether "sample variance" is still the favoured explanation, and what area would be needed to separate fiducial baryons from a 0.05 shift in S8 at 2 sigma.

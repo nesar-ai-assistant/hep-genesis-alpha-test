@@ -1,0 +1,33 @@
+I read the full report. The cross-match result is the most interesting thing you produced, and it creates a sharp tension with a separate count-based analysis. Please make that the focus. The "Blocked" Megacam NFW fits should be done this time.
+
+1. The key tension. Your cross-match gives PSZ2/SPT = 0.827 +/- 0.026 and PSZ2/ACT = 0.798 +/- 0.019. A separate PSZ2-counts analysis at the Planck 2018 CMB cosmology (sigma8 = 0.811, Omega_m = 0.315) needs (1-b) ~ 0.62 (Planck 2015 XXIV: 0.58 +/- 0.04).
+   - Before interpreting 0.80-0.83 as "the" mass bias, establish what it is relative to. The Bocquet+19 SPT masses come from a xi-mass relation calibrated jointly with cosmology (their posterior, with sigma8 ~ 0.76 and WL+X-ray), not a cosmology-independent WL mass.
+   - Determine from the catalogue documentation or the Bocquet+19 paper (get_paper_figures or web) how the M500 column was produced and with what cosmology. State whether PSZ2/SPT = 0.83 is a WL-anchored bias or partly inherits SPT's low-sigma8 calibration.
+   - Do the same for the ACT DR6 "WL-consistent" normalisation (10^A0 = 3.0e-5): what is it anchored to?
+
+2. Selection biases in the ratio. Both catalogues are noise-selected. At fixed true mass, clusters near either detection threshold scatter up in that survey's observable (Eddington/Malmquist bias). The ratio depends on which catalogue defines the sample.
+   - Recompute the median ratio restricted to clusters well above both thresholds, e.g. PSZ2 q > 7 and SPT xi > 7.
+   - Recompute it as a function of each survey's own significance.
+   - Also: OLS slope 0.61 vs bisector 0.91 with sigma_ln ~ 0.28 is what regression dilution produces. Fit the ratio with a proper errors-in-both-variables model (e.g. BCES orthogonal or a lognormal-scatter likelihood fitted in code) and report a mass slope with its error.
+
+3. The redshift trend (0.65 +/- 0.07 at z < 0.2 rising to ~1.0 at z > 0.6) could be a selection artefact. At low z, PSZ2's large beam and SPT's 2500 deg^2 footprint select different populations, and only 15 objects are in that bin. Test it:
+   - Fit ratio(z) = r0 (1+z)^beta with scatter and give the significance of beta != 0.
+   - Repeat after the significance cuts from point 2.
+   - Check whether the trend persists in ACT x PSZ2 (386 matches), which has far more low-z leverage.
+
+4. Do the Megacam WL fits (19 SPT clusters).
+   - Fit NFW to each g_t(r) with reduced-shear correction. Use the source redshift / beta information in the profile files, or the Schrabback+18/Dietrich+19 mean beta per cluster if needed. State it.
+   - Use Duffy08 and Diemer-Joyce19 c(M) as two variants.
+   - Report M500_WL, the stacked ratio M500_SPT/M500_WL with error, and the c(M) systematic.
+   - That gives an independent anchor: (1-b)_PSZ2 = (PSZ2/SPT) x (SPT/WL) for the clusters that overlap, or via the chain if overlap is small. Say which.
+
+5. Close the loop on counts. Using predict_cluster_counts_lcdm with h = 0.6736 (not the default 0.7) and the Planck 2018 cosmology, take the PSZ2 cosmology sample (q > 6, cosmology mask) with masses rescaled by your best (1-b).
+   - Apply at least an approximate completeness: an effective threshold where C(Y500, theta500) >= 0.8, mapped to M500(z).
+   - Report N_obs/N_pred. Does (1-b) ~ 0.8 reconcile PSZ2 with Planck, or leave the factor-of-~1.5-2 deficit that the 0.62 analysis implies?
+
+6. Cosmic shear. Run the S8 amplitude scaling you skipped: chi^2(A) for the KiDS-Legacy xi+/xi- data vector against a fiducial Planck-cosmology prediction (compute it or rescale the released best-fit). Report the S8 implied with the full covariance, so the shear, cluster and CMB numbers are on one table.
+
+Deliverables:
+- a single table of (1-b) estimates: counts-based, PSZ2/SPT, PSZ2/ACT, Megacam-anchored, each with its anchor and error;
+- the S8 values from clusters (with the anchored (1-b)), shear, and the CMB;
+- a direct answer: is there one mass calibration that works for all three, and if not, what specific quantity has to shift and by how much.

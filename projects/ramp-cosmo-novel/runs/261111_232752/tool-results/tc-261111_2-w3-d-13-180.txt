@@ -1,0 +1,963 @@
+Attached 14 tool(s) — callable from your next turn:
+[
+ {
+  "name": "fetch_sn_sample",
+  "server": "serve-sn.sh",
+  "description": "Download (first use) and tidy one SN Ia Hubble diagram with its FULL stat+sys covariance.\n\n    Use this first: it writes `<dataset>_hd.csv` (cid, survey, z, zhel, mu, mu_err_diag,\n    is_calibrator) and `<dataset>_cov.npy` (the matching sub-covariance in mag^2, same row\n    order). Every other tool can take the dataset name directly, but the CSV is what you\n    hand to plotting or external codes. Union3 is a 22-node binned (compressed) Hubble\n    diagram - there is no public per-SN Union3 table.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the CSV + covariance .npy.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "pantheonplus | des5yr | union3 | des_dovekie (see list_sn_datasets).",
+     "enum": [
+      "pantheonplus",
+      "des5yr",
+      "union3",
+      "des_dovekie"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "zmin": {
+     "anyOf": [
+      {
+       "maximum": 3.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Keep z_HD > zmin. None = release standard (Pantheon+ 0.01, others 0).",
+     "title": "Zmin"
+    },
+    "zmax": {
+     "default": 10.0,
+     "description": "Keep z_HD <= zmax.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 10.0,
+     "title": "Zmax",
+     "type": "number"
+    },
+    "calibrators": {
+     "default": "include",
+     "description": "Pantheon+ Cepheid-host calibrators (IS_CALIBRATOR=1): include | exclude | only. Other samples have none.",
+     "enum": [
+      "include",
+      "exclude",
+      "only"
+     ],
+     "title": "Calibrators",
+     "type": "string"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "fetch_bao_measurements",
+  "server": "serve-galaxy.sh",
+  "description": "Fetch BAO distance measurements for a survey and write to CSV.\n\n    Use this first to get the data. Returns redshifts, DM/rd, DH/rd, DV/rd\n    values, errors (diagonal of covariance), and the full covariance as a\n    separate file.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for output files.",
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "desi_dr2",
+     "description": "BAO dataset key: desi_dr2, desi_dr1, eboss_dr16, eboss_dr16_qso, boss_dr12, boss_dr12_bao, sixdf, sdss_mgs",
+     "title": "Dataset",
+     "type": "string"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "fetch_sn_salt2_params",
+  "server": "serve-sn.sh",
+  "description": "Fetch per-SN SALT2/SALT3 light-curve fit parameters: x1, c, mB and their errors and covariances,\n    HOST_LOGMASS and bias corrections.\n\n    Use this to get the per-SN catalog data needed for Tripp standardisation via\n    standardize_sn_salt2. Pantheon+ uses SALT2 fits (Brout+22); DES-SN5YR uses SALT3 (Kenworthy+21).\n    The output CSV has one row per SN and includes the released distance modulus for comparison.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the CSV.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "pantheonplus or des5yr.",
+     "enum": [
+      "pantheonplus",
+      "des5yr"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "zmin": {
+     "default": 0.0,
+     "description": "Keep z > zmin.",
+     "maximum": 3.0,
+     "minimum": 0.0,
+     "title": "Zmin",
+     "type": "number"
+    },
+    "zmax": {
+     "default": 10.0,
+     "description": "Keep z <= zmax.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 10.0,
+     "title": "Zmax",
+     "type": "number"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "standardize_sn_salt2",
+  "server": "serve-sn.sh",
+  "description": "Tripp standardisation: build a Hubble diagram from per-SN SALT2 fits (from catalog to Hubble diagram).\n\n    Fits alpha (stretch), beta (colour), gamma (host-mass step at 10^10 Msun) and sigma_int\n    by maximum likelihood: mu = mB - M + alpha*x1 - beta*c \u00b1 gamma/2 - biasCor.\n    Literature: Pantheon+ alpha~0.15, beta~3.0, gamma~0.05; DES-SN5YR alpha=0.161, beta=3.12, gamma=0.038.\n    The tool compares the resulting mu with the released Hubble diagram (rms_vs_released_mu should be\n    ~few mmag for Pantheon+ and ~20 mmag for DES, since we use a diagonal approximation).\n    Uses ONLY per-SN light-curve fit parameters; never published posteriors.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the Hubble diagram CSV + summary JSON.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "pantheonplus or des5yr.",
+     "enum": [
+      "pantheonplus",
+      "des5yr"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "zmin": {
+     "default": 0.01,
+     "description": "Keep z > zmin (Pantheon+ cosmology cut is 0.01).",
+     "maximum": 3.0,
+     "minimum": 0.0,
+     "title": "Zmin",
+     "type": "number"
+    },
+    "zmax": {
+     "default": 10.0,
+     "description": "Keep z <= zmax.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 10.0,
+     "title": "Zmax",
+     "type": "number"
+    },
+    "exclude_calibrators": {
+     "default": true,
+     "description": "Drop Cepheid-host calibrators (IS_CALIBRATOR=1).",
+     "title": "Exclude Calibrators",
+     "type": "boolean"
+    },
+    "Om": {
+     "default": 0.3,
+     "description": "Fiducial flat-LCDM Om for the distance prior.",
+     "exclusiveMaximum": 1.0,
+     "exclusiveMinimum": 0.0,
+     "title": "Om",
+     "type": "number"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "compute_distance_modulus",
+  "server": "serve-sn.sh",
+  "description": "Theory distance modulus mu(z) = 5 log10(D_L/10pc) for a given cosmology (w0waCDM, curvature).\n\n    Use for theory curves to overlay on a Hubble diagram, or to quantify how much two\n    cosmologies differ in mu (the CSV includes mu minus flat LCDM Om=0.3, offset-free at\n    low z). Radiation is neglected (< 1e-4 mag for z < 3). Cross-checked against\n    astropy.cosmology in the tests.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the CSV.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "Om": {
+     "default": 0.3,
+     "description": "Matter density Omega_m.",
+     "exclusiveMaximum": 1.0,
+     "exclusiveMinimum": 0.0,
+     "title": "Om",
+     "type": "number"
+    },
+    "w0": {
+     "default": -1.0,
+     "description": "Dark-energy w0 (CPL).",
+     "maximum": 1.0,
+     "minimum": -3.0,
+     "title": "W0",
+     "type": "number"
+    },
+    "wa": {
+     "default": 0.0,
+     "description": "Dark-energy wa (CPL, w = w0 + wa(1-a)).",
+     "maximum": 5.0,
+     "minimum": -10.0,
+     "title": "Wa",
+     "type": "number"
+    },
+    "H0": {
+     "default": 70.0,
+     "description": "H0 [km/s/Mpc]; only shifts mu by a constant.",
+     "exclusiveMaximum": 150.0,
+     "exclusiveMinimum": 20.0,
+     "title": "H0",
+     "type": "number"
+    },
+    "Ok": {
+     "default": 0.0,
+     "description": "Curvature Omega_k (0 = flat).",
+     "maximum": 0.5,
+     "minimum": -0.5,
+     "title": "Ok",
+     "type": "number"
+    },
+    "z_min": {
+     "default": 0.001,
+     "description": "Lowest redshift.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 5.0,
+     "title": "Z Min",
+     "type": "number"
+    },
+    "z_max": {
+     "default": 2.5,
+     "description": "Highest redshift.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 10.0,
+     "title": "Z Max",
+     "type": "number"
+    },
+    "n_points": {
+     "default": 300,
+     "description": "Number of log-spaced redshifts.",
+     "maximum": 20000,
+     "minimum": 2,
+     "title": "N Points",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "compute_sn_chi2",
+  "server": "serve-sn.sh",
+  "description": "Offset-marginalised chi2 of ONE cosmology against a sample (full covariance). Fast.\n\n    Use to test a specific model (e.g. Planck LCDM Om=0.315, or DESI DR2 w0waCDM) against\n    a SN sample, or to compute Delta-chi2 between two models without a full fit.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "SN sample.",
+     "enum": [
+      "pantheonplus",
+      "des5yr",
+      "union3",
+      "des_dovekie"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "Om": {
+     "default": 0.3,
+     "description": "Omega_m.",
+     "exclusiveMaximum": 1.0,
+     "exclusiveMinimum": 0.0,
+     "title": "Om",
+     "type": "number"
+    },
+    "w0": {
+     "default": -1.0,
+     "description": "w0.",
+     "maximum": 1.0,
+     "minimum": -3.0,
+     "title": "W0",
+     "type": "number"
+    },
+    "wa": {
+     "default": 0.0,
+     "description": "wa.",
+     "maximum": 5.0,
+     "minimum": -10.0,
+     "title": "Wa",
+     "type": "number"
+    },
+    "zmin": {
+     "anyOf": [
+      {
+       "maximum": 3.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "z cut (None = release standard).",
+     "title": "Zmin"
+    },
+    "zmax": {
+     "default": 10.0,
+     "description": "Upper z cut.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 10.0,
+     "title": "Zmax",
+     "type": "number"
+    },
+    "calibrators": {
+     "default": "include",
+     "description": "include | exclude | only (Pantheon+).",
+     "enum": [
+      "include",
+      "exclude",
+      "only"
+     ],
+     "title": "Calibrators",
+     "type": "string"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "fit_sn_cosmology",
+  "server": "serve-sn.sh",
+  "description": "Fit flat LCDM / wCDM / w0waCDM to one SN sample on a grid (+ Nelder-Mead refinement).\n\n    Use for SN-only cosmology: full stat+sys covariance, offset M/H0 marginalised\n    analytically, flat priors over the grid. Writes `<tag>_summary.json` (best fit, chi2,\n    1D marginal mean/sd/68/95%), `<tag>_1d_<p>.csv` and `<tag>_2d_<a>_<b>.csv` (posterior,\n    profile chi2 and in_68/in_95 HPD flags) for plot_sn_contours. Heavy: w0wacdm with\n    the default 41^3 grid on Pantheon+ takes a few minutes locally. When set_dispatch\n    points at an HPC site it runs as one facility job (kernel sn.kernels.fit_sn_cosmology).\n    SN alone barely constrain w0wa; expect posteriors hitting prior edges (flagged).\n    Sanity: Pantheon+ lcdm Om = 0.334 +- 0.018 (Brout+22); DES-SN5YR 0.352 +- 0.017.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for summary JSON + marginal/contour CSVs.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "SN sample.",
+     "enum": [
+      "pantheonplus",
+      "des5yr",
+      "union3",
+      "des_dovekie"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "model": {
+     "default": "lcdm",
+     "description": "lcdm (flat, Om) | wcdm (flat, Om+w) | w0wacdm (flat CPL, Om+w0+wa).",
+     "enum": [
+      "lcdm",
+      "wcdm",
+      "w0wacdm"
+     ],
+     "title": "Model",
+     "type": "string"
+    },
+    "zmin": {
+     "anyOf": [
+      {
+       "maximum": 3.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "z cut (None = release standard: Pantheon+ 0.01).",
+     "title": "Zmin"
+    },
+    "zmax": {
+     "default": 10.0,
+     "description": "Upper z cut.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 10.0,
+     "title": "Zmax",
+     "type": "number"
+    },
+    "calibrators": {
+     "default": "include",
+     "description": "Pantheon+ calibrators include | exclude | only.",
+     "enum": [
+      "include",
+      "exclude",
+      "only"
+     ],
+     "title": "Calibrators",
+     "type": "string"
+    },
+    "n_grid": {
+     "default": 0,
+     "description": "Grid points per parameter (0 = 401/121/41 by model).",
+     "maximum": 801,
+     "minimum": 0,
+     "title": "N Grid",
+     "type": "integer"
+    },
+    "Om_range": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "[lo, hi] flat prior on Om (default [0.05, 0.65]).",
+     "title": "Om Range"
+    },
+    "w_range": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "[lo, hi] prior on w (wcdm; default [-2, -0.3]).",
+     "title": "W Range"
+    },
+    "w0_range": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "[lo, hi] prior on w0 (default [-2, 0]).",
+     "title": "W0 Range"
+    },
+    "wa_range": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "[lo, hi] prior on wa (default [-6, 3]).",
+     "title": "Wa Range"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "plot_sn_contours",
+  "server": "serve-sn.sh",
+  "description": "Plot 68%/95% credible contours (HPD of the gridded marginal posterior) for one parameter pair.\n\n    Use after fit_sn_cosmology (wcdm: Om-w; w0wacdm: w0-wa or Om-w0) to reproduce the\n    familiar SN contour figures (Brout+22 Fig. 9, DES 2024 Fig. 4, Rubin+23 Fig. 9);\n    pass several CSVs to overlay samples.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the PNG.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "contour_csvs": {
+     "description": "2D contour CSVs from fit_sn_cosmology (`*_2d_<a>_<b>.csv`), all for the same parameter pair.",
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 6,
+     "minItems": 1,
+     "title": "Contour Csvs",
+     "type": "array"
+    },
+    "labels": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Legend labels (default: file stems).",
+     "title": "Labels"
+    },
+    "show_lcdm": {
+     "default": true,
+     "description": "Mark w = -1 / (w0, wa) = (-1, 0).",
+     "title": "Show Lcdm",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "output_dir",
+    "contour_csvs"
+   ]
+  }
+ },
+ {
+  "name": "compare_sn_samples",
+  "server": "serve-sn.sh",
+  "description": "Compare SN samples: binned residual Hubble diagrams, or cosmology contours + tension.\n\n    Use to see whether Pantheon+, DES-SN5YR and Union3 agree. `residuals` overlays each\n    sample's full-covariance binned mu residuals vs the SAME flat LCDM fiducial (each sample's\n    offset removed separately - only shapes are comparable). `contours` runs fit_sn_cosmology\n    per sample, overlays the 2D contours (Om-w for wcdm, w0-wa for w0wacdm, 1D for lcdm) and\n    reports pairwise Gaussian tensions. CAUTION: the samples share SNe (low-z CfA/CSP/Foundation;\n    Union3 contains much of Pantheon+), so they are NOT independent. The quoted tension uses\n    Cov(diff) = C1 + C2, ignoring the positive cross-correlation, so it UNDER-states the\n    significance of a real difference - treat it as indicative, not a formal test.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for PNG + CSV/JSON outputs.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "datasets": {
+     "default": [
+      "pantheonplus",
+      "des5yr",
+      "union3"
+     ],
+     "description": "Samples to compare.",
+     "items": {
+      "enum": [
+       "pantheonplus",
+       "des5yr",
+       "union3",
+       "des_dovekie"
+      ],
+      "type": "string"
+     },
+     "maxItems": 4,
+     "minItems": 2,
+     "title": "Datasets",
+     "type": "array"
+    },
+    "mode": {
+     "default": "residuals",
+     "description": "residuals: overlay binned Hubble residuals vs one fiducial (fast). contours: fit each sample (model) and overlay 68/95% contours + tension (heavy).",
+     "enum": [
+      "residuals",
+      "contours"
+     ],
+     "title": "Mode",
+     "type": "string"
+    },
+    "model": {
+     "default": "wcdm",
+     "description": "Model for mode=contours.",
+     "enum": [
+      "lcdm",
+      "wcdm",
+      "w0wacdm"
+     ],
+     "title": "Model",
+     "type": "string"
+    },
+    "fid_Om": {
+     "default": 0.3,
+     "description": "Fiducial flat-LCDM Om for residuals.",
+     "exclusiveMaximum": 1.0,
+     "exclusiveMinimum": 0.0,
+     "title": "Fid Om",
+     "type": "number"
+    },
+    "n_bins": {
+     "default": 15,
+     "description": "Bins per sample for residuals.",
+     "maximum": 40,
+     "minimum": 3,
+     "title": "N Bins",
+     "type": "integer"
+    },
+    "n_grid": {
+     "default": 0,
+     "description": "Grid per parameter for contours (0 = model default).",
+     "maximum": 801,
+     "minimum": 0,
+     "title": "N Grid",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "plot_sn_covariance",
+  "server": "serve-sn.sh",
+  "description": "Image of the stat+sys correlation matrix (rows sorted by redshift).\n\n    Use to show how strongly SNe are correlated by calibration/systematics (off-diagonal\n    structure is what makes diagonal-error fits wrong) and to sanity-check the matrix.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the PNG.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "SN sample.",
+     "enum": [
+      "pantheonplus",
+      "des5yr",
+      "union3",
+      "des_dovekie"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "zmin": {
+     "anyOf": [
+      {
+       "maximum": 3.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "z cut (None = release standard).",
+     "title": "Zmin"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "bin_hubble_diagram",
+  "server": "serve-sn.sh",
+  "description": "Compress a Hubble diagram into redshift bins of mu residuals vs a fiducial cosmology.\n\n    Use to see trends (e.g. the low-z vs high-z offset that drives Om/w differences between\n    samples) and to make compact, correlated data vectors. Residuals are mu - mu_fid with the\n    best-fit offset removed; binning is a full-covariance GLS compression, so the bin\n    covariance (written as .npy) keeps systematic correlations. Union3 is already binned:\n    bins with one node are passed through.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the binned CSV + covariance.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "SN sample.",
+     "enum": [
+      "pantheonplus",
+      "des5yr",
+      "union3",
+      "des_dovekie"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "n_bins": {
+     "default": 20,
+     "description": "Number of log-spaced z bins.",
+     "maximum": 60,
+     "minimum": 2,
+     "title": "N Bins",
+     "type": "integer"
+    },
+    "zmin": {
+     "anyOf": [
+      {
+       "maximum": 3.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "z cut (None = release standard).",
+     "title": "Zmin"
+    },
+    "zmax": {
+     "default": 10.0,
+     "description": "Upper z cut.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 10.0,
+     "title": "Zmax",
+     "type": "number"
+    },
+    "calibrators": {
+     "default": "exclude",
+     "description": "include | exclude | only (Pantheon+).",
+     "enum": [
+      "include",
+      "exclude",
+      "only"
+     ],
+     "title": "Calibrators",
+     "type": "string"
+    },
+    "fid_Om": {
+     "default": 0.3,
+     "description": "Fiducial flat-LCDM Om for residuals.",
+     "exclusiveMaximum": 1.0,
+     "exclusiveMinimum": 0.0,
+     "title": "Fid Om",
+     "type": "number"
+    },
+    "fid_w0": {
+     "default": -1.0,
+     "description": "Fiducial w0.",
+     "maximum": 1.0,
+     "minimum": -3.0,
+     "title": "Fid W0",
+     "type": "number"
+    },
+    "fid_wa": {
+     "default": 0.0,
+     "description": "Fiducial wa.",
+     "maximum": 5.0,
+     "minimum": -10.0,
+     "title": "Fid Wa",
+     "type": "number"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "plot_hubble_diagram",
+  "server": "serve-sn.sh",
+  "description": "Publication-style Hubble diagram: mu(z) with the fiducial curve and a residual panel.\n\n    Use to show a sample (cf. Brout+22 Fig. 4, DES 2024 Fig. 1): per-SN points with\n    diagonal errors (grey), full-covariance binned residuals (colour), the fiducial\n    model and Pantheon+ calibrators highlighted. Residuals have the best-fit offset removed\n    (M/H0 are degenerate), so only the SHAPE of mu(z) is meaningful.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the PNG.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "SN sample.",
+     "enum": [
+      "pantheonplus",
+      "des5yr",
+      "union3",
+      "des_dovekie"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "zmin": {
+     "anyOf": [
+      {
+       "maximum": 3.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "z cut (None = release standard).",
+     "title": "Zmin"
+    },
+    "zmax": {
+     "default": 10.0,
+     "description": "Upper z cut.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 10.0,
+     "title": "Zmax",
+     "type": "number"
+    },
+    "calibrators": {
+     "default": "include",
+     "description": "include | exclude | only (Pantheon+).",
+     "enum": [
+      "include",
+      "exclude",
+      "only"
+     ],
+     "title": "Calibrators",
+     "type": "string"
+    },
+    "fid_Om": {
+     "default": 0.3,
+     "description": "Fiducial flat-LCDM Om (curve + residual reference).",
+     "exclusiveMaximum": 1.0,
+     "exclusiveMinimum": 0.0,
+     "title": "Fid Om",
+     "type": "number"
+    },
+    "fid_w0": {
+     "default": -1.0,
+     "description": "Fiducial w0.",
+     "maximum": 1.0,
+     "minimum": -3.0,
+     "title": "Fid W0",
+     "type": "number"
+    },
+    "fid_wa": {
+     "default": 0.0,
+     "description": "Fiducial wa.",
+     "maximum": 5.0,
+     "minimum": -10.0,
+     "title": "Fid Wa",
+     "type": "number"
+    },
+    "n_bins": {
+     "default": 20,
+     "description": "Binned residuals overlaid (0 = none).",
+     "maximum": 60,
+     "minimum": 0,
+     "title": "N Bins",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "fetch_sn_lightcurve",
+  "server": "serve-sn.sh",
+  "description": "Download and parse raw photometric light-curve data for one SN Ia.\n\n    Pantheon+ light curves are individual SNANA .dat files from PantheonPlusSH0ES/DataRelease\n    (downloaded on demand). DES-SN5YR light curves come from the SALT3 fit LCPLOT file (data +\n    model columns; 7.4 MB download on first use). Returns a CSV with mjd, band, flux, flux_err\n    (and mag where available). Use plot_sn_lightcurve to visualise.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the light-curve CSV(s).",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "cid": {
+     "description": "SN candidate ID (e.g. '2011fe', '523183', '2254').",
+     "minLength": 1,
+     "title": "Cid",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "pantheonplus (SNANA text files, per-SN download) or des5yr (extracted from DES5YR_SALT3_LCFIT.LCPLOT.gz).",
+     "enum": [
+      "pantheonplus",
+      "des5yr"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    }
+   },
+   "required": [
+    "output_dir",
+    "cid"
+   ]
+  }
+ },
+ {
+  "name": "plot_sn_lightcurve",
+  "server": "serve-sn.sh",
+  "description": "Plot a SN Ia multi-band light curve (per-SN photometry).\n\n    Downloads the light curve on demand (same as fetch_sn_lightcurve) and makes a publication-style\n    plot with one colour per band. Flux space (default) shows the SALT2 flux calibration; magnitude\n    space inverts the y-axis and uses mag where available.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the PNG.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "cid": {
+     "description": "SN candidate ID.",
+     "minLength": 1,
+     "title": "Cid",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "pantheonplus or des5yr.",
+     "enum": [
+      "pantheonplus",
+      "des5yr"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "flux_space": {
+     "default": true,
+     "description": "Plot in flux (True) or magnitude (False, inverted axis).",
+     "title": "Flux Space",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "output_dir",
+    "cid"
+   ]
+  }
+ }
+]

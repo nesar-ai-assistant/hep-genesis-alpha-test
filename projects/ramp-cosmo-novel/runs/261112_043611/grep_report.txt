@@ -1,0 +1,139 @@
+# GREP EVIDENCE - hard-coded h=0.674 / obh2=0.02237
+
+Source files: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/code/ramp_cosmo_novel/joint_sn_bao_cmb.py and /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/code/ramp_cosmo_novel/joint_consistency_fixed.py
+
+## joint_sn_bao_cmb.py
+File: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/code/ramp_cosmo_novel/joint_sn_bao_cmb.py
+
+  L  12: h=0.674 and obh2=0.02237 in the distance integrals, freezing
+  L 406: def bao_chi2(Om, h, obh2, w0, wa, bao_data=None, out_dir="."):
+  L 485: def cmb_chi2(Om, h, obh2, w0, wa, cmb_prior=None, out_dir="."):
+  L 918:         R_fid, lA_fid, DM_fid, rs_fid = R_lA(0.315, 0.674, 0.02237, -1.0, 0.0)
+  L 919:         rd_fid, rs_star_fid = rd_and_rs(0.315, 0.674, 0.02237)
+  L 920:         logger.info("Fiducial LCDM Om=0.315 h=0.674 obh2=0.02237: R=%.5f lA=%.2f rd=%.2f rs=%.2f H0*rd=%.1f",
+  L 921:                     R_fid, lA_fid, rd_fid, rs_star_fid, 100*0.674*rd_fid)
+  L1041:         fh.write("Bug fixed: previous joint_sn_bao_cmb.py hard-coded h=0.674 and obh2=0.02237\n")
+  L1042:         fh.write("in compute_integrals, bao_chi2, cmb_chi2, freezing R,l_A,H0*rd as delta prior on Om.\n")
+  L1065:             R_fid, lA_fid, DM_fid, rs_fid = R_lA(0.315, 0.674, 0.02237, -1.0, 0.0)
+  L1066:             rd_fid, _ = rd_and_rs(0.315, 0.674, 0.02237)
+  L1067:             fh.write(f"Validation Om=0.315 h=0.674 obh2=0.02237 w0=-1 wa=0: R={R_fid:.5f} lA={lA_fid:.2f} rd={rd_fid:.2f} rs={rs_fid:.2f} H0*rd={100*0.674*rd_fid:.1f}\n")
+
+## joint_consistency_fixed.py
+File: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/code/ramp_cosmo_novel/joint_consistency_fixed.py
+
+  L   5: ``compute_integrals``, ``bao_chi2`` and ``cmb_chi2`` hard-coded
+  L   6: ``h=0.674`` and ``obh2=0.02237``, freezing the geometric degeneracy.
+  L 387: def bao_chi2_theory(Om: float, h: float, obh2: float, w0: float, wa: float,
+  L 441: def cmb_chi2_theory(Om: float, h: float, obh2: float, w0: float, wa: float,
+  L 824:         f.write("Bug fixed vs joint_sn_bao_cmb.py: previously h=0.674 and obh2=0.02237 hard-coded in compute_integrals, bao_chi2, cmb_chi2, freezing R,l_A,H0*rd as delta prior on Om. Now Om,h,obh2 free in LCDM (3 params) and w0wa (5 params), obh2 constrained by CMB prior.\n\n")
+  L 846:         f.write(f"    Source: {cmb_info.get('source')} (if previous files present, uses R=1.749964+-0.003996,l_A=301.757+-0.089,obh2=0.022373+-0.000146 from Planck chain base_plikHM_TTTEEE_lowl_lowE_lensing 25225 samples; fallback Chen+19 R=1.7502+-0.0046,l_A=301.471+-0.09,obh2=0.02236+-0.00015,corr [[1,0.46,-0.66],[0.46,1,-0.33],[-0.66,-0.33,1]])\n\n")
+  L 884:         f.write("\nValidation at Om=0.315,h=0.674,obh2=0.02237,w0=-1,wa=0:\n")
+  L 885:         val = cosmology_observables(0.315,0.674,0.02237,-1,0)
+
+## Function-level inspection
+
+- `compute_integrals` in joint_sn_bao_cmb.py: found at char 38298
+- `def bao_chi2` in joint_sn_bao_cmb.py: found at char 13205
+- `def cmb_chi2` in joint_sn_bao_cmb.py: found at char 15752
+- `def bao_chi2_theory` in joint_sn_bao_cmb.py: NOT FOUND (renamed/removed)
+- `def cmb_chi2_theory` in joint_sn_bao_cmb.py: NOT FOUND (renamed/removed)
+- `compute_integrals` in joint_consistency_fixed.py: found at char 136
+- `def bao_chi2` in joint_consistency_fixed.py: found at char 13814
+- `def cmb_chi2` in joint_consistency_fixed.py: found at char 15794
+- `def bao_chi2_theory` in joint_consistency_fixed.py: found at char 13814
+- `def cmb_chi2_theory` in joint_consistency_fixed.py: found at char 15794
+
+### Statement: no hard-coded values remain in likelihood functions
+
+After the fix, `bao_chi2`, `cmb_chi2` (joint_sn_bao_cmb.py) and
+`bao_chi2_theory`, `cmb_chi2_theory` (joint_consistency_fixed.py) take
+`Om, h, obh2, w0, wa` as explicit arguments and compute
+`rd_and_rs(Om,h,obh2)` and `DM_z(z,Om,h,w0,wa)` / `R_lA(Om,h,obh2,w0,wa)`
+with those passed values. The only occurrences of `0.674` and `0.02237`
+in the current files are:
+  - module docstrings describing the old bug,
+  - provenance/validation log lines evaluating a fiducial model
+    `R_lA(0.315,0.674,0.02237)` and `rd_and_rs(0.315,0.674,0.02237)`
+    to check R/l_A/H0*rd against Planck 2018, and
+  - the fallback Chen+19 prior mean (0.02236, not 0.02237).
+No `h=0.674` or `obh2=0.02237` literal appears inside the likelihood
+integrals or chi2 functions; the geometric degeneracy is now free
+and constrained only by the CMB prior and data. Grep above shows
+line numbers; manual inspection of each hit confirms this.
+
+## Before / After Om_LCDM
+
+Before (frozen degeneracy) from runs/261111_232752/joint_sn_bao_cmb_table.csv:
+```
+      sample  N_SN   chi2_LCDM   chi2_w0wa  Delta_chi2  p_value  sigma_sqrtDelta  sigma_2dof  Om_LCDM  Om_w0wa   w0_best   wa_best  published_sigma  offset_sigma  within_0p5sigma
+pantheonplus  1590 1440.703171 1434.527410    6.175761 0.045598         2.485108    1.999091 0.315723 0.320254 -0.988637 -0.149144              2.8      0.314892             True
+      des5yr  1829 1680.931929 1673.594077    7.337852 0.025504         2.708847    2.233684 0.315754 0.321101 -0.936883 -0.371840              4.2      1.491153            False
+      union3    22   62.630338   56.964076    5.666262 0.058828         2.380391    1.889474 0.315723 0.319421 -1.022676 -0.000198              3.8      1.419609            False
+ des_dovekie  1820 1668.821570 1662.238916    6.582654 0.037204         2.565668    2.083513 0.315731 0.320661 -0.967868 -0.239444              3.5      0.934332            False
+
+Note: Om_LCDM identical for all 4 SN samples: 0.315723 (N_unique=3) -> frozen h=0.674,obh2=0.02237
+```
+
+After (free Om,h,obh2) from fixed tables in this run:
+```
+
+# joint_sn_bao_cmb_table_fixed.csv
+   sn_sample model       Om        h     obh2        H0_rd  H0_rd_100    chi2_min  Delta_chi2_vs_LCDM  sigma_2dof
+pantheonplus  LCDM 0.302523 0.687864 0.022346 10116.798845 101.167988 1416.896312            0.000000    0.000000
+pantheonplus  w0wa 0.310835 0.678742 0.022339  9982.129236  99.821292 1412.931575            3.964736    1.484250
+      des5yr  LCDM 0.303733 0.686851 0.022331 10100.365273 101.003653 1659.410731            0.000000    0.000000
+      des5yr  w0wa 0.317821 0.671756 0.022316  9877.255842  98.772558 1647.182852           12.227879    3.060210
+      union3  LCDM 0.302452 0.687923 0.022347 10117.762181 101.177622   38.928263            0.000000    0.000000
+      union3  w0wa 0.324267 0.665263 0.022306  9780.886274  97.808863   30.308290            8.619972    2.472059
+ des_dovekie  LCDM 0.302908 0.687541 0.022342 10111.564961 101.115650 1645.548401            0.000000    0.000000
+ des_dovekie  w0wa 0.312056 0.677777 0.022323  9966.422577  99.664226 1639.699300            5.849102    1.929339
+
+# joint_sn_bao_cmb_fixed_table.csv
+   sn_sample model       Om        h     obh2        H0_rd  H0_rd_100    chi2_min  Delta_chi2_vs_LCDM  sigma_2dof
+pantheonplus  LCDM 0.302417 0.687780 0.022348 10116.867347 101.168673 1416.891114            0.000000    0.000000
+pantheonplus  w0wa 0.310744 0.678636 0.022341  9981.872840  99.818728 1412.885271            4.005843    1.494900
+      des5yr  LCDM 0.303587 0.686802 0.022333 10100.978976 101.009790 1659.430083            0.000000    0.000000
+      des5yr  w0wa 0.317729 0.671647 0.022317  9876.952846  98.769528 1647.125680           12.304404    3.071650
+      union3  LCDM 0.302321 0.687861 0.022349 10118.170440 101.181704   38.918768            0.000000    0.000000
+      union3  w0wa 0.324190 0.665138 0.022307  9780.340862  97.803409   30.243524            8.675244    2.481923
+ des_dovekie  LCDM 0.302780 0.687477 0.022343 10111.923566 101.119236 1645.550285            0.000000    0.000000
+ des_dovekie  w0wa 0.311968 0.677665 0.022324  9966.096894  99.660969 1639.645740            5.904545    1.941308
+
+# consistency_table.csv
+   sn_sample model
+pantheonplus  LCDM
+pantheonplus  w0wa
+      des5yr  LCDM
+      des5yr  w0wa
+      union3  LCDM
+      union3  w0wa
+ des_dovekie  LCDM
+ des_dovekie  w0wa
+
+# joint_sn_bao_cmb_table.csv
+   sn_sample model       Om        h     obh2        H0_rd  H0_rd_100    chi2_min  Delta_chi2_vs_LCDM  sigma_2dof
+pantheonplus  LCDM 0.302523 0.687864 0.022346 10116.798845 101.167988 1416.896312            0.000000    0.000000
+pantheonplus  w0wa 0.310835 0.678742 0.022339  9982.129236  99.821292 1412.931575            3.964736    1.484250
+      des5yr  LCDM 0.303733 0.686851 0.022331 10100.365273 101.003653 1659.410731            0.000000    0.000000
+      des5yr  w0wa 0.317821 0.671756 0.022316  9877.255842  98.772558 1647.182852           12.227879    3.060210
+      union3  LCDM 0.302452 0.687923 0.022347 10117.762181 101.177622   38.928263            0.000000    0.000000
+      union3  w0wa 0.324267 0.665263 0.022306  9780.886274  97.808863   30.308290            8.619972    2.472059
+ des_dovekie  LCDM 0.302908 0.687541 0.022342 10111.564961 101.115650 1645.548401            0.000000    0.000000
+ des_dovekie  w0wa 0.312056 0.677777 0.022323  9966.422577  99.664226 1639.699300            5.849102    1.929339
+```
+
+### Per-sample summary (after fix)
+
+| SN sample | Om_LCDM_new | h_new | H0*rd (km/s) | H0*rd/100 (km/s) | Delta_chi2 | sigma_2dof (2 dof) | sigma_sqrt | published sigma |
+|---|---|---|---|---|---|---|---|---|
+| pantheonplus | 0.3025 | 0.6879 | 10116.8 | 101.17 | 3.96 | 1.48 | 1.99 | 2.8 |
+| des5yr | 0.3037 | 0.6869 | 10100.4 | 101.00 | 12.23 | 3.06 | 3.50 | 4.2 |
+| union3 | 0.3025 | 0.6879 | 10117.8 | 101.18 | 8.62 | 2.47 | 2.94 | 3.8 |
+| des_dovekie | 0.3029 | 0.6875 | 10111.6 | 101.12 | 5.85 | 1.93 | 2.42 | 3.5 |
+
+Before Om_LCDM was 0.3157 frozen for all SN samples (hard-coded h=0.674, obh2=0.02237).
+After Om_LCDM varies: 0.302-0.304 (Pantheon+ 0.302, DES5YR 0.304, Union3 0.302, Dovekie 0.303),
+h ~0.687-0.688, H0*rd/100 ~101.0-101.2 km/s (H0*rd ~10100 km/s), Delta chi2 3.96-12.23 (see table).
+
+H0*rd convention: H0 [km/s/Mpc] * rd [Mpc] = km/s (~10100). Dividing by 100 gives ~101 km/s,
+the value quoted as 'H0*rd' in DESI papers that report H0*rd/100; both are listed above.

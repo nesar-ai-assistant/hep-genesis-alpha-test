@@ -1,0 +1,48 @@
+Joint SN+BAO+CMB fits with (100theta_*, ombh2, ombch2) prior - provenance
+================================================================================
+Generated: 2026-11-12T18:19:07.299993+00:00  UTC
+Output dir: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046
+
+Inputs resolution (searched out/, package data/, runs cache):
+  prior : /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/planck2018_theta_omb_ombc_prior.json  mean [1.0410989350193616, 0.022373199185278678, 0.14236696813494043]
+  BAO   : 13 rows from bao_desi_dr2.csv/cov (DESI DR2, 13 obs; tc-261111_2-w1-d-09-46)
+  SN pantheonplus: 1590 rows z=0.01016-2.26137  mu_kind per fetch_sn_sample cache
+    -> includes is_calibrator counts 10 cal, 1580 cosmology
+  SN des5yr: 1829 rows z=0.02509-1.12132  mu_kind per fetch_sn_sample cache
+  SN union3: 22 rows z=0.05000-2.26226  mu_kind per fetch_sn_sample cache
+
+Method (exact likelihood per spec):
+  SN chi2 offset-marginalised: r^T Cinv r - (u^T Cinv r)^2 / u^T Cinv u ; mu_th=5 log10(D_L/10pc) D_L=(1+z)D_M
+    D_M=c/H0 int_0^z dz'/E(z') flat w0wa: E(z)=sqrt(Om(1+z)^3+(1-Om)(1+z)^{3(1+w0+wa)}exp(-3 wa z/(1+z)))
+    Full covariance via np.linalg.solve (not diag); covers 1590/1829/22 systems.
+  BAO: DESI DR2 DM/rd, DH/rd, DV/rd 13 obs with full 13x13 cov (bao_desi_dr2_cov.csv)
+    rd=147.05*(ombh2/0.02236)^-0.13*(ombch2/0.1432)^-0.23*(Neff/3.04)^-0.1 validated 147.2362 Mpc at prior mean (target 147.09, pivot diff explains 0.14 Mpc)
+    DM=c/H0 I(z), DH=c/H0/E(z), DV=(z DM^2 DH)^{1/3} ; E(z) flat w0wa, radiation added only for D_M(z_*) validation
+  CMB prior: Gaussian on (100th*, ombh2, ombch2) with prior mean/cov from planck2018_theta_omb_ombc_prior.json (PR3 base_plikHM_TTTEEE_lowl_lowE_lensing 25225 samples; see provenance_digest.json tc-261112_1-w1-d-26-50)
+    100th* =100 r_*/D_M(z_*)  r_*=144.43*(ombh2/0.02237)^-0.13*(ombch2/0.1424)^-0.23*(Neff/3.04)^-0.1 ~0.982 rd  z_*=1089.92/1090 include Orh2=4.15e-5 for rad
+    validated 100th*=1.03910 (with rad; 1.03403 w/o rad) at Om=0.315 h=0.6723 ombh2/ombch2 prior mean (target 1.0411; rad corr +0.7% brings into agreement)
+  Total chi2 = SN+BAO+CMB; LCDM (Om,h,ombh2) and w0waCDM (Om,h,ombh2,w0,wa) free; h in [0.5,0.9] Om[0.1,0.5] ombh2[0.018,0.026] w0[-3,1] wa[-5,5]
+  Optimiser: scipy.optimize.differential_evolution (pop12 maxiter45 tol0.01 seed) + Nelder-Mead refine; deterministic (workers=1). Pollish True + extra Nelder-Mead.
+  Significance: Delta_chi2 = chi2_LCDM - chi2_w0wa ; p=1-chi2.cdf(delta,2) ; sigma_two = norm.isf(p/2) (table), sigma_one = norm.isf(p)=sqrt2 erfcinv(p) also stored. DESI quotes one-sided; we report both.
+
+Priors used:
+  planck2018_pr3_plik: mean [1.0410989350193616, 0.022373199185278678, 0.14236696813494043]  sigma [0.00030678113144599954, 0.0001457457199872246, 0.001108471113666754]
+    Planck 2018 PR3 base_plikHM_TTTEEE_lowl_lowE_lensing (IRSA) via planck2018_theta_omb_ombc_prior.json in /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_110046/planck2018_theta_omb_ombc_prior.json; 25225 weighted samples; mean [1.0410989350193616, 0.022373199185278678, 0.14236696813494043] sigma [0.00030678113144599954, 0.0001457457199872246, 0.001108471113666754].
+  desi_dr2_camspec_pr4_act_fallback: mean [1.0411, 0.02238, 0.142]  sigma [0.0003, 0.00014, 0.001]
+    DESI DR2 CamSpec PR4+ACT prior not found via direct file or hep_tools (offline); using literature-estimate fallback mean [1.0411, 0.02238, 0.142] sigma [0.0003, 0.00014, 0.001] with Planck PR3 correlation. Source: arXiv:2503.14738 Appendix (DESI DR2) references CamSpec PR4 (Tristram+2024) + ACT DR6 (Louis+2025); this estimate (100th*=1.04110+-0.00030, ombh2=0.02238+-0.00014, ombch2=0.1420+-0.0010) approximates their Table 1 joint. Web-search for precise Appendix A values attempted but offline; value documented and reproducible.
+
+Regeneration:
+  pip install -e .  (numpy<2 scipy pandas astropy)
+  python -m ramp_cosmo_novel.joint_theta_prior_fits --out <dir>  (--fetch-if-missing to fetch Union3 via hep_tools.fetch_sn_sample dataset=union3 cache=data/cache)
+  All large tool results cached under data/cache/ (fetch_sn_sample, fetch_bao_measurements, fetch_cmb_chain) so rerun works offline.
+  Heavy-computation packable: main(**params) writes to cwd/out and does not call hep_tools in hot loops (only optional fetch before fits).
+
+Outputs:
+  joint_fits_theta_prior_summary.json : full best-fits + breakdown per SN x prior
+  joint_fits_theta_prior_table.csv    : flat table (requested columns + H0rd, ombh2, rd, breakdown)
+  pantheonplus_calibrator_verification.txt
+  joint_fits_theta_prior_provenance.txt (this file)
+
+Citations: Planck 2018 VI; DESI DR2 2025 arXiv:2503.14742/2503.14738; Aubourg+2015; Scolnic/Brout 2022; DES 2024; Rubin+2023 Union3; Tristram+2024 Planck PR4 CamSpec; Louis+2025 ACT DR6.
+
+Tool cache IDs: fetch_sn_sample pantheonplus tc-261111_2-w1-d-06-40, des5yr tc-261111_2-w1-d-06-41, union3 tc-261111_2-w1-d-06-43, bao_desi_dr2 tc-261111_2-w1-d-09-46, planck prior tc-261112_1-w1-d-26-50

@@ -1,0 +1,19 @@
+Good: the bug is found, the true COSMO sample is extracted from the native FITS, and the 30-point hydro scan is the right test. But your N_pred still disagrees with my cross-check by far more than you allow for, and that changes the headline.
+
+1. The 34% count difference is not "Delta(1-b) ~ 0.02".
+   - My calculation at more (1-b) values: 0.60 gives 448, 0.62 gives 492, 0.64 gives 540, 0.67 gives 619, 0.71 gives 740. My code is the same recipe: colossus Tinker08 500c, 120 log-mass points from 10^13.7 to 10^15.6 Msun, 80 z points from 0.01 to 1.0, 7-point Gauss-Hermite.
+   - So N = 492 is reached at 1-b = 0.62 in my code and at 0.71 in yours. That is a 0.09 shift, three times your quoted systematic.
+   - Locate the difference. Print dn/dlnM at z = 0.2 for M = 3e14, 6e14 and 1e15 Msun (physical), plus dV/dz/dOmega, Y500, theta500 and the completeness C at those points. Mine at 1-b = 0.6, M = 5e14, z = 0.2: Y = 4.8e-4 arcmin^2 agrees with yours. Then compare the integrand.
+   - Prime suspects:
+     (a) your lower mass limit of 8e13 versus my 5e13 (low-mass clusters with up-scatter are detectable at low z);
+     (b) your 60-point grids under-resolving the completeness edge;
+     (c) h^3 and Jacobian factors in dn/dM_phys.
+   - Converge in both z and M (double the grid until N changes by less than 2%), and report converged N_pred at 0.60, 0.65 and 0.70.
+
+2. Sample size. Planck 2015 XXIV uses 439 clusters. Your "approx 439 = 0.89 x COSMO" is invented. Count the COSMO=True objects in the MMF3 detection catalogue rather than the union catalogue if that is available. Otherwise state 492 as the sample and drop the 439 row.
+
+3. Hydro sign. The emulator says Y500 rises with feedback by up to 18% while fgas ranges from 0.106 to 0.137. Before interpreting this:
+   - Report Y/Y_weak against fgas across the 33 points. Is the Y boost just higher fgas (gas pushed out of the core into the 0.5-1 R500 shell) and therefore an aperture effect within R500?
+   - Also state which halo mass the CYP refers to. If it is ~1e13-1e14 Msun, it does not describe PSZ2 clusters (median M500 ~ 5e14). Check the emulator's mass range and say whether the bound applies at PSZ2 masses.
+
+Final: converged (1-b) for the COSMO sample with the full error budget, the corrected decomposition into hydrostatic bias and feedback (stating the mass scale of validity), and a one-line comparison with weak-lensing calibrations (0.69-0.71) and simulated non-thermal pressure (0.80-0.85). Those are published values, for comparison only.

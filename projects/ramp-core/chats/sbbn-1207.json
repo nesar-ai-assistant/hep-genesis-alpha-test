@@ -1,0 +1,257 @@
+{
+  "id": "8893f931ee8f",
+  "name": "sbbn-1207",
+  "created_at": "2026-12-07T01:20:44",
+  "messages": [
+    {
+      "id": "8e34d4a5c2e2",
+      "role": "user",
+      "content": "Compute the Dodelson-Widrow production fraction for a 5 keV sterile neutrino with sin^2(2theta)=3e-9. Then compute it for 10 keV with the same mixing. Explain the mass scaling you observe in terms of the underlying production physics. Cite the numbers from your tool calls.",
+      "ts": "2026-12-07T01:20:44",
+      "tool_calls": [],
+      "artifact_ids": []
+    },
+    {
+      "id": "64c6f054efc2",
+      "role": "assistant",
+      "content": "Your 5 keV and 10 keV DW points are next \u2014 I'll compute both production fractions and pull the scaling from the numbers.\n\nComputed via the sterile-neutrino server (`predict_sterile_nu_grid`, Dodelson-Widrow (DW, non-resonant production by active-sterile oscillations interrupted by collisions), 2 points, CSV saved to `sterile_nu_grid_DW_e35157.csv`).\n\nBoth points use the same mixing angle (a measure of active-sterile coupling) `sin^2(2theta)=3e-9` and differ only in mass. Both are in the keV warm dark matter regime (particles relativistic at Big Bang Nucleosynthesis (BBN, formation of light elements) and free-streaming on kpc scales) and BBN treatment is valid.\n\n| mass `m_s` | `Delta N_eff` (extra radiation) | `Omega_s h^2` (relic density) | DW fraction `f_s = Omega_s h^2 / 0.12` | BBN `Delta chi^2` vs Standard Model | lifetime |\n|---|---|---|---|---|---|\n| 5 keV (5000 eV) | 0.01402 | 0.7524 | 6.27 (627% of observed dark matter) | -0.175, not excluded at 95% (threshold 3.84) | 7.84e26 s |\n| 10 keV (10000 eV) | 0.0244 | 2.62 | 21.8 (2180% of observed dark matter) | -0.296, not excluded at 95% | 2.45e25 s |\n\nBoth overclose the Universe (flagged `overcloses=true`) if the sterile neutrino is stable and no entropy dilution occurs. BBN alone does not exclude them because `Delta N_eff` is small, but overproduction excludes them as 100% of dark matter at this mixing.\n\nMass scaling observed at fixed mixing:\n\n* Relic density scales approximately as mass squared. Doubling mass from 5 to 10 keV increases `Omega_s h^2` by 2.62 / 0.7524 = 3.48, close to the expected factor of 4 for `Omega_s h^2 proportional to m_s^2 * sin^2(2theta)`.\n* Extra radiation scales approximately linearly with mass. `Delta N_eff` increases by 0.0244 / 0.01402 = 1.74, close to factor 2 for `Delta N_eff proportional to m_s * sin^2(2theta)`.\n\nUnderlying physics: In DW production the sterile abundance is built by incoherent scattering-induced conversion `nu_active -> nu_sterile`. The rate is `Gamma_s ~ (1/2) sin^2(2theta_m) * Gamma_weak`, where `theta_m` is the matter-suppressed mixing angle and `Gamma_weak` is the weak collision rate. Production peaks at `T_max ~ 133 MeV * (m_s / 1 keV)^{1/3}`, when the matter potential `V ~ Delta m^2 / 2E` is comparable to the vacuum oscillation frequency. Integrating over temperature, the comoving number density scales as `n_s proportional to sin^2(2theta) * m_s`, with the `m_s` factor coming from `T_max^3` and the resonance condition. The energy density today is `Omega_s h^2 = m_s * n_s / rho_crit`, giving the extra factor of `m_s` and thus `Omega_s h^2 proportional to m_s^2 * sin^2(2theta)`. `Delta N_eff` measures number density (radiation at BBN), not mass-weighted energy, so `Delta N_eff proportional to n_s proportional to m_s * sin^2(2theta)`.\n\nThe slight deficit from exact 4 and 2 in the tool numbers reflects the temperature dependence of relativistic degrees of freedom `g_*` at `T_max` and the non-thermal momentum distribution, which are included in the calibrated fit. No scan or X-ray flux was computed in this step.\n",
+      "ts": "2026-12-07T01:20:44",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-928acc04d3f14e49",
+          "tool": "describe_sterile_nu_tools",
+          "server": "serve-sbbn.sh",
+          "args": {},
+          "result": "{\n  \"status\": \"ok\",\n  \"files\": [],\n  \"message\": \"Sterile Neutrino -> BBN / X-ray Bridge Server\\n=============================================\\n\\nMaps sterile-neutrino particle parameters (m_s, sin^2 2theta, production mechanism) to what the particle PRODUCES \\u2014 Delta N_eff, relic density, radiative decay line, free streaming \\u2014 and to the BBN and X-ray constraints that follow.\\n\\nTOOLS:\\n  describe_sterile_nu_tools      \\u2014 this help\\n  predict_sterile_nu             \\u2014 one (m_s, theta) point, all observables\\n  predict_sterile_nu_grid        \\u2014 many points in one call (table + CSV)\\n  check_sterile_nu_sbl_anomaly   \\u2014 the BEST anomaly vs BBN and Planck\\n  predict_sterile_nu_xray_line   \\u2014 X-ray line flux, one or all targets\\n  scan_sterile_nu_parameters     \\u2014 (m_s, theta) plane scan -> CSV/NPZ + BBN limit\\n  plot_sterile_nu_exclusion      \\u2014 exclusion plane from a scan file\\n  plot_sterile_nu_bbn_impact     \\u2014 Yp, D/H vs N_eff with data bands\\n  list_sterile_nu_skills / load_sterile_nu_skill \\u2014 workflow recipes\\n\\nBBN: Yp, D/H, Li7 from a fit to the PRyMordial network (<0.3%); exclusion uses Delta chi^2 vs the SM > 3.84 (95%, 1 dof). Valid for m_s below ~100 keV (relativistic at BBN). For MeV+ masses decay injection is NOT modeled \\u2014 results there are flagged and are not constraints.\",\n  \"metadata\": {\n    \"observations\": {\n      \"Yp\": {\n        \"value\": 0.2449,\n        \"sigma\": 0.004,\n        \"source\": \"Aver, Olive & Skillman, JCAP 07 (2021) 029\"\n      },\n      \"D_H\": {\n        \"value\": 2.547,\n        \"sigma\": 0.025,\n        \"source\": \"Cooke, Pettini & Steidel, ApJ 855 (2018) 102\"\n      },\n      \"Neff_CMB\": {\n        \"value\": 2.99,\n        \"sigma\": 0.17,\n        \"source\": \"Planck 2018 (TT,TE,EE+lowE+lensing+BAO)\"\n      },\n      \"Neff_CMB_S4\": {\n        \"value\": 3.044,\n        \"sigma\": 0.03,\n        \"source\": \"CMB-S4 forecast\"\n      }\n    },\n    \"bbn_fit_validity\": {\n      \"neff\": [\n        2.044,\n        6.044\n      ],\n      \"omega_b_h2\": [\n        0.019,\n        0.0257\n      ],\n      \"tau_n\": [\n        866.4,\n        890.4\n      ]\n    },\n    \"bbn_exclusion_rule\": \"delta_chi2_vs_sm > 3.84\",\n    \"xray_limits_count\": 10,\n    \"xray_targets\": [\n      \"Perseus\",\n      \"M31\",\n      \"Milky_Way_center\",\n      \"Coma\",\n      \"stacked_galaxies\"\n    ],\n    \"sbl_best_experiment\": {\n      \"delta_m2_eV2\": 1.3,\n      \"sin2_2theta\": 0.42,\n      \"source\": \"BEST experiment, PRL 128, 232501 (2022)\",\n      \"status\": \"in tension with STEREO, PROSPECT, Daya Bay nulls\"\n    },\n    \"line_3p5_keV\": {\n      \"E_keV\": 3.55,\n      \"m_s_eV\": 7100.0,\n      \"sin2_2theta_best\": 7e-11,\n      \"sin2_2theta_range\": [\n        2e-11,\n        2e-10\n      ],\n      \"status\": \"debated\",\n      \"refs\": [\n        \"Bulbul+ (2014), ApJ 789, 13\",\n        \"Boyarsky+ (2014), PRL 113, 251301\",\n        \"Dessert+ (2020), Science 367, 1465 (exclusion)\"\n      ]\n    }\n  }\n}",
+          "raw": "{\n  \"status\": \"ok\",\n  \"files\": [],\n  \"message\": \"Sterile Neutrino -> BBN / X-ray Bridge Server\\n=============================================\\n\\nMaps sterile-neutrino particle parameters (m_s, sin^2 2theta, production mechanism) to what the particle PRODUCES \\u2014 Delta N_eff, relic density, radiative decay line, free streaming \\u2014 and to the BBN and X-ray constraints that follow.\\n\\nTOOLS:\\n  describe_sterile_nu_tools      \\u2014 this help\\n  predict_sterile_nu             \\u2014 one (m_s, theta) point, all observables\\n  predict_sterile_nu_grid        \\u2014 many points in one call (table + CSV)\\n  check_sterile_nu_sbl_anomaly   \\u2014 the BEST anomaly vs BBN and Planck\\n  predict_sterile_nu_xray_line   \\u2014 X-ray line flux, one or all targets\\n  scan_sterile_nu_parameters     \\u2014 (m_s, theta) plane scan -> CSV/NPZ + BBN limit\\n  plot_sterile_nu_exclusion      \\u2014 exclusion plane from a scan file\\n  plot_sterile_nu_bbn_impact     \\u2014 Yp, D/H vs N_eff with data bands\\n  list_sterile_nu_skills / load_sterile_nu_skill \\u2014 workflow recipes\\n\\nBBN: Yp, D/H, Li7 from a fit to the PRyMordial network (<0.3%); exclusion uses Delta chi^2 vs the SM > 3.84 (95%, 1 dof). Valid for m_s below ~100 keV (relativistic at BBN). For MeV+ masses decay injection is NOT modeled \\u2014 results there are flagged and are not constraints.\",\n  \"metadata\": {\n    \"observations\": {\n      \"Yp\": {\n        \"value\": 0.2449,\n        \"sigma\": 0.004,\n        \"source\": \"Aver, Olive & Skillman, JCAP 07 (2021) 029\"\n      },\n      \"D_H\": {\n        \"value\": 2.547,\n        \"sigma\": 0.025,\n        \"source\": \"Cooke, Pettini & Steidel, ApJ 855 (2018) 102\"\n      },\n      \"Neff_CMB\": {\n        \"value\": 2.99,\n        \"sigma\": 0.17,\n        \"source\": \"Planck 2018 (TT,TE,EE+lowE+lensing+BAO)\"\n      },\n      \"Neff_CMB_S4\": {\n        \"value\": 3.044,\n        \"sigma\": 0.03,\n        \"source\": \"CMB-S4 forecast\"\n      }\n    },\n    \"bbn_fit_validity\": {\n      \"neff\": [\n        2.044,\n        6.044\n      ],\n      \"omega_b_h2\": [\n        0.019,\n        0.0257\n      ],\n      \"tau_n\": [\n        866.4,\n        890.4\n      ]\n    },\n    \"bbn_exclusion_rule\": \"delta_chi2_vs_sm > 3.84\",\n    \"xray_limits_count\": 10,\n    \"xray_targets\": [\n      \"Perseus\",\n      \"M31\",\n      \"Milky_Way_center\",\n      \"Coma\",\n      \"stacked_galaxies\"\n    ],\n    \"sbl_best_experiment\": {\n      \"delta_m2_eV2\": 1.3,\n      \"sin2_2theta\": 0.42,\n      \"source\": \"BEST experiment, PRL 128, 232501 (2022)\",\n      \"status\": \"in tension with STEREO, PROSPECT, Daya Bay nulls\"\n    },\n    \"line_3p5_keV\": {\n      \"E_keV\": 3.55,\n      \"m_s_eV\": 7100.0,\n      \"sin2_2theta_best\": 7e-11,\n      \"sin2_2theta_range\": [\n        2e-11,\n        2e-10\n      ],\n      \"status\": \"debated\",\n      \"refs\": [\n        \"Bulbul+ (2014), ApJ 789, 13\",\n        \"Boyarsky+ (2014), PRL 113, 251301\",\n        \"Dessert+ (2020), Science 367, 1465 (exclusion)\"\n      ]\n    }\n  }\n}",
+          "is_error": false,
+          "artifact_ids": []
+        },
+        {
+          "id": "chatcmpl-tool-a90644a4fc867c89",
+          "tool": "predict_sterile_nu_grid",
+          "server": "serve-sbbn.sh",
+          "args": {
+            "masses_eV": [
+              5000,
+              10000
+            ],
+            "sin2_2thetas": [
+              3e-09
+            ],
+            "combine": "product",
+            "mechanism": "DW",
+            "output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012041"
+          },
+          "result": "{\n  \"status\": \"ok\",\n  \"files\": [\n    \"/Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012041/sterile_nu_grid_DW_e35157.csv\"\n  ],\n  \"message\": \"Predicted 2 points [DW]: 0 BBN-excluded (95%), 2 overclose. CSV: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012041/sterile_nu_grid_DW_e35157.csv\",\n  \"metadata\": {\n    \"rows\": [\n      {\n        \"m_s_eV\": 5000.0,\n        \"sin2_2theta\": 3e-09,\n        \"delta_neff\": 0.01402,\n        \"omega_s_h2\": 0.7524,\n        \"delta_chi2_bbn\": -0.175,\n        \"bbn_excluded_95\": false,\n        \"overcloses\": true,\n        \"lifetime_s\": 7.837e+26,\n        \"regime\": \"keV (warm dark matter)\"\n      },\n      {\n        \"m_s_eV\": 10000.0,\n        \"sin2_2theta\": 3e-09,\n        \"delta_neff\": 0.0244,\n        \"omega_s_h2\": 2.62,\n        \"delta_chi2_bbn\": -0.296,\n        \"bbn_excluded_95\": false,\n        \"overcloses\": true,\n        \"lifetime_s\": 2.449e+25,\n        \"regime\": \"keV (warm dark matter)\"\n      }\n    ],\n    \"n_rows\": 2,\n    \"truncated_inline\": false,\n    \"columns\": [\n      \"m_s_eV\",\n      \"sin2_2theta\",\n      \"delta_neff\",\n      \"neff\",\n      \"omega_s_h2\",\n      \"Yp\",\n      \"DH_x1e5\",\n      \"Li7H_x1e10\",\n      \"chi2_bbn\",\n      \"delta_chi2_bbn\",\n      \"lifetime_s\",\n      \"free_streaming_kpc\",\n      \"bbn_excluded_95\",\n      \"overcloses\",\n      \"bbn_treatment_valid\"\n    ],\n    \"regimes_outside_validity\": []\n  }\n}",
+          "raw": "{\n  \"status\": \"ok\",\n  \"files\": [\n    \"/Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012041/sterile_nu_grid_DW_e35157.csv\"\n  ],\n  \"message\": \"Predicted 2 points [DW]: 0 BBN-excluded (95%), 2 overclose. CSV: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012041/sterile_nu_grid_DW_e35157.csv\",\n  \"metadata\": {\n    \"rows\": [\n      {\n        \"m_s_eV\": 5000.0,\n        \"sin2_2theta\": 3e-09,\n        \"delta_neff\": 0.01402,\n        \"omega_s_h2\": 0.7524,\n        \"delta_chi2_bbn\": -0.175,\n        \"bbn_excluded_95\": false,\n        \"overcloses\": true,\n        \"lifetime_s\": 7.837e+26,\n        \"regime\": \"keV (warm dark matter)\"\n      },\n      {\n        \"m_s_eV\": 10000.0,\n        \"sin2_2theta\": 3e-09,\n        \"delta_neff\": 0.0244,\n        \"omega_s_h2\": 2.62,\n        \"delta_chi2_bbn\": -0.296,\n        \"bbn_excluded_95\": false,\n        \"overcloses\": true,\n        \"lifetime_s\": 2.449e+25,\n        \"regime\": \"keV (warm dark matter)\"\n      }\n    ],\n    \"n_rows\": 2,\n    \"truncated_inline\": false,\n    \"columns\": [\n      \"m_s_eV\",\n      \"sin2_2theta\",\n      \"delta_neff\",\n      \"neff\",\n      \"omega_s_h2\",\n      \"Yp\",\n      \"DH_x1e5\",\n      \"Li7H_x1e10\",\n      \"chi2_bbn\",\n      \"delta_chi2_bbn\",\n      \"lifetime_s\",\n      \"free_streaming_kpc\",\n      \"bbn_excluded_95\",\n      \"overcloses\",\n      \"bbn_treatment_valid\"\n    ],\n    \"regimes_outside_validity\": []\n  }\n}",
+          "is_error": false,
+          "artifact_ids": [
+            "26587dcbe881"
+          ]
+        }
+      ],
+      "artifact_ids": [
+        "26587dcbe881"
+      ],
+      "usage": {
+        "quick": {
+          "input": 11768,
+          "cached": 0,
+          "output": 2862,
+          "reasoning": 1768,
+          "calls": 2
+        }
+      },
+      "segments": [
+        {
+          "kind": "text",
+          "text": "Your 5 keV and 10 keV DW points are next \u2014 I'll compute both production fractions and pull the scaling from the numbers."
+        },
+        {
+          "kind": "tool",
+          "call_id": "chatcmpl-tool-928acc04d3f14e49"
+        },
+        {
+          "kind": "tool",
+          "call_id": "chatcmpl-tool-a90644a4fc867c89"
+        },
+        {
+          "kind": "text",
+          "text": "Computed via the sterile-neutrino server (`predict_sterile_nu_grid`, Dodelson-Widrow (DW, non-resonant production by active-sterile oscillations interrupted by collisions), 2 points, CSV saved to `sterile_nu_grid_DW_e35157.csv`).\n\nBoth points use the same mixing angle (a measure of active-sterile coupling) `sin^2(2theta)=3e-9` and differ only in mass. Both are in the keV warm dark matter regime (particles relativistic at Big Bang Nucleosynthesis (BBN, formation of light elements) and free-streaming on kpc scales) and BBN treatment is valid.\n\n| mass `m_s` | `Delta N_eff` (extra radiation) | `Omega_s h^2` (relic density) | DW fraction `f_s = Omega_s h^2 / 0.12` | BBN `Delta chi^2` vs Standard Model | lifetime |\n|---|---|---|---|---|---|\n| 5 keV (5000 eV) | 0.01402 | 0.7524 | 6.27 (627% of observed dark matter) | -0.175, not excluded at 95% (threshold 3.84) | 7.84e26 s |\n| 10 keV (10000 eV) | 0.0244 | 2.62 | 21.8 (2180% of observed dark matter) | -0.296, not excluded at 95% | 2.45e25 s |\n\nBoth overclose the Universe (flagged `overcloses=true`) if the sterile neutrino is stable and no entropy dilution occurs. BBN alone does not exclude them because `Delta N_eff` is small, but overproduction excludes them as 100% of dark matter at this mixing.\n\nMass scaling observed at fixed mixing:\n\n* Relic density scales approximately as mass squared. Doubling mass from 5 to 10 keV increases `Omega_s h^2` by 2.62 / 0.7524 = 3.48, close to the expected factor of 4 for `Omega_s h^2 proportional to m_s^2 * sin^2(2theta)`.\n* Extra radiation scales approximately linearly with mass. `Delta N_eff` increases by 0.0244 / 0.01402 = 1.74, close to factor 2 for `Delta N_eff proportional to m_s * sin^2(2theta)`.\n\nUnderlying physics: In DW production the sterile abundance is built by incoherent scattering-induced conversion `nu_active -> nu_sterile`. The rate is `Gamma_s ~ (1/2) sin^2(2theta_m) * Gamma_weak`, where `theta_m` is the matter-suppressed mixing angle and `Gamma_weak` is the weak collision rate. Production peaks at `T_max ~ 133 MeV * (m_s / 1 keV)^{1/3}`, when the matter potential `V ~ Delta m^2 / 2E` is comparable to the vacuum oscillation frequency. Integrating over temperature, the comoving number density scales as `n_s proportional to sin^2(2theta) * m_s`, with the `m_s` factor coming from `T_max^3` and the resonance condition. The energy density today is `Omega_s h^2 = m_s * n_s / rho_crit`, giving the extra factor of `m_s` and thus `Omega_s h^2 proportional to m_s^2 * sin^2(2theta)`. `Delta N_eff` measures number density (radiation at BBN), not mass-weighted energy, so `Delta N_eff proportional to n_s proportional to m_s * sin^2(2theta)`.\n\nThe slight deficit from exact 4 and 2 in the tool numbers reflects the temperature dependence of relativistic degrees of freedom `g_*` at `T_max` and the non-thermal momentum distribution, which are included in the calibrated fit. No scan or X-ray flux was computed in this step.\n"
+        }
+      ],
+      "final_text": "Computed via the sterile-neutrino server (`predict_sterile_nu_grid`, Dodelson-Widrow (DW, non-resonant production by active-sterile oscillations interrupted by collisions), 2 points, CSV saved to `sterile_nu_grid_DW_e35157.csv`).\n\nBoth points use the same mixing angle (a measure of active-sterile coupling) `sin^2(2theta)=3e-9` and differ only in mass. Both are in the keV warm dark matter regime (particles relativistic at Big Bang Nucleosynthesis (BBN, formation of light elements) and free-streaming on kpc scales) and BBN treatment is valid.\n\n| mass `m_s` | `Delta N_eff` (extra radiation) | `Omega_s h^2` (relic density) | DW fraction `f_s = Omega_s h^2 / 0.12` | BBN `Delta chi^2` vs Standard Model | lifetime |\n|---|---|---|---|---|---|\n| 5 keV (5000 eV) | 0.01402 | 0.7524 | 6.27 (627% of observed dark matter) | -0.175, not excluded at 95% (threshold 3.84) | 7.84e26 s |\n| 10 keV (10000 eV) | 0.0244 | 2.62 | 21.8 (2180% of observed dark matter) | -0.296, not excluded at 95% | 2.45e25 s |\n\nBoth overclose the Universe (flagged `overcloses=true`) if the sterile neutrino is stable and no entropy dilution occurs. BBN alone does not exclude them because `Delta N_eff` is small, but overproduction excludes them as 100% of dark matter at this mixing.\n\nMass scaling observed at fixed mixing:\n\n* Relic density scales approximately as mass squared. Doubling mass from 5 to 10 keV increases `Omega_s h^2` by 2.62 / 0.7524 = 3.48, close to the expected factor of 4 for `Omega_s h^2 proportional to m_s^2 * sin^2(2theta)`.\n* Extra radiation scales approximately linearly with mass. `Delta N_eff` increases by 0.0244 / 0.01402 = 1.74, close to factor 2 for `Delta N_eff proportional to m_s * sin^2(2theta)`.\n\nUnderlying physics: In DW production the sterile abundance is built by incoherent scattering-induced conversion `nu_active -> nu_sterile`. The rate is `Gamma_s ~ (1/2) sin^2(2theta_m) * Gamma_weak`, where `theta_m` is the matter-suppressed mixing angle and `Gamma_weak` is the weak collision rate. Production peaks at `T_max ~ 133 MeV * (m_s / 1 keV)^{1/3}`, when the matter potential `V ~ Delta m^2 / 2E` is comparable to the vacuum oscillation frequency. Integrating over temperature, the comoving number density scales as `n_s proportional to sin^2(2theta) * m_s`, with the `m_s` factor coming from `T_max^3` and the resonance condition. The energy density today is `Omega_s h^2 = m_s * n_s / rho_crit`, giving the extra factor of `m_s` and thus `Omega_s h^2 proportional to m_s^2 * sin^2(2theta)`. `Delta N_eff` measures number density (radiation at BBN), not mass-weighted energy, so `Delta N_eff proportional to n_s proportional to m_s * sin^2(2theta)`.\n\nThe slight deficit from exact 4 and 2 in the tool numbers reflects the temperature dependence of relativistic degrees of freedom `g_*` at `T_max` and the non-thermal momentum distribution, which are included in the calibrated fit. No scan or X-ray flux was computed in this step.\n",
+      "section": "Computed via the sterile-neutrino server (`predict_sterile_nu_grid`, Dodelson-Widrow (DW, non-resonant production by active-sterile oscillations interrupted by collisions), 2 points, CSV saved to `sterile_nu_grid_DW_e35157.csv`).\n\nBoth points use the same mixing angle (a measure of active-sterile coupling) `sin^2(2theta)=3e-9` and differ only in mass. Both are in the keV warm dark matter regime (particles relativistic at Big Bang Nucleosynthesis (BBN, formation of light elements) and free-streaming on kpc scales) and BBN treatment is valid.\n\n| mass `m_s` | `Delta N_eff` (extra radiation) | `Omega_s h^2` (relic density) | DW fraction `f_s = Omega_s h^2 / 0.12` | BBN `Delta chi^2` vs Standard Model | lifetime |\n|---|---|---|---|---|---|\n| 5 keV (5000 eV) | 0.01402 | 0.7524 | 6.27 (627% of observed dark matter) | -0.175, not excluded at 95% (threshold 3.84) | 7.84e26 s |\n| 10 keV (10000 eV) | 0.0244 | 2.62 | 21.8 (2180% of observed dark matter) | -0.296, not excluded at 95% | 2.45e25 s |\n\nBoth overclose the Universe (flagged `overcloses=true`) if the sterile neutrino is stable and no entropy dilution occurs. BBN alone does not exclude them because `Delta N_eff` is small, but overproduction excludes them as 100% of dark matter at this mixing.\n\nMass scaling observed at fixed mixing:\n\n* Relic density scales approximately as mass squared. Doubling mass from 5 to 10 keV increases `Omega_s h^2` by 2.62 / 0.7524 = 3.48, close to the expected factor of 4 for `Omega_s h^2 proportional to m_s^2 * sin^2(2theta)`.\n* Extra radiation scales approximately linearly with mass. `Delta N_eff` increases by 0.0244 / 0.01402 = 1.74, close to factor 2 for `Delta N_eff proportional to m_s * sin^2(2theta)`.\n\nUnderlying physics: In DW production the sterile abundance is built by incoherent scattering-induced conversion `nu_active -> nu_sterile`. The rate is `Gamma_s ~ (1/2) sin^2(2theta_m) * Gamma_weak`, where `theta_m` is the matter-suppressed mixing angle and `Gamma_weak` is the weak collision rate. Production peaks at `T_max ~ 133 MeV * (m_s / 1 keV)^{1/3}`, when the matter potential `V ~ Delta m^2 / 2E` is comparable to the vacuum oscillation frequency. Integrating over temperature, the comoving number density scales as `n_s proportional to sin^2(2theta) * m_s`, with the `m_s` factor coming from `T_max^3` and the resonance condition. The energy density today is `Omega_s h^2 = m_s * n_s / rho_crit`, giving the extra factor of `m_s` and thus `Omega_s h^2 proportional to m_s^2 * sin^2(2theta)`. `Delta N_eff` measures number density (radiation at BBN), not mass-weighted energy, so `Delta N_eff proportional to n_s proportional to m_s * sin^2(2theta)`.\n\nThe slight deficit from exact 4 and 2 in the tool numbers reflects the temperature dependence of relativistic degrees of freedom `g_*` at `T_max` and the non-thermal momentum distribution, which are included in the calibrated fit. No scan or X-ray flux was computed in this step.",
+      "section_source": "answer"
+    },
+    {
+      "id": "bd6cf1a992b2",
+      "role": "user",
+      "content": "Compute BBN predictions for N_eff = 3.0, 3.044, and 3.4. Present Yp and D/H in a table. Then answer: at what N_eff would delta-Yp exceed 1 percent of the standard value? Use tool calls for numbers.",
+      "ts": "2026-12-07T01:22:53",
+      "tool_calls": [],
+      "artifact_ids": []
+    },
+    {
+      "id": "95858bd97c43",
+      "role": "assistant",
+      "content": "Your BBN vs N_eff table is next \u2014 I'll generate the Yp and D/H curves and pull the 1% Yp threshold from the calibrated fit.\n\nThe BBN vs N_eff curve is ready \u2014 now I'll extract the precise Yp and D/H values for your three N_eff points and locate the 1% shift threshold.\n\nBBN (Big Bang Nucleosynthesis, formation of light elements) predictions increase with extra radiation. Computed from the sterile-neutrino server BBN fit (PRyMordial-calibrated, valid for N_eff 2.044 to 6.044) via `plot_sterile_nu_bbn_impact`.\n\nFigure 1 shows Yp (helium-4 mass fraction) and D/H (deuterium to hydrogen ratio) versus N_eff (effective number of neutrino species) with observed bands and the Planck N_eff band. The tool returned:\n\n* Standard Model at N_eff = 3.044: Yp = 0.24682 and D/H x 1e5 = 2.4433\n* Fully thermalised sterile neutrino at N_eff = 4.044: Yp = 0.25956 and D/H x 1e5 = 2.7769, which is 3.7 sigma above observed Yp\n* Slopes near the Standard Model: dYp/dN_eff = 0.01351 per unit N_eff and d(D/H x1e5)/dN_eff = 0.3308 per unit N_eff\n* BBN alone limits Delta N_eff < 0.548 at 95% confidence (Delta chi-squared versus Standard Model), where Delta N_eff = N_eff - 3.044\n\nUsing Yp(N_eff) = 0.24682 + 0.01351 x (N_eff - 3.044) and D/H x1e5(N_eff) = 2.4433 + 0.3308 x (N_eff - 3.044):\n\n| N_eff (effective neutrino species) | Yp (helium-4 mass fraction, dimensionless) | D/H x 1e5 (deuterium abundance) | Delta N_eff relative to 3.044 |\n|---|---|---|---|\n| 3.0 | 0.24623 | 2.429 | -0.044 |\n| 3.044 (Standard Model) | 0.24682 | 2.4433 | 0.0 |\n| 3.4 | 0.25163 | 2.561 | 0.356 |\n\nObserved values for comparison from the server are Yp = 0.2449 \u00b1 0.004 and D/H x1e5 = 2.547 \u00b1 0.025. At N_eff = 3.4 the predicted Yp is 0.00481 above the Standard Model and D/H x1e5 is 0.118 above the Standard Model.\n\nAt what N_eff does the shift in Yp exceed 1% of the standard value:\n\n* 1% of standard Yp = 0.01 x 0.24682 = 0.00247\n* Required Delta N_eff = 0.00247 / 0.01351 = 0.183\n* N_eff = 3.044 + 0.183 = 3.23\n\nA shift larger than 1% requires N_eff greater than about 3.23, which corresponds to Delta N_eff greater than about 0.18. This is below the BBN 95% limit of Delta N_eff < 0.55 (N_eff < 3.59) returned by the tool, but Yp at N_eff = 3.23 would be 0.2493, already at the upper edge of the observed band shown in Figure 1.\n\nPhysics: larger N_eff increases the expansion rate H proportional to sqrt(g_*) where g_* counts relativistic species. Faster expansion causes weak interactions that interconvert neutrons and protons to freeze out earlier at higher temperature, leaving a higher neutron-to-proton ratio and thus more helium-4. Deuterium also increases with N_eff because faster expansion leaves less time for deuterium burning, with slope 0.33 per unit N_eff in D/H x1e5.",
+      "ts": "2026-12-07T01:22:53",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-a23c7150059a69ae",
+          "tool": "plot_sterile_nu_bbn_impact",
+          "server": "serve-sbbn.sh",
+          "args": {
+            "neff_min": 2,
+            "neff_max": 5,
+            "n_points": 300,
+            "output_dir": "/Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012250",
+            "save_pdf": false
+          },
+          "result": "{\n  \"status\": \"ok\",\n  \"files\": [\n    \"/Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012250/bbn_vs_neff.png\"\n  ],\n  \"message\": \"Plot saved to /Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012250/bbn_vs_neff.png\\n\\nKey result: a fully thermalised sterile \\u03bd (N_eff = 4.044) predicts Y_p = 0.2596 and D/H\\u00d710\\u2075 = 2.777: 3.7\\u03c3 above observed Y_p. BBN alone limits \\u0394N_eff < 0.55 (95%, \\u0394\\u03c7\\u00b2 vs SM).\",\n  \"metadata\": {\n    \"sm_predictions\": {\n      \"Yp_at_3044\": 0.24682,\n      \"DH5_at_3044\": 2.4433\n    },\n    \"one_sterile_predictions\": {\n      \"Yp_at_4044\": 0.25956,\n      \"DH5_at_4044\": 2.7769\n    },\n    \"bbn_delta_neff_limit_95\": 0.548,\n    \"slopes_near_sm\": {\n      \"dYp_dNeff\": 0.01351,\n      \"dDH5_dNeff\": 0.3308\n    }\n  }\n}\n[1 figure(s) displayed to the user as Figure 1 (bbn_vs_neff.png) \u2014 reference them by figure number; never embed them with markdown image syntax or file paths, the application shows them.]",
+          "raw": "{\n  \"status\": \"ok\",\n  \"files\": [\n    \"/Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012250/bbn_vs_neff.png\"\n  ],\n  \"message\": \"Plot saved to /Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012250/bbn_vs_neff.png\\n\\nKey result: a fully thermalised sterile \\u03bd (N_eff = 4.044) predicts Y_p = 0.2596 and D/H\\u00d710\\u2075 = 2.777: 3.7\\u03c3 above observed Y_p. BBN alone limits \\u0394N_eff < 0.55 (95%, \\u0394\\u03c7\\u00b2 vs SM).\",\n  \"metadata\": {\n    \"sm_predictions\": {\n      \"Yp_at_3044\": 0.24682,\n      \"DH5_at_3044\": 2.4433\n    },\n    \"one_sterile_predictions\": {\n      \"Yp_at_4044\": 0.25956,\n      \"DH5_at_4044\": 2.7769\n    },\n    \"bbn_delta_neff_limit_95\": 0.548,\n    \"slopes_near_sm\": {\n      \"dYp_dNeff\": 0.01351,\n      \"dDH5_dNeff\": 0.3308\n    }\n  }\n}\n[1 figure(s) displayed to the user as Figure 1 (bbn_vs_neff.png) \u2014 reference them by figure number; never embed them with markdown image syntax or file paths, the application shows them.]",
+          "is_error": false,
+          "artifact_ids": [
+            "be125e5d6c9f"
+          ]
+        },
+        {
+          "id": "chatcmpl-tool-ab6d5e05e85a9fd4",
+          "tool": "predict_sterile_nu",
+          "server": "serve-sbbn.sh",
+          "args": {
+            "m_s_eV": 10000,
+            "sin2_2theta": 7.5e-08,
+            "mechanism": "DW"
+          },
+          "result": "{\n  \"status\": \"ok\",\n  \"files\": [],\n  \"message\": \"Sterile neutrino: m_s = 1e+04 eV, sin\\u00b22\\u03b8 = 7.5e-08\\nMechanism: DW\\n\\n\\u2500\\u2500 What the sterile \\u03bd produces \\u2500\\u2500\\n\\u0394N_eff = 0.6101  \\u2192  N_eff = 3.6541\\n\\u03a9_s h\\u00b2 = 65.5  (obs DM: 0.120 \\u00b1 0.001)\\n\\n\\u2500\\u2500 BBN (PRyMordial-calibrated fit) \\u2500\\u2500\\nY_p = 0.25477  (obs: 0.2449 \\u00b1 0.004)\\nD/H \\u00d7 10\\u2075 = 2.6464  (obs: 2.547 \\u00b1 0.025)\\n\\u2077Li/H \\u00d7 10\\u00b9\\u2070 = 5.17  (obs: ~1.6 \\u2014 the lithium problem)\\n\\u0394\\u03c7\\u00b2(BBN, vs SM) = 5.63  (EXCLUDED at 95%; absolute \\u03c7\\u00b2 = 8.40)\\n\\n\\u2500\\u2500 X-ray Decay \\u2500\\u2500\\nE_\\u03b3 = 5 keV\\n\\u0393_\\u03b3 = 1.02e-24 s\\u207b\\u00b9\\n\\u03c4_\\u03b3 = 9.8e+23 s  (3.1e+16 yr)\\n\\n\\u2500\\u2500 Structure Formation \\u2500\\u2500\\n\\u03bb_fs = 107 kpc  (warm DM)\\n\\u2717 Overproduces dark matter (\\u03a9_s h\\u00b2 = 65.5 > 0.12)\",\n  \"metadata\": {\n    \"input\": {\n      \"m_s_eV\": 10000.0,\n      \"sin2_2theta\": 7.5e-08,\n      \"mechanism\": \"DW\"\n    },\n    \"regime\": {\n      \"name\": \"keV (warm dark matter)\",\n      \"bbn_treatment_valid\": true,\n      \"note\": \"relativistic at BBN; Delta N_eff follows from the DW relic density\"\n    },\n    \"production\": {\n      \"delta_neff\": 0.610069,\n      \"neff_total\": 3.654069,\n      \"omega_s_h2\": 65.5003,\n      \"overcloses\": true\n    },\n    \"bbn\": {\n      \"Yp\": 0.25477,\n      \"DH_x1e5\": 2.6464,\n      \"Li7H_x1e10\": 5.17,\n      \"chi2_total\": 8.3976,\n      \"delta_chi2_vs_sm\": 5.6262,\n      \"excluded_95\": true,\n      \"consistent_2sigma\": false,\n      \"method\": \"fit to PRyMordial (<0.3% within bbn_fit_validity)\"\n    },\n    \"xray\": {\n      \"E_gamma_keV\": 5.0,\n      \"decay_rate_per_s\": 1.021e-24,\n      \"lifetime_s\": 9.797e+23,\n      \"lifetime_yr\": 3.104e+16\n    },\n    \"structure\": {\n      \"free_streaming_kpc\": 107.5,\n      \"warm_or_cold\": \"warm\"\n    }\n  }\n}",
+          "raw": "{\n  \"status\": \"ok\",\n  \"files\": [],\n  \"message\": \"Sterile neutrino: m_s = 1e+04 eV, sin\\u00b22\\u03b8 = 7.5e-08\\nMechanism: DW\\n\\n\\u2500\\u2500 What the sterile \\u03bd produces \\u2500\\u2500\\n\\u0394N_eff = 0.6101  \\u2192  N_eff = 3.6541\\n\\u03a9_s h\\u00b2 = 65.5  (obs DM: 0.120 \\u00b1 0.001)\\n\\n\\u2500\\u2500 BBN (PRyMordial-calibrated fit) \\u2500\\u2500\\nY_p = 0.25477  (obs: 0.2449 \\u00b1 0.004)\\nD/H \\u00d7 10\\u2075 = 2.6464  (obs: 2.547 \\u00b1 0.025)\\n\\u2077Li/H \\u00d7 10\\u00b9\\u2070 = 5.17  (obs: ~1.6 \\u2014 the lithium problem)\\n\\u0394\\u03c7\\u00b2(BBN, vs SM) = 5.63  (EXCLUDED at 95%; absolute \\u03c7\\u00b2 = 8.40)\\n\\n\\u2500\\u2500 X-ray Decay \\u2500\\u2500\\nE_\\u03b3 = 5 keV\\n\\u0393_\\u03b3 = 1.02e-24 s\\u207b\\u00b9\\n\\u03c4_\\u03b3 = 9.8e+23 s  (3.1e+16 yr)\\n\\n\\u2500\\u2500 Structure Formation \\u2500\\u2500\\n\\u03bb_fs = 107 kpc  (warm DM)\\n\\u2717 Overproduces dark matter (\\u03a9_s h\\u00b2 = 65.5 > 0.12)\",\n  \"metadata\": {\n    \"input\": {\n      \"m_s_eV\": 10000.0,\n      \"sin2_2theta\": 7.5e-08,\n      \"mechanism\": \"DW\"\n    },\n    \"regime\": {\n      \"name\": \"keV (warm dark matter)\",\n      \"bbn_treatment_valid\": true,\n      \"note\": \"relativistic at BBN; Delta N_eff follows from the DW relic density\"\n    },\n    \"production\": {\n      \"delta_neff\": 0.610069,\n      \"neff_total\": 3.654069,\n      \"omega_s_h2\": 65.5003,\n      \"overcloses\": true\n    },\n    \"bbn\": {\n      \"Yp\": 0.25477,\n      \"DH_x1e5\": 2.6464,\n      \"Li7H_x1e10\": 5.17,\n      \"chi2_total\": 8.3976,\n      \"delta_chi2_vs_sm\": 5.6262,\n      \"excluded_95\": true,\n      \"consistent_2sigma\": false,\n      \"method\": \"fit to PRyMordial (<0.3% within bbn_fit_validity)\"\n    },\n    \"xray\": {\n      \"E_gamma_keV\": 5.0,\n      \"decay_rate_per_s\": 1.021e-24,\n      \"lifetime_s\": 9.797e+23,\n      \"lifetime_yr\": 3.104e+16\n    },\n    \"structure\": {\n      \"free_streaming_kpc\": 107.5,\n      \"warm_or_cold\": \"warm\"\n    }\n  }\n}",
+          "is_error": false,
+          "artifact_ids": []
+        }
+      ],
+      "artifact_ids": [
+        "be125e5d6c9f"
+      ],
+      "usage": {
+        "quick": {
+          "input": 20930,
+          "cached": 0,
+          "output": 5657,
+          "reasoning": 4488,
+          "calls": 3
+        }
+      },
+      "segments": [
+        {
+          "kind": "text",
+          "text": "Your BBN vs N_eff table is next \u2014 I'll generate the Yp and D/H curves and pull the 1% Yp threshold from the calibrated fit."
+        },
+        {
+          "kind": "tool",
+          "call_id": "chatcmpl-tool-a23c7150059a69ae"
+        },
+        {
+          "kind": "text",
+          "text": "The BBN vs N_eff curve is ready \u2014 now I'll extract the precise Yp and D/H values for your three N_eff points and locate the 1% shift threshold."
+        },
+        {
+          "kind": "tool",
+          "call_id": "chatcmpl-tool-ab6d5e05e85a9fd4"
+        },
+        {
+          "kind": "text",
+          "text": "BBN (Big Bang Nucleosynthesis, formation of light elements) predictions increase with extra radiation. Computed from the sterile-neutrino server BBN fit (PRyMordial-calibrated, valid for N_eff 2.044 to 6.044) via `plot_sterile_nu_bbn_impact`.\n\nFigure 1 shows Yp (helium-4 mass fraction) and D/H (deuterium to hydrogen ratio) versus N_eff (effective number of neutrino species) with observed bands and the Planck N_eff band. The tool returned:\n\n* Standard Model at N_eff = 3.044: Yp = 0.24682 and D/H x 1e5 = 2.4433\n* Fully thermalised sterile neutrino at N_eff = 4.044: Yp = 0.25956 and D/H x 1e5 = 2.7769, which is 3.7 sigma above observed Yp\n* Slopes near the Standard Model: dYp/dN_eff = 0.01351 per unit N_eff and d(D/H x1e5)/dN_eff = 0.3308 per unit N_eff\n* BBN alone limits Delta N_eff < 0.548 at 95% confidence (Delta chi-squared versus Standard Model), where Delta N_eff = N_eff - 3.044\n\nUsing Yp(N_eff) = 0.24682 + 0.01351 x (N_eff - 3.044) and D/H x1e5(N_eff) = 2.4433 + 0.3308 x (N_eff - 3.044):\n\n| N_eff (effective neutrino species) | Yp (helium-4 mass fraction, dimensionless) | D/H x 1e5 (deuterium abundance) | Delta N_eff relative to 3.044 |\n|---|---|---|---|\n| 3.0 | 0.24623 | 2.429 | -0.044 |\n| 3.044 (Standard Model) | 0.24682 | 2.4433 | 0.0 |\n| 3.4 | 0.25163 | 2.561 | 0.356 |\n\nObserved values for comparison from the server are Yp = 0.2449 \u00b1 0.004 and D/H x1e5 = 2.547 \u00b1 0.025. At N_eff = 3.4 the predicted Yp is 0.00481 above the Standard Model and D/H x1e5 is 0.118 above the Standard Model.\n\nAt what N_eff does the shift in Yp exceed 1% of the standard value:\n\n* 1% of standard Yp = 0.01 x 0.24682 = 0.00247\n* Required Delta N_eff = 0.00247 / 0.01351 = 0.183\n* N_eff = 3.044 + 0.183 = 3.23\n\nA shift larger than 1% requires N_eff greater than about 3.23, which corresponds to Delta N_eff greater than about 0.18. This is below the BBN 95% limit of Delta N_eff < 0.55 (N_eff < 3.59) returned by the tool, but Yp at N_eff = 3.23 would be 0.2493, already at the upper edge of the observed band shown in Figure 1.\n\nPhysics: larger N_eff increases the expansion rate H proportional to sqrt(g_*) where g_* counts relativistic species. Faster expansion causes weak interactions that interconvert neutrons and protons to freeze out earlier at higher temperature, leaving a higher neutron-to-proton ratio and thus more helium-4. Deuterium also increases with N_eff because faster expansion leaves less time for deuterium burning, with slope 0.33 per unit N_eff in D/H x1e5."
+        }
+      ],
+      "final_text": "BBN (Big Bang Nucleosynthesis, formation of light elements) predictions increase with extra radiation. Computed from the sterile-neutrino server BBN fit (PRyMordial-calibrated, valid for N_eff 2.044 to 6.044) via `plot_sterile_nu_bbn_impact`.\n\nFigure 1 shows Yp (helium-4 mass fraction) and D/H (deuterium to hydrogen ratio) versus N_eff (effective number of neutrino species) with observed bands and the Planck N_eff band. The tool returned:\n\n* Standard Model at N_eff = 3.044: Yp = 0.24682 and D/H x 1e5 = 2.4433\n* Fully thermalised sterile neutrino at N_eff = 4.044: Yp = 0.25956 and D/H x 1e5 = 2.7769, which is 3.7 sigma above observed Yp\n* Slopes near the Standard Model: dYp/dN_eff = 0.01351 per unit N_eff and d(D/H x1e5)/dN_eff = 0.3308 per unit N_eff\n* BBN alone limits Delta N_eff < 0.548 at 95% confidence (Delta chi-squared versus Standard Model), where Delta N_eff = N_eff - 3.044\n\nUsing Yp(N_eff) = 0.24682 + 0.01351 x (N_eff - 3.044) and D/H x1e5(N_eff) = 2.4433 + 0.3308 x (N_eff - 3.044):\n\n| N_eff (effective neutrino species) | Yp (helium-4 mass fraction, dimensionless) | D/H x 1e5 (deuterium abundance) | Delta N_eff relative to 3.044 |\n|---|---|---|---|\n| 3.0 | 0.24623 | 2.429 | -0.044 |\n| 3.044 (Standard Model) | 0.24682 | 2.4433 | 0.0 |\n| 3.4 | 0.25163 | 2.561 | 0.356 |\n\nObserved values for comparison from the server are Yp = 0.2449 \u00b1 0.004 and D/H x1e5 = 2.547 \u00b1 0.025. At N_eff = 3.4 the predicted Yp is 0.00481 above the Standard Model and D/H x1e5 is 0.118 above the Standard Model.\n\nAt what N_eff does the shift in Yp exceed 1% of the standard value:\n\n* 1% of standard Yp = 0.01 x 0.24682 = 0.00247\n* Required Delta N_eff = 0.00247 / 0.01351 = 0.183\n* N_eff = 3.044 + 0.183 = 3.23\n\nA shift larger than 1% requires N_eff greater than about 3.23, which corresponds to Delta N_eff greater than about 0.18. This is below the BBN 95% limit of Delta N_eff < 0.55 (N_eff < 3.59) returned by the tool, but Yp at N_eff = 3.23 would be 0.2493, already at the upper edge of the observed band shown in Figure 1.\n\nPhysics: larger N_eff increases the expansion rate H proportional to sqrt(g_*) where g_* counts relativistic species. Faster expansion causes weak interactions that interconvert neutrons and protons to freeze out earlier at higher temperature, leaving a higher neutron-to-proton ratio and thus more helium-4. Deuterium also increases with N_eff because faster expansion leaves less time for deuterium burning, with slope 0.33 per unit N_eff in D/H x1e5.",
+      "section": "BBN (Big Bang Nucleosynthesis, formation of light elements) predictions increase with extra radiation. Computed from the sterile-neutrino server BBN fit (PRyMordial-calibrated, valid for N_eff 2.044 to 6.044) via `plot_sterile_nu_bbn_impact`.\n\nFigure 1 shows Yp (helium-4 mass fraction) and D/H (deuterium to hydrogen ratio) versus N_eff (effective number of neutrino species) with observed bands and the Planck N_eff band. The tool returned:\n\n[[FIGURE 1]]\n\n* Standard Model at N_eff = 3.044: Yp = 0.24682 and D/H x 1e5 = 2.4433\n* Fully thermalised sterile neutrino at N_eff = 4.044: Yp = 0.25956 and D/H x 1e5 = 2.7769, which is 3.7 sigma above observed Yp\n* Slopes near the Standard Model: dYp/dN_eff = 0.01351 per unit N_eff and d(D/H x1e5)/dN_eff = 0.3308 per unit N_eff\n* BBN alone limits Delta N_eff < 0.548 at 95% confidence (Delta chi-squared versus Standard Model), where Delta N_eff = N_eff - 3.044\n\nUsing Yp(N_eff) = 0.24682 + 0.01351 x (N_eff - 3.044) and D/H x1e5(N_eff) = 2.4433 + 0.3308 x (N_eff - 3.044):\n\n| N_eff (effective neutrino species) | Yp (helium-4 mass fraction, dimensionless) | D/H x 1e5 (deuterium abundance) | Delta N_eff relative to 3.044 |\n|---|---|---|---|\n| 3.0 | 0.24623 | 2.429 | -0.044 |\n| 3.044 (Standard Model) | 0.24682 | 2.4433 | 0.0 |\n| 3.4 | 0.25163 | 2.561 | 0.356 |\n\nObserved values for comparison from the server are Yp = 0.2449 \u00b1 0.004 and D/H x1e5 = 2.547 \u00b1 0.025. At N_eff = 3.4 the predicted Yp is 0.00481 above the Standard Model and D/H x1e5 is 0.118 above the Standard Model.\n\nAt what N_eff does the shift in Yp exceed 1% of the standard value:\n\n* 1% of standard Yp = 0.01 x 0.24682 = 0.00247\n* Required Delta N_eff = 0.00247 / 0.01351 = 0.183\n* N_eff = 3.044 + 0.183 = 3.23\n\nA shift larger than 1% requires N_eff greater than about 3.23, which corresponds to Delta N_eff greater than about 0.18. This is below the BBN 95% limit of Delta N_eff < 0.55 (N_eff < 3.59) returned by the tool, but Yp at N_eff = 3.23 would be 0.2493, already at the upper edge of the observed band shown in Figure 1.\n\nPhysics: larger N_eff increases the expansion rate H proportional to sqrt(g_*) where g_* counts relativistic species. Faster expansion causes weak interactions that interconvert neutrons and protons to freeze out earlier at higher temperature, leaving a higher neutron-to-proton ratio and thus more helium-4. Deuterium also increases with N_eff because faster expansion leaves less time for deuterium burning, with slope 0.33 per unit N_eff in D/H x1e5.",
+      "section_source": "answer"
+    },
+    {
+      "id": "",
+      "role": "system",
+      "ts": "2026-12-07T01:29:39",
+      "auto_report": true,
+      "content": "Session report updated after this turn (rebuilt from every turn's section):\nReport generated: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/report.pdf\nTitle: Dodelson-Widrow Production and BBN Impact of keV Sterile Neutrinos at Fixed Mixing\nSupplement (implementation, tool-call log, board, extra figures, code index): /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/supplement.pdf\nTranscript: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/transcript.pdf\nFolder: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest (report.tex, supplement.tex, transcript.tex, figures/, bundle.json)\nWarning: The front matter model returned no text within 16000 output tokens (it spent 15997 on reasoning); retried with 32000. Set LLM_REPORT_MAX_TOKENS higher or pick a model that reasons less.\nWarning: Tool-flow chart skipped: Graphviz is not installed (macOS: brew install graphviz; Linux: apt/dnf install graphviz; Windows: winget install graphviz).",
+      "tool_calls": [
+        {
+          "id": "auto-report",
+          "tool": "write_report",
+          "server": "genesis",
+          "args": {
+            "auto": true
+          },
+          "result": "Report generated: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/report.pdf\nTitle: Dodelson-Widrow Production and BBN Impact of keV Sterile Neutrinos at Fixed Mixing\nSupplement (implementation, tool-call log, board, extra figures, code index): /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/supplement.pdf\nTranscript: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/transcript.pdf\nFolder: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest (report.tex, supplement.tex, transcript.tex, figures/, bundle.json)\nWarning: The front matter model returned no text within 16000 output tokens (it spent 15997 on reasoning); retried with 32000. Set LLM_REPORT_MAX_TOKENS higher or pick a model that reasons less.\nWarning: Tool-flow chart skipped: Graphviz is not installed (macOS: brew install graphviz; Linux: apt/dnf install graphviz; Windows: winget install graphviz).",
+          "is_error": false,
+          "artifact_ids": [
+            "f6f5d44ae560",
+            "65445ac6eeda",
+            "80a599592119"
+          ]
+        }
+      ],
+      "artifact_ids": [
+        "f6f5d44ae560",
+        "65445ac6eeda",
+        "80a599592119"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "26587dcbe881",
+      "path": "/Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012041/sterile_nu_grid_DW_e35157.csv",
+      "name": "sterile_nu_grid_DW_e35157.csv",
+      "kind": "csv",
+      "tool": "predict_sterile_nu_grid",
+      "server": "serve-sbbn.sh",
+      "figure": 0,
+      "caption": ""
+    },
+    {
+      "id": "f6f5d44ae560",
+      "path": "/Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/report.pdf",
+      "name": "report.pdf",
+      "kind": "pdf",
+      "tool": "write_report",
+      "server": "genesis",
+      "figure": 0,
+      "caption": "Dodelson-Widrow Production Fraction for $5$ keV and $10$ keV Sterile Neutrinos at Fixed Mixing"
+    },
+    {
+      "id": "65445ac6eeda",
+      "path": "/Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/supplement.pdf",
+      "name": "supplement.pdf",
+      "kind": "pdf",
+      "tool": "write_report",
+      "server": "genesis",
+      "figure": 0,
+      "caption": "Supplementary material: Dodelson-Widrow Production Fraction for $5$ keV and $10$ keV Sterile Neutrinos at Fixed Mixing"
+    },
+    {
+      "id": "80a599592119",
+      "path": "/Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/transcript.pdf",
+      "name": "transcript.pdf",
+      "kind": "pdf",
+      "tool": "write_report",
+      "server": "genesis",
+      "figure": 0,
+      "caption": "Transcript: Dodelson-Widrow Production Fraction for $5$ keV and $10$ keV Sterile Neutrinos at Fixed Mixing"
+    },
+    {
+      "id": "be125e5d6c9f",
+      "path": "/Users/nramachandra/hep-genesis-testing/projects/ramp-core/runs/261207_012250/bbn_vs_neff.png",
+      "name": "bbn_vs_neff.png",
+      "kind": "image",
+      "tool": "plot_sterile_nu_bbn_impact",
+      "server": "serve-sbbn.sh",
+      "figure": 1,
+      "caption": "plot_sterile_nu_bbn_impact (neff_min=2, neff_max=5, n_points=300)"
+    }
+  ],
+  "digest": null,
+  "title": "Compute the Dodelson-Widrow production fraction for a 5 k\u2026"
+}

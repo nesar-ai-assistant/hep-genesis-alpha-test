@@ -1,0 +1,54 @@
+Your 100 GeV WIMP is a classic thermal relic — I'll compute its density and freeze-out temperature and explain the x_f ~20 physics.
+For a 100 GeV WIMP (weakly interacting massive particle, a thermal relic) with annihilation cross section 3e-26 cm^3/s, the tools give:
+
+* Relic density today: Omega h^2 = 0.0823, where Omega h^2 is the dark matter density in units of the critical density times h^2 (h is the Hubble constant in 100 km/s/Mpc).
+* Planck measurement: Omega h^2 = 0.12 +/- 0.0012 [Planck 2018, arXiv:1807.06209].
+* Formal tension: 31.4 sigma low, so the tool flags as inconsistent. In physical terms this is within a factor 1.5 of the observed value, which is the classic WIMP miracle: a weak-scale cross section of order 3e-26 cm^3/s naturally yields the right order of magnitude.
+* Freeze-out point: x_f = m_chi / T_f = 22.4, where x_f is the dimensionless inverse temperature at decoupling.
+* Freeze-out temperature: T_f = 4.46 GeV, with effective relativistic degrees of freedom g_star = 86.25 at that epoch.
+* Calculation: Kolb & Turner (1990) Eq. 5.26-5.29, as implemented in `compute_relic_density` for m_chi = 100 GeV, sigma_v = 3e-26 cm^3/s, generic WIMP (is_higgsino = false).
+
+T_f = 4.46 GeV is well after the electroweak transition (T ~ 100 GeV) and well before Big Bang Nucleosynthesis (T ~ 1 MeV), when the Standard Model plasma still contained quarks, gluons, muons and neutrinos, hence g_star ~ 86.
+
+Why x_f is of order 20-25:
+
+Freeze-out (decoupling from the thermal bath) is set by competition between the annihilation rate Gamma = n_eq <sigma v> and the Hubble expansion rate H ~ T^2 / M_Pl, where M_Pl = 1.22e19 GeV is the Planck mass.
+
+* While T >> m_chi (x << 1), dark matter is relativistic and n_eq ~ T^3, so Gamma >> H and chemical equilibrium is maintained.
+* While T << m_chi (x >> 1), dark matter is non-relativistic and n_eq ~ g (m_chi T)^{3/2} exp(-m_chi/T) = g m_chi^3 x^{-3/2} exp(-x). The number density is exponentially suppressed by the Boltzmann factor exp(-x).
+* H only falls as a power law, H ~ sqrt(g_star) T^2 / M_Pl ~ sqrt(g_star) m_chi^2 / (M_Pl x^2).
+
+Freeze-out occurs when Gamma ~ H, i.e. when the exponential suppression has made annihilations too rare to keep up with expansion:
+
+n_eq <sigma v> ~ H
+=> x_f^{1/2} exp(-x_f) ~ sqrt(g_star) / (g m_chi M_Pl <sigma v>)
+
+Taking the logarithm gives a transcendental equation:
+
+x_f ~ ln[ 0.038 g m_chi M_Pl <sigma v> / sqrt(g_star x_f) ]
+
+The argument of the logarithm is enormous, about 1e12 to 1e14 for weak-scale masses and cross sections, because M_Pl is so large. The logarithm of an enormous number is only 20-30.
+
+For m_chi = 100 GeV and <sigma v> = 3e-26 cm^3/s, ln[ m_chi M_Pl <sigma v> ] ~ ln[1e12] ~ 28, and the sqrt(g_star x_f) and numerical prefactors reduce it to x_f = 22.4.
+
+This explains the insensitivity: changing m_chi by a factor 10 or <sigma v> by a factor 10 changes x_f only by ln(10) ~ 2.3. All weak-scale thermal relics therefore freeze out at x_f ~ 20-25, i.e. at T_f ~ m_chi / 20, which for 100 GeV is ~4-5 GeV.
+Loading MCP servers…
+Loaded 8 tools
+[tool] describe_tools {}
+[tool] describe_tools -> ok: {   "server": "inelastic-dm-server",   "description": "Bridges particle physics (WIMP mass, mass splitting, cross section) with cosmological observables (relic 
+[tool] compute_relic_density {"m_chi_GeV": 100, "is_higgsino": false, "sigma_v_cm3_s": 3e-26}
+[tool] compute_relic_density -> ok: {   "parameters": {     "m_chi_GeV": 100.0,     "is_higgsino": false,     "sigma_v_cm3_s": 3e-26   },   "relic_density": {     "omega_h2": 0.0823,     "planck_v
+Tokens: 8.3K in · 2.5K out (1.4K reasoning) · 2 calls
+
+Chat: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/chats/idm-1207.json
+Updating the session report…
+Writing the title, abstract and introduction…
+Writing the discussion and conclusions…
+Compiling PDF…
+Compiling the supplement and the transcript…
+Report generated: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/report.pdf
+Title: Thermal relic density for a $100$ GeV WIMP with canonical annihilation cross section
+Supplement (implementation, tool-call log, board, extra figures, code index): /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/supplement.pdf
+Transcript: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest/transcript.pdf
+Folder: /Users/nramachandra/hep-genesis-testing/projects/ramp-core/reports/latest (report.tex, supplement.tex, transcript.tex, figures/, bundle.json)
+Warning: Tool-flow chart skipped: Graphviz is not installed (macOS: brew install graphviz; Linux: apt/dnf install graphviz; Windows: winget install graphviz).

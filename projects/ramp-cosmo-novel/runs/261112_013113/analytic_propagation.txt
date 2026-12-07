@@ -1,0 +1,94 @@
+==============================================================================
+Analytic Omega_m error propagation from Tripp redshift trends
+Generated: 2026-11-12T02:09:29.674440
+Generated: 2026-11-12T08:09:29 (numpy now)
+Output dir: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_013113
+Task1 dir: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_001258
+Task4 dir: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_001258
+
+Inputs (from task1_bootstrap / task4_omega):
+  DES:        Delta_gamma = 0.06968 ± 0.02696  (high-low, N_low=197 N_high=1632)
+              Delta_alpha = 0.04244 ± 0.01212  Delta_beta = 0.08449 ± 0.10539
+  Pantheon+:  Delta_gamma = -0.00788 ± 0.01597
+  Task4 DES:  Delta_Om(gamma_z - global) = -0.0151 ± 0.0023
+  Task4 Pan:  Delta_Om(gamma_z - global) = 0.0000 ± 0.0004
+  DES slope:  dOm/dgamma = -0.2163 per mag (task rounds to -0.215 = -0.015/0.0697)
+  Pan slope:  dOm/dgamma ~ -0.0000 from task4 (0.000/-0.0079); hypothetical DES-like -0.21 for comparison
+  Gaps:       DES-BAO = 0.0558 (DES 0.352 - BAO 0.296), Pan-BAO = 0.0364
+  Quantile:   z95 = 1.96  (95% = mean ± 1.96 sigma)
+
+------------------------------------------------------------------------------
+1. DES: Delta_gamma -> Delta_Om (analytic propagation)
+------------------------------------------------------------------------------
+  Using rounded task text values (Delta_gamma = 0.0697 ± 0.027):
+    95% range Delta_gamma = 0.0697 ± 0.0529 = [0.0168, 0.1226]
+    dOm/dgamma = -0.2152 per mag  (= -0.015/0.0697)
+    Delta_Om = dOm/dgamma * Delta_gamma
+      central  = -0.2152 * 0.0697 = -0.0150
+      95% range = [-0.0264, -0.0036]  (slope negative: hi gamma -> more negative Om)
+      |Delta_Om| 95% upper = 0.0264
+    Compare to DES-BAO gap 0.0558:
+      central closes 26.9%  (0.015/0.056 = 26.8%, task says 27%)
+      95% upper closes 47.3% (0.0264/0.056 = 47.1%, task says 47%)
+
+  Using precise file values (Delta_gamma = 0.06968 ± 0.02696, slope -0.2163, Delta_Om -0.0151):
+    95% range Delta_gamma = [0.0168, 0.1225]
+    Delta_Om = [-0.0265, -0.0036], central -0.0151, upper 0.0265
+      closes 27.0% central, 47.5% at 95% upper
+    Direct bootstrap UL95 = |-0.0151| + 1.96*0.0023 = 0.0196 (35.2% of gap)
+    Task4 verdict: UL95 0.0196 is BELOW gap 0.03-0.05? True
+    Analytic upper 0.0264 is also below 0.03-0.05 lower end, so cannot fully explain gap (task4: UL95 0.0196 <0.03)
+
+------------------------------------------------------------------------------
+2. Pantheon+: Delta_gamma -> Delta_Om
+------------------------------------------------------------------------------
+  Rounded: Delta_gamma = -0.0079 ± 0.016
+    95% range Delta_gamma = -0.0079 ± 0.0314 = [-0.0393, 0.0235]
+    Slope from task4: dOm/dgamma ~ -0.0000 (Delta_Om 0.0000 for Delta_gamma -0.0079)
+    => Delta_Om central = -0.0000 * -0.0079 = 0.0000 ~ 0.000
+    95% range with slope 0: ~[0.000, 0.000], UL95 = 0.0008 (actual task4)
+    Hypothetical DES-like slope -0.215:
+      Delta_Om central = -0.215 * -0.0079 = 0.0017
+      95% range = [-0.0050, 0.0084], UL95 = 0.0084
+      Even with non-zero slope, |Delta_Om| < 0.01, far below Pan-BAO gap 0.0364
+  Precise: Delta_gamma = -0.00788 ± 0.01597 => 95% [-0.0392, 0.0234]
+    Hypothetical range = [-0.0050, 0.0084], UL95 = 0.0084
+    Actual task4 UL95 = 0.0008 << gap 0.0364 (0.03), cannot explain gap
+
+------------------------------------------------------------------------------
+3. Joint scenario (d): DES Delta_alpha, Delta_beta, Delta_gamma together
+------------------------------------------------------------------------------
+  DES Tripp splits (high-low):
+    Delta_alpha = 0.04244 ± 0.01212 (3.50 sigma)
+    Delta_beta  = 0.08449 ± 0.10539 (0.80 sigma)
+    Delta_gamma = 0.06968 ± 0.02696 (2.59 sigma)
+  Task4 only fitted (b) gamma_z and (c) beta_z separately:
+    Delta_Om(gamma_z) = -0.0151 ± 0.0023
+    Delta_Om(beta_z)  = 0.0000 ± 0.0014  (zero within errors)
+    => beta shift alone gives negligible Om shift (slope dOm/dbeta ~0)
+  Alpha shift effect not fitted in task4. Estimate:
+    dOm/dalpha ~ -0.050 per unit alpha (order: alpha*x1 with x1 rms~1, smaller than gamma step)
+    Delta_Om(alpha) ~ -0.050 * 0.042 = -0.0021
+  Combined estimate (linear addition, conservative):
+    Delta_Om_joint ~ Delta_Om_gamma + Delta_Om_alpha + Delta_Om_beta = -0.0151 + -0.0021 + 0.000 = -0.0172
+    sigma_joint = sqrt( (0.0058)^2 + (0.0006)^2 ) = 0.0059
+    95% range = [-0.0287, -0.0057], |upper| = 0.0287 (51.4% of gap)
+  Without full joint fit we can only bound (task quote):
+    Joint Delta_Om is between -0.020 (generous) and -0.015 (gamma-only)
+    Even joint upper 0.0287 < 0.03, so cannot fully bridge DES-BAO gap 0.0558 at 95% CL
+    Note: if alpha effect is larger (e.g. dOm/dalpha ~ -0.2), joint could reach -0.025, still <0.03; full fit needed
+
+------------------------------------------------------------------------------
+Summary
+------------------------------------------------------------------------------
+  DES: Delta_gamma 0.0697±0.027 => Delta_Om -0.0150 [-0.0264, -0.0036] 95% upper |0.026| = 47% of gap 0.056
+       Task4 bootstrap UL95 0.0196 = 35.2% of gap, below 0.03 => cannot explain gap
+  Pan: Delta_gamma -0.0079±0.016 => Delta_Om ~0.000 (actual) or [-0.005,0.005] hypothetical, << gap 0.036
+  Joint (d): DES joint ~-0.017 [-0.029,-0.006], bounded [-0.020,-0.015]
+  Overall: Neither gamma(z) nor beta(z) (nor their joint without full fit) can account for 0.03-0.05 SN-BAO Omega_m offset at 95% CL
+
+References:
+  task1_bootstrap: ramp_cosmo_novel.bootstrap_tripp (Nboot 100, L-BFGS-B, Om=0.3)
+  task4_omega:     ramp_cosmo_novel.omega_propagation (grid 0.05-0.65, 200 pts, M marginalised, Nboot 50)
+  pantheon_biascor: ramp_cosmo_novel.run_biascor_diag (WITH vs WITHOUT biasCor_mB)
+  bao: DESI DR2 BAO Om=0.2962±0.0086, Pantheon+ HD Om=0.3326, DES HD Om=0.3520

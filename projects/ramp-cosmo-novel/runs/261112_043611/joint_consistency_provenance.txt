@@ -1,0 +1,87 @@
+Fixed joint SN+BAO+CMB likelihood and SN-BAO-CMB consistency test
+======================================================================
+
+Output directory: /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611
+Code: ramp_cosmo_novel.joint_consistency_fixed (this module)
+Bug fixed vs joint_sn_bao_cmb.py: previously h=0.674 and obh2=0.02237 hard-coded in compute_integrals, bao_chi2, cmb_chi2, freezing R,l_A,H0*rd as delta prior on Om. Now Om,h,obh2 free in LCDM (3 params) and w0wa (5 params), obh2 constrained by CMB prior.
+
+Cosmology:
+  Flat w0waCDM, w(a)=w0+wa*(1-a)
+  E(z)=sqrt( Om*(1+z)^3 + (1-Om)*(1+z)^{3(1+w0+wa)}*exp(-3*wa*z/(1+z)) )
+  D_C=c/H0*I(z), I(z)=int_0^z dz/E(z), D_M=D_C, D_H=c/(H0*E(z)), D_V=(z*D_M^2*D_H)^{1/3}, D_L=(1+z)*D_M, mu=5log10(D_L/10pc)
+  c=299792.458 km/s, H0=100*h km/s/Mpc, z*=1089.92 (Hu&Sugiyama 1996 fitting formula gives 1089.9 at fiducial; fixed per task spec)
+  rd = 147.05 * (obh2/0.02236)^-0.13 * (Om*h^2/0.1432)^-0.23 Mpc
+  rs(z*) = rd/1.018 (Planck PR3 ratio rdrag=147.09/rstar=144.43=1.0184; integral over c_s/E would give similar within 0.5%; documented choice)
+  CMB: R = sqrt(Om)*H0*D_M(z*)/c = sqrt(Om)*I(z*), l_A=pi*D_M(z*)/rs(z*) (task notation sqrt(Om*h^2)*D_M/c implicitly includes factor 100)
+
+Data:
+  SN pantheonplus: 1590 SNe from pantheonplus_hd.csv + pantheonplus_cov.npy (full stat+sys, includes calibrators for Pantheon+, M marginalized analytically)
+  SN des5yr: 1829 SNe from des5yr_hd.csv + des5yr_cov.npy (full stat+sys, includes calibrators for Pantheon+, M marginalized analytically)
+  SN union3: 22 SNe from union3_hd.csv + union3_cov.npy (full stat+sys, includes calibrators for Pantheon+, M marginalized analytically)
+  SN des_dovekie: 1820 SNe from des_dovekie_hd.csv + des_dovekie_cov.npy (full stat+sys, includes calibrators for Pantheon+, M marginalized analytically)
+  BAO: 13-point DESI DR2 D_M/rd,D_H/rd,D_V/rd from bao_desi_dr2.csv + bao_desi_dr2_cov.csv (13x13, block-diagonal)
+  CMB: compressed Planck 2018 distance prior (R,l_A,obh2)
+    Loaded mean: R=1.749964, l_A=301.75739, obh2=0.022373
+    Std: R 0.003996, l_A 0.088921, obh2 0.000146
+    Cov:
+[[ 1.59647272e-05  1.63009823e-04 -3.62870618e-07]
+ [ 1.63009823e-04  7.90694814e-03 -4.51146003e-06]
+ [-3.62870618e-07 -4.51146003e-06  2.12418149e-08]]
+    Corr:
+[[ 1.          0.45880546 -0.6231251 ]
+ [ 0.45880546  1.         -0.34811029]
+ [-0.6231251  -0.34811029  1.        ]]
+    Source: previous_code (if previous files present, uses R=1.749964+-0.003996,l_A=301.757+-0.089,obh2=0.022373+-0.000146 from Planck chain base_plikHM_TTTEEE_lowl_lowE_lensing 25225 samples; fallback Chen+19 R=1.7502+-0.0046,l_A=301.471+-0.09,obh2=0.02236+-0.00015,corr [[1,0.46,-0.66],[0.46,1,-0.33],[-0.66,-0.33,1]])
+
+Priors (strict boxes):
+  Om in [0.1,0.5]
+  h in [0.5,0.9]
+  obh2 in [0.018,0.026]
+  w0 in [-3.0,1.0]
+  wa in [-3.0,2.0]
+  LCDM fixes w0=-1,wa=0
+
+Likelihoods:
+  SN: chi2 = r^T Cinv r - (u^T Cinv r)^2/(u^T Cinv u), r=mu_obs-mu_th, u=ones, analytic M marginalization
+  BAO: (d_obs-d_th)^T Cinv_BAO (d_obs-d_th)
+  CMB: (v_obs-v_th)^T Cinv_CMB (v_obs-v_th), v=[R,l_A,obh2]
+  Joint = SN+BAO+CMB, BAO+CMB = BAO+CMB
+
+Optimization:
+  scipy.optimize.minimize with Nelder-Mead (maxiter 2000-3000, xatol/fatol 1e-4) + Powell refinement, multiple restarts
+    SN LCDM starts Om~0.30-0.35; SN w0wa starts Om~0.31,w0~-0.7,wa~-1.0 etc
+    BAO+CMB LCDM starts (0.31,0.68,0.0224) etc; BAO+CMB w0wa starts (0.31,0.68,0.0224,-0.7,-1.0) etc
+    Joint LCDM same as BAO+CMB; Joint w0wa same 4 starts
+  H0*rd = 100*h*rd km/s (~9800-10200 km/s); H0*rd/100 = h*rd ~98-102 Mpc (often quoted as 100 km/s after dividing by 100)
+  I(z) via dense trapezoidal grid (2000 lin 0-5 + 2000 geom 5-1100) validated <1 ppm vs quad at BAO redshifts
+
+Statistics:
+  Delta_LCDM_w0wa = chi2_LCDM_joint - chi2_w0wa_joint, 2 dof (w0,wa)
+    p = 1-CDF_chi2(Delta,2) = chi2.sf(Delta,2), sigma_one = Phi^-1(1-p)=norm.isf(p)=sqrt2*erfcinv(2p), sigma_two=Phi^-1(1-p/2)=norm.isf(p/2)=sqrt2*erfcinv(p)
+    sigma_sqrt = sqrt(Delta) (1-dof convention, overestimates by 0.4-0.5 sigma for 2 dof; reported for comparison)
+  Consistency Delta = chi2_joint - (chi2_SN + chi2_BAO_CMB), dof = N_SN + N_BAO_CMB - N_joint
+    w0wa: 3+5-5=3 (shared Om,w0,wa), LCDM: 1+3-3=1 (shared Om)
+    h and obh2 are not shared with SN (SN marginalizes H0, no obh2), so not counted.
+    p=chi2.sf(Delta,dof), sigma_one=norm.isf(p), sigma_two=norm.isf(p/2), flag >2 sigma (two-sided)
+
+DESI DR2 published significances (sqrt(Delta) convention):
+  pantheonplus: 2.8 sigma
+  union3: 3.8 sigma
+  des5yr: 4.2 sigma
+  des_dovekie: 3.5 sigma
+  Comparison: sigma_2dof (two-sided, 2 dof) is 0.4-0.5 lower than sigma_sqrt at same Delta; DESI targets use sqrt, so offsets computed vs both.
+
+Sanity checks (post-fix expected):
+  Om_LCDM ~0.30-0.31 (Planck+BAO ~0.295-0.315, SN-dependent scatter ~0.01, not identical 0.3157)
+  h_LCDM ~0.67-0.69 (Planck 67.36+-0.54, DESI 68.5+-0.8)
+  H0*rd ~9800-10200 km/s (H0*rd/100 ~98-102; tightly constrained by BAO+CMB)
+  DESI significances: after fix Pantheon+ ~2.8 sigma, Union3 ~3.8, DESY5 ~4.2 within 0.5 sigma; buggy underestimates by 0.3-1.5 sigma due to frozen degeneracy.
+
+Outputs:
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_sn_bao_cmb_fixed_table.csv (8 rows: 4 samples x 2 models)
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/consistency_table.csv (8 rows)
+  /Users/nramachandra/hep-genesis-testing/projects/ramp-cosmo-novel/runs/261112_043611/joint_consistency_provenance.txt
+
+Validation at Om=0.315,h=0.674,obh2=0.02237,w0=-1,wa=0:
+  rd=147.066 Mpc, rs=144.465 Mpc, R=1.75800, l_A=302.98, H0_rd=9912.2 km/s (H0_rd/100=99.12)
+  z_star=1089.9, I_star=3.13230

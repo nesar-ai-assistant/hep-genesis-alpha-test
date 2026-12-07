@@ -1,0 +1,146 @@
+SN-only tension metrics: conventions and definitions
+==================================================
+
+Inputs
+------
+* SN samples: Pantheon+ (N=1590), DES-SN5YR (N=1829), Union3 (N=22 binned nodes),
+  DES-Dovekie (N=1820).  Each has <dataset>_hd.csv and <dataset>_cov.npy
+  (full stat+sys covariance).  Union3 is already binned/compressed to 22 nodes.
+* Fits from fit_sn_cosmology (runs/261111_232752/d12_sn_only):
+  - LCDM (flat, Om, Om in [0.1,0.6], 401 grid + Nelder-Mead refinement)
+    -> fit_*_lcdm_*_summary.json
+  - w0waCDM (flat CPL w(a)=w0+wa*(1-a), Om,w0,wa, Om in [0.1,0.6],
+    w0 in [-2,1], wa in [-6,2] wide, [-3,2] narrow, 41^3 grid + refinement)
+    -> fit_*_w0wacdm_*_summary.json plus 1D/2D profile CSVs
+    Files used:
+      fit_pantheonplus_lcdm_cab901_summary.json (chi2 1402.9195 N1590 Om 0.3316)
+      fit_des5yr_lcdm_aac28a_summary.json (1640.0832 N1829 Om 0.3520)
+      fit_union3_lcdm_aac28a_summary.json (23.9579 N22 Om 0.3559)
+      fit_des_dovekie_lcdm_aac28a_summary.json (1631.4206 N1820 Om 0.3303)
+      fit_pantheonplus_w0wacdm_1662e8_summary.json (1402.3968 wa 0.572)
+      fit_des5yr_w0wacdm_174d02_summary.json (1632.2577 wa -6.0 railing)
+      fit_union3_w0wacdm_174d02_summary.json (20.5216 wa -3.618)
+      fit_des_dovekie_w0wacdm_174d02_summary.json (1625.3560 wa -6.0 railing)
+      fit_des5yr_w0wacdm_d5fda4_summary.json (1634.2073 wa -3.0 railing, narrow [-3,2])
+      fit_des_dovekie_w0wacdm_d5fda4_summary.json (1626.6306 wa -3.0 railing)
+    - 1d CSVs: fit_*_w0wacdm_*_1d_wa.csv and _1d_w0.csv for profile chi2 plots
+      (columns: param value, chi2_profile or delta_chi2, posterior)
+  - Likelihood: Gaussian, full covariance, offset M/H0 marginalised analytically
+    (flat prior):
+      chi2(M) = (mu_obs - mu_theory - M)^T C^{-1} (mu_obs - mu_theory - M)
+      chi2_marg = min_M chi2(M) = r^T C^{-1} r - (u^T C^{-1} r)^2 / (u^T C^{-1} u)
+      where r = mu_obs - mu_theory(H0=70), u = vector of ones, M absorbs H0+M0.
+      Summary reports chi2_min = min_{cosmo} chi2_marg, best_fit, n_sn, dof.
+  - Fixed-Om=0.3 chi2 values from compute_sn_chi2 (same likelihood):
+      Pantheon+ 1406.0684, DES-5YR 1650.3438, Union3 28.6580, Dovekie 1635.5553
+
+Profile-likelihood Delta chi2 definition (both minimized, 2 dof for w0,wa)
+--------------------------------------------------------------------------
+* Delta_chi2 = chi2_LCDM_min - chi2_w0wa_min
+  Both chi2 are minimized over their respective parameters (LCDM over Om;
+  w0wa over Om,w0,wa).  This is the profile likelihood ratio.  Positive =>
+  w0wa fits better (lower chi2).  With 2 extra parameters (w0,wa), under
+  Wilks' theorem Delta_chi2 ~ chi2_{2 dof} under LCDM null, for interior
+  maxima (prior not hitting edge).  When best-fit wa is at prior edge
+  (-6 or -3) Wilks' theorem does not apply and the chi2 distribution is
+  not chi2_2; reported p-values are then upper limits and Gaussian errors
+  are invalid (see Prior section).
+* p-value for 2 dof: p = 1 - CDF_chi2(Delta,2) = exp(-Delta/2)
+  This is the survival probability (tail) that LCDM would give an
+  improvement >= observed Delta by chance.  Small Delta => p~1 (not
+  significant); large Delta => p->0 (significant improvement).
+  Example: Pantheon+ Delta 0.52 => p=exp(-0.26)=0.77 (77%); DES-5YR
+  Delta 7.83 => p=exp(-3.91)=0.02 (2%); Union3 Delta 3.44 => p=0.18;
+  Dovekie Delta 6.06 => p=0.048.
+* sqrt_Delta (naive sigma): sqrt(Delta)
+  Common cosmology convention: quote sqrt(Delta) as Gaussian sigma assuming
+  Delta ~ chi2_1dof or 2-dof Delta corresponds to sigma^2.  Not the Gaussian
+  quantile but convenient monotonic mapping.  E.g. DES Delta 7.83 => sqrt=2.80.
+* sigma_2dof (Gaussian sigma from p-value): sigma = norm.isf(p/2)
+  Two-sided Gaussian quantile that gives same tail as the 2-dof p-value:
+  sigma = Phi^{-1}(1 - p/2) where Phi is standard normal CDF.
+  Equivalent to sqrt(chi2.ppf(1-p,1)).  Typically smaller than sqrt(Delta):
+  DES p=0.02 => sigma_2dof=norm.isf(0.01)=2.33 vs sqrt=2.80.
+  We report both; the task asks to provide both.
+* Fixed-Om bias: fixed_Om_bias = chi2_LCDM_Om0.3 - chi2_LCDM_min
+  Difference between chi2 at fixed Om=0.3 and at LCDM best-fit Om.  Always
+  >=0.  Shows how much significance is inflated if one compares w0wa best
+  to a fixed Om=0.3 LCDM instead of the profiled LCDM minimum.
+  Values: Pantheon+ 3.15, DES-5YR 10.26, Union3 4.70, Dovekie 4.13.
+  Using fixed-Om would inflate Delta by this amount.
+
+BIC sign conventions
+--------------------
+* BIC = chi2_min + k ln N, k = number of extra fitted cosmology params.
+  For w0wa vs LCDM comparison k=2 (w0,wa).  We use k=2 consistent with
+  DESI/Planck: BIC penalty = 2 ln N.  N values: Pantheon+ 1590, DES-5YR
+  1829, Union3 22, Dovekie 1820.  Hence 2lnN: Pantheon+ 14.74, DES-5YR
+  15.02, Union3 6.18, Dovekie 15.01.
+* Delta_BIC(LCDM - w0wa) = BIC_LCDM - BIC_w0wa = Delta_chi2 - 2 ln N
+  Positive => w0wa preferred (lower BIC for w0wa).  In our case all
+  negative (LCDM preferred) because Delta < 2lnN for every dataset.
+  E.g. DES-5YR: 7.83 -15.02 = -7.20 (LCDM preferred).  Pantheon+: 0.52-14.74=-14.22.
+* Delta_BIC(w0wa - LCDM) = BIC_w0wa - BIC_LCDM = -Delta_chi2 + 2 ln N
+  Opposite sign; negative => w0wa preferred.  In this convention negative
+  favours w0wa.  For our datasets all positive (LCDM preferred) because
+  -Delta+2lnN >0.  E.g. DES-5YR: -7.83+15.02=+7.20.
+* lnB_approx = (Delta_chi2 - 2 ln N)/2 = Delta_BIC(LCDM-w0wa)/2
+  Laplace approximation to log Bayes factor ln(B_w0wa/LCDM) under unit
+  prior (k=2).  Negative => evidence against w0wa (favours LCDM).  Jeffreys
+  scale: |lnB|<1 inconclusive, 1-2.5 moderate, 2.5-5 strong, >5 very strong.
+  Our values: Pantheon+ -7.11, DES -3.60, Union3 -1.37, Dovekie -4.47, all
+  favour LCDM (moderate to strong) because Delta < 2lnN.
+* Important: all BIC comparisons favour LCDM here because Delta_chi2 <
+  2 ln N for every dataset.  The largest Delta (DES 7.83) is still less
+  than 2lnN=15.02, so BIC penalises the extra parameters more than the
+  chi2 improvement.
+
+Prior [-6,2] vs [-3,2] comparison and railing
+----------------------------------------------
+* Wide prior (fit default): wa in [-6,2] (task) / [-6,3] (actual fit,
+  equivalent because upper edge not hit; posterior drops well before wa=2).
+* Narrow prior: wa in [-3,2] (sensitivity test).  For datasets where
+  best-fit wa is inside [-3,2] (Pantheon+ wa~0.57), Delta unchanged
+  (change ~0.01 from previous wave profile, essentially 0).  For railing
+  datasets (DES-5YR wa=-6.0, Dovekie wa=-6.0, Union3 wa=-3.62 just outside)
+  Delta drops when prior truncated: DES 7.83 -> 5.88 (change 1.95 using
+  exact narrow fit; 2.03 using profile; previous wave reported 2.17),
+  Dovekie 6.06 -> 4.79 (change 1.27; profile 1.29; previous wave 1.44),
+  Union3 change 0.06 (negligible, from profile).  We compute Delta_narrow
+  from the narrow-prior JSONs where available (DES/Dovekie) and from
+  profile-truncated minima for Pantheon+/Union3.
+* Railing at -6 edge (wide) and -3 edge (narrow) makes Gaussian errors
+  invalid: when best-fit wa sits at prior boundary, the likelihood is not
+  interior, Wilks' theorem fails, posterior is truncated, and symmetric
+  +/- errors from covariance or MCMC are ill-defined.  The 1-D marginal
+  hits_prior_edge flag (true for DES/Dovekie wa) and best wa at edge
+  indicate railing.  DES-5YR and Dovekie both rail at -6 (wide) and at
+  -3 (narrow); their marginal posteriors pile up at the edge.  Pantheon+
+  does not rail (wa ~0.57 interior).  Union3 best wa -3.62 is outside
+  narrow prior but inside wide, so narrow fit still rails at -3.
+* Delta_change = Delta_wide - Delta_narrow (positive => sensitivity to
+  prior).  DES-5YR change ~1.95-2.17, Dovekie ~1.27-1.44, Pantheon+ ~0.01,
+  Union3 ~0.06.
+
+Fixed-Om=0.3 bias explanation
+------------------------------
+* Comparing w0wa to LCDM at fixed Om=0.3 (chi2_LCDM_Om0.3 - chi2_w0wa_min)
+  instead of to the LCDM minimum inflates significance by fixed_Om_bias.
+  The proper LRT compares minima (both models profiled).  Fixed-Om bias
+  values above (3-10) show this inflation; using fixed-Om would make DES
+  appear ~18.1 instead of 7.8, etc.
+
+N values
+--------
+* N (number of SNe / compressed nodes used in covariance):
+  Pantheon+ 1590 (1701 SNe minus 77 calibrators plus cuts -> 1590 cosmology),
+  DES-5YR 1829, Union3 22 (binned), DES-Dovekie 1820.  2lnN as above.
+
+Files and provenance
+--------------------
+* Inputs in runs/261111_232752/d12_sn_only/*.json and *_1d_*.csv from
+  fit_sn_cosmology (compute_sn_chi2 for fixed-Om).  Cached in data/cache
+  if re-fetched via hep_tools (see data/MANIFEST.jsonl).
+* CHI2_FIXED from compute_sn_chi2 at Om=0.3 (task-provided, verified
+  against hd/cov).
+* Produced by ramp_cosmo_novel.sn_only_d12.main(out=...).
