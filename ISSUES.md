@@ -864,3 +864,18 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-07-v054-cosmo-cosmo/cases/K10-gaia.out
 
+
+## 2026-12-07-research — 1 pass / 2 flagged
+
+### R1-primordial-bbn — Research (deep): Primordial BBN yields across Neff, eta, tau_n
+
+- rc=124, duration=3000.0s, note: harness timeout
+
+- transcript: runs/2026-12-07-research/cases/R1-primordial-bbn.out
+
+### R2-primordial-bbn-followup — Research follow-up (deepening pass): Primordial BBN yields across Neff, eta, tau_n
+
+- rc=124, duration=2400.0s, note: harness timeout
+
+- transcript: runs/2026-12-07-research/cases/R2-primordial-bbn-followup.out
+
