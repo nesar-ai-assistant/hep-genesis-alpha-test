@@ -879,3 +879,8 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-07-research/cases/R2-primordial-bbn-followup.out
 
+
+## 2026-12-07-combo — 3 pass / 0 flagged
+
+Clean run — no flags.
+
