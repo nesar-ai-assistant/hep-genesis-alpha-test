@@ -884,3 +884,24 @@ Clean run — no flags.
 
 Clean run — no flags.
 
+
+## 2026-12-08-research — 0 pass / 3 flagged
+
+### R1-gaia-cmd — Research (deep): Gaia colour-magnitude diagram and stellar populations
+
+- rc=0, duration=1307.9s, note: traceback present (run may have continued)
+
+- transcript: runs/2026-12-08-research/cases/R1-gaia-cmd.out
+
+### R2-gaia-cmd-followup — Research follow-up (deepening pass): Gaia colour-magnitude diagram and stellar populations
+
+- rc=1, duration=4.5s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-08-research/cases/R2-gaia-cmd-followup.out
+
+### R3-report — Generate PDF report for the research run
+
+- rc=1, duration=2.1s, note: rc=1, output=2012 chars
+
+- transcript: runs/2026-12-08-research/cases/R3-report.out
+
