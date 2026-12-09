@@ -905,3 +905,18 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-08-research/cases/R3-report.out
 
+
+## 2026-12-08-combo — 1 pass / 2 flagged
+
+### C1-multi-server-research — Research with 4 servers: Gaia colour-magnitude diagram and stellar populations
+
+- rc=1, duration=3.3s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-08-combo/cases/C1-multi-server-research.out
+
+### C2-report — Report for combo research run
+
+- rc=1, duration=2.0s, note: rc=1, output=2012 chars
+
+- transcript: runs/2026-12-08-combo/cases/C2-report.out
+
