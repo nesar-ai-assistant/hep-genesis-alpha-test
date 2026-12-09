@@ -920,3 +920,24 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-08-combo/cases/C2-report.out
 
+
+## 2026-12-09-research — 0 pass / 3 flagged
+
+### R1-matter-power-spectrum — Research (deep): Matter power spectrum: CLASS vs emulator
+
+- rc=1, duration=4.5s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-09-research/cases/R1-matter-power-spectrum.out
+
+### R2-matter-power-spectrum-followup — Research follow-up (deepening pass): Matter power spectrum: CLASS vs emulator
+
+- rc=1, duration=2.3s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-09-research/cases/R2-matter-power-spectrum-followup.out
+
+### R3-report — Generate PDF report for the research run
+
+- rc=1, duration=2.0s, note: rc=1, output=2012 chars
+
+- transcript: runs/2026-12-09-research/cases/R3-report.out
+
