@@ -941,3 +941,8 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-09-research/cases/R3-report.out
 
+
+## 2026-12-09-combo — 3 pass / 0 flagged
+
+Clean run — no flags.
+

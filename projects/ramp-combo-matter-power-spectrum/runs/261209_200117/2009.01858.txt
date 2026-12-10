@@ -1,0 +1,2438 @@
+--- Page 1 ---
+MNRAS 000, 1–17 (2020) Preprint 11 January 2021 Compiled using MNRAS LATEX style ﬁle v3.0
+HMCODE-2020: Improved modelling of non-linear cosmological
+power spectra with baryonic feedback
+A. J. Mead1,2⋆, S. Brieden2, T. Tr¨oster1, and C. Heymans1,3
+1 Institute for Astronomy, University of Edinburgh, Royal Observatory, Blackford Hill, Edinburgh EH9 3HJ, UK
+2 Institut de Ci`encies del Cosmos, Universitat de Barcelona, Mart´ı Franqu`es 1, E08028 Barcelona, Spain
+3 Ruhr-University Bochum, Astronomical Institute, German Centre for Cosmological Lensing, Universit¨atsstr. 150, 44801 Bochum, Germany
+11 January 2021
+ABSTRACT
+We present an updated version of the HMCODE augmented halo model that can be used to
+make accurate predictions of the non-linear matter power spectrum over a wide range of cos-
+mologies. Major improvements include modelling of BAO damping in the power spectrum
+and an updated treatment of massive neutrinos. We ﬁt our model to simulated power spectra
+and show that we can match the results with an RMS error of 2.5 per cent across a range
+of cosmologies, scales k < 10hMpc−1, and redshifts z < 2. The error rarely exceeds 5 per
+cent and never exceeds 16 per cent. The worst-case errors occur at z ≃ 2, or for cosmolo-
+gies with unusual dark-energy equations of state. This represents a signiﬁcant improvement
+over previous versions of HMCODE, and over other popular ﬁtting functions, particularly for
+massive-neutrino cosmologies with high neutrino mass. We also present a simple halo model
+that can be used to model the impact of baryonic feedback on the power spectrum. This six-
+parameter physical model includes gas expulsion by AGN feedback and encapsulates star for-
+mation. By comparing this model to data from hydrodynamical simulations we demonstrate
+that the power spectrum response to feedback is matched at the < 1 per cent level for z < 1
+and k < 20hMpc−1. We also present a single-parameter variant of this model, parametrized
+in terms of feedback strength, which is only slightly less accurate. We make code available
+for our non-linear and baryon models at https://github.com/alexander-mead/HMcode and it is
+also available within CAMB and soon within CLASS.
+Key words: cosmology: theory – large-scale structure of Universe
+1 INTRODUCTION
+The non-linear power spectrum of matter ﬂuctuations is a quantity
+of central importance in modern cosmology. This is primarily be-
+cause weak-gravitational lensing (e.g., Kilbinger 2015) measures a
+projected version of the matter spectrum and therefore to extract
+accurate cosmological constraints from weak lensing observations
+requires accurate theoretical models of the power spectrum. When
+ﬂuctuations are small, linear theory allows the power spectrum and
+its evolution to be calculated analytically – an inﬂationary power-
+law spectrum of ﬂuctuations is processed by linear electromagnetic
+and gravitational evolution (e.g., using CAMB of Lewis & Challi-
+nor 2011). However, matter ﬂuctuations inevitably become large as
+gravitational collapse generally ampliﬁes inhomogeneity, and even-
+tually linear perturbation theory (e.g., Lewis et al. 2000; Blas et al.
+2011), and even non-linear perturbation theory (e.g., Bernardeau
+et al. 2002), fail to accurately track the details of the evolution of
+⋆ alexander.j.mead@googlemail.com
+the power spectrum. Numerical simulations are currently the only
+known method for accurately calculating the deeply non-linear evo-
+lution of structure. However, simulations are expensive to run and
+it is therefore useful to have physically-motivated semi-analytical
+models of the non-linear regime of clustering as these can provide
+insight into an otherwise complex process. A second advantage of
+semi-analytical models is that they allow predictions to be made for
+cosmologies that have yet to be simulated.
+The halo model (Seljak 2000; Peacock & Smith 2000; Ma &
+Fry 2000) is just such a semi-analytical model of clustering. All
+matter is considered to be contained within haloes and the cluster-
+ing problem is then decomposed into two problems: ﬁrst, the clus-
+tering that arises between haloes (two-halo) and second, the clus-
+tering that arises within individual haloes (one-halo). A halo-mass
+distribution function is required for the calculation, as well as a bias
+recipe for how haloes cluster with respect to matter, and a choice
+needs to be made for the halo proﬁle. In its simplest form, the halo
+model makes a series of assumptions, all of which contribute to in-
+accuracies: haloes are assumed to be linearly biased tracers of an
+© 2020 The Authors
+arXiv:2009.01858v2  [astro-ph.CO]  8 Jan 2021
+
+--- Page 2 ---
+2 A. J. Mead et al.
+underlying linear matter density ﬁeld with exactly spherical pro-
+ﬁles the properties of which depend only on the halo mass. With
+reasonable choices, the model has been shown to be accurate for
+the matter–matter power spectrum at only the ∼ 30 per-cent level
+compared to accurate spectra measured from simulations (e.g., Tin-
+ker et al. 2005; Valageas & Nishimichi 2011; Mead et al. 2015). In
+addition, van Daalen & Schaye (2015) showed that the underlying
+assumptions of the halo model cannot be correct in detail, as the
+non-linear power spectrum measured in simulations was shown not
+to be all accounted for by the matter within haloes. Despite this,
+the halo model is very widely used and has many uses beyond cal-
+culating the matter power spectrum, for example it can be used to
+calculate the power spectrum of galaxies (e.g., Peacock & Smith
+2000), the Sunyaev-Zel‘dovich auto spectrum (e.g., Komatsu &
+Seljak 2002), the cross spectrum between galaxies and matter (e.g.,
+Cacciato et al. 2012; van den Bosch et al. 2013), the cross spec-
+trum between matter and electron pressure (e.g., Ma et al. 2015;
+Mead et al. 2020), intrinsic alignments (e.g., Fortuna et al. 2020)
+and higher-order statistics (e.g., Cooray & Sheth 2002). The halo
+model will be more or less accurate depending on the scenario to
+which it is applied.
+To counter the inaccuracy of the halo model for the matter
+spectrum Smith et al. (2003) developed the popular HALOFIT ﬁt-
+ting function. A functional form was chosen, based on the halo
+model, with similar two- and one-halo terms, but called ‘quasi-
+linear’ and ‘halo’ terms. Parameters were ﬁtted to simulated data
+over a wide range of cosmologies, speciﬁcally over the parameters
+h, σ8, ns, Ωm and ΩΛ (curvature included). The model was also
+ﬁtted to numerical data from pure power-law simulations (in con-
+trast to standard simulations, where the inﬂationary power law is
+modiﬁed by physical processes in the later universe to create a lin-
+ear power spectrum with rich features) for theoretical consistency.
+Takahashi et al. (2012) updated the ﬁtting function to account for
+inaccuracies that arose because of the limited resolution of simu-
+lations available when the original model was ﬁtted, and also to
+provide a more accurate model for dark energy cosmologies with
+a ﬁxed equation of state, governed by parameter w. Around the
+same time, Bird et al. (2012) provided a tweak to make the original
+Smith et al. (2003) model work for massive-neutrino cosmologies.
+These latter two approaches have never been ofﬁcially combined,
+however, the popular CAMB software contains an unpublished ver-
+sion of the Bird et al. (2012) neutrino model that works in tandem
+with the Takahashi et al. (2012) update. Recently, Smith & Angulo
+(2019) have provided an updated HALOFIT that combines pertur-
+bation theory at large scales with a small-scale prediction from a
+smoothing-spline-ﬁt that characterises the differences between the
+Takahashi et al. (2012) ﬁtting function and high-resolution simula-
+tions.
+In Mead et al. (2015) the original HMCODE1 was presented,
+in which the standard halo-model calculation was augmented with
+ﬁtted parameters so as to provide a better match to simulated mat-
+ter power spectra data. HMCODE differs from HALOFIT in that the
+halo model calculation is the starting point for HMCODE, rather
+than a ﬁtting function based on the halo model. The physical ba-
+sis for these additional HMCODE ﬁtted parameters is debatable, but
+it was shown that the HMCODE approach is more accurate than the
+HALOFIT approach, and that this accuracy can be achieved with
+fewer ﬁtted parameters. HMCODE can be thought of as pertaining
+to an effective population of haloes whose power spectrum provides
+1 Mead (2015): https://github.com/alexander-mead/HMcode
+Table 1. Ranges of cosmological parameters of the FRANKEN EMU and
+MIRA TITAN emulators that we use in this work. Ωm, Ωb and Ων are
+the matter, baryon and neutrinos cosmological densities respectively; ωi =
+Ωih2, ns is the spectral index of the inﬂationary spectrum, σ8 is the RMS
+amplitude of linear ﬂuctuations at z = 0 in spheres of radius 8h−1Mpc, h
+is the dimensionless Hubble parameter, w(a) = w0 + (1 − a)wa is the dark-
+energy equation of state. All cosmologies are ﬂat. The node cosmologies of
+these emulators span the parameter ranges below using a Latin Hypercube
+design. Only MIRA TITAN spans wa and ων .
+Parameter FRANKEN EMU MIRA TITAN min max min max
+ωm 0.120 0.155 0.120 0.155
+ωb 0.0215 0.0235 0.0215 0.0235
+ns 0.85 1.05 0.85 1.05
+σ8 0.616 0.9 0.7 0.9
+h 0.55 0.85 0.55 0.85
+w0 −1.3 −0.7 −1.3 −0.7
+wa - −1.73 1.28
+ων - 0 0.01
+a better match to data. The hybrid nature of the model is an advan-
+tage because the grounding of the model in physical reality allows
+extensions to the standard cosmological paradigm to be easily con-
+sidered (Mead et al. 2016). In this paper we develop HMCODE to
+improve the accuracy so as to provide a tool that is appropriate for
+use with near-future cosmological data sets.
+A comparison of some of the models for the matter power
+spectrum discussed in this introduction is shown in Figs. 1 and
+2 where we show linear theory, HALOFIT of Smith et al. (2003),
+Takahashi et al. (2012), and the version of Takahashi et al. (2012)
+with the Bird et al. (2012) massive neutrino model, which we call
+‘HALOFIT in CAMB’. We also show HMCODE of Mead et al. (2015),
+Mead et al. (2016) as well as a preview of the model described in
+this paper. Each different curve shows the model compared to an
+N-body simulated power spectrum2 for a different cosmology. The
+date of publication and accuracy of model increases from the bot-
+tom to the top of the ﬁgure. These results will be discussed in detail
+in Section 5.
+The technique of ‘emulation’ has been used to generate alter-
+native theoretical models for the non-linear matter power spectrum
+by interpolating between the outputs of measurements from simula-
+tions. The original COSMIC EMU was developed by Heitmann et al.
+(2010, 2009) and Lawrence et al. (2010) and report per-cent level
+accuracy for k < 1hMpc−1 over the parameter space of ωm, ωb, ns,
+σ8 and w. COSMIC EMU was extended by Heitmann et al. (2014)
+who used a combination of perturbation theory and extra simula-
+tions to extend the parameter space by including h and to extend the
+range of scales covered to k < 10hMpc−1, at the expense of some
+accuracy, which was quoted at 4 per cent after the Frankenstein-
+esque modiﬁcations: this approach was called FRANKEN EMU.
+More recently Heitmann et al. (2016) and Lawrence et al. (2017)
+have created a new emulator, MIRA TITAN, based on a new set of
+simulations and an improved emulation technique. They added the
+parameters ων and wa to the FRANKEN EMU parameter space and
+quote an accuracy of 4 per cent for k < 7hMpc−1, but plan to im-
+prove this in the future as more simulations are added to the hy-
+percube. The ranges of FRANKEN EMU and MIRA TITAN are given
+2 Taken from the node cosmologies of Heitmann et al. (2014) and
+Lawrence et al. (2017)
+MNRAS 000, 1–17 (2020)
+
+--- Page 3 ---
+Improved non-linear power spectra 3
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+This paper
+z = 0.0
+P(k) / Pemu(k)
+z = 0.5 z = 1.0 z = 2.0
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+Mead et al. (2016)
+P(k) / Pemu(k)
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+Mead et al. (2015)
+P(k) / Pemu(k)
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+Takahashi et al. (2012)
+P(k) / Pemu(k)
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+Smith et al. (2003)
+P(k) / Pemu(k)
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+ 0.01  0.1  1  10
+Linear theory
+P(k) / Pemu(k)
+k / h Mpc-1
+ 0.01  0.1  1  10
+k / h Mpc-1
+ 0.01  0.1  1  10
+k / h Mpc-1
+ 0.01  0.1  1  10
+k / h Mpc-1
+Figure 1. Comparison of different matter power spectrum prediction schemes to the node cosmologies of the FRANKEN EMU version of the cosmic emulator
+(Heitmann et al. 2014). These cosmologies span a range of values of ωm, ωb, h, ns, σ8 and w. Each coloured line shows a different cosmology and the columns
+show z = 0 (left) 0.5, 1 and 2 (right). The different rows show different prediction: HMCODE-2020 presented in this paper (top), followed by Mead et al.
+(2016), and Mead et al. (2015), HALOFIT from Takahashi et al. (2012) followed by Smith et al. (2003) and linear theory (bottom). Dashed horizontal lines
+show 5 per cent errors, and accuracy (and publication date) increases from the bottom to the top. All the HMCODE models were ﬁtted to data from these
+emulator nodes. The grey band, most obvious in the bottom two rows, indicates the 2σ region of the noise ﬂoor in the emulator predictions which we calculate
+from the scatter in the linear predictions are large scales. No prediction scheme can do better than this for these data.
+in Table 1. As discussed by Harnois-D´eraps et al. (2019), the cur-
+rent range of the emulators is too tight to encompass the parameter
+space that is constrainable by current weak-lensing surveys such
+as KiDS (e.g., Hildebrandt et al. 2020; Asgari et al. 2020; Hey-
+mans et al. 2020), DES (e.g., Abbott et al. 2018), or HSC (e.g.,
+Hikage et al. 2019; Hamana et al. 2020), although they do con-
+tain the Planck Collaboration VI (2018) space. Other emulators of
+note include: an artiﬁcial-neural network, trained by Agarwal et al.
+(2012) and Agarwal et al. (2014), which includes gas dynamics and
+massive neutrinos; the EUCLID EMULATOR of Knabenhans et al.
+(2019, 2020); and that of Angulo et al. (2020), which is based on a
+rescaling technique. Giblin et al. (2019) have proposed an emulator
+MNRAS 000, 1–17 (2020)
+
+--- Page 4 ---
+4 A. J. Mead et al.
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+This paper
+z = 0.0
+P(k) / Pemu(k)
+ 0
+ 0.2
+ 0.4
+ 0.6
+ 0.8
+ 1
+mν / eV
+z = 0.5 z = 1.0 z = 2.0
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+Mead et al. (2016)
+P(k) / Pemu(k)
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+HALOFIT in CAMB
+P(k) / Pemu(k)
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+ 0.01  0.1  1  10
+Linear theory
+P(k) / Pemu(k)
+k / h Mpc-1
+ 0.01  0.1  1  10
+k / h Mpc-1
+ 0.01  0.1  1  10
+k / h Mpc-1
+ 0.01  0.1  1  10
+k / h Mpc-1
+Figure 2. As Fig. 1 but for the nodes of the MIRA TITAN version of the cosmic emulator. Compared to FRANKEN EMU the emulator here additionally covers
+the extra parameters: time-varying dark energy equation of state, wa; neutrino density, ων . None of the models presented here were ﬁtted to cosmologies from
+the nodes of this emulator, so this provides a fair comparison. Power spectra here are coloured by the value of neutrino mass so that the correlation of error
+with neutrino mass is clearly visible. Note that the minimal mν ≃ 0.06eV corresponds almost to the bluest colour here and that the upper range probed by the
+emulator is quite high ∼ 1eV compared to current constraints on the neutrino mass: mν < 0.12eV (Planck Collaboration VI 2018). Once again, the grey band
+indicates the 2σ region of the noise ﬂoor of the emulator node predictions.
+that would interpolate over linear power spectrum shape and evolu-
+tion parameters, rather than cosmological parameters, as these have
+been demonstrated to be the primary drivers of structure formation.
+A confounding issue in the ﬁeld of modelling the non-linear
+matter power spectrum is that of ‘baryonic feedback’ (e.g., Sem-
+boloni et al. 2011; Chisari et al. 2019): The models and emulators
+discussed previously were ﬁtted or trained on data from ‘gravity-
+only’ simulations, in which the effect of gas physics is ignored. In
+reality, non-gravitational processes such as gas heating as a byprod-
+uct of black-hole accretion, can inject large amounts of energy in
+galaxies and from there in to the surrounding halo. Hydrodynami-
+cal simulations (e.g., Schaye et al. 2010; Le Brun et al. 2014; Mc-
+Carthy et al. 2017) are needed, in conjunction with sub-grid recipes,
+to model these baryonic feedback processes. The physics of these
+processes are less well understood and more difﬁcult to model com-
+pared to standard gravitational collapse. However, it is generally
+thought that gas expulsion from haloes lowers the amplitude of the
+power spectrum on scales that are relevant to weak-gravitational
+lensing observations. The details of this have been investigated via
+simulations (e.g., Jing et al. 2006; van Daalen et al. 2011, 2014)
+and via the halo model (e.g., White 2004; Zhan & Knox 2004; Jing
+et al. 2006; Fedeli 2014; Fedeli et al. 2014; van Daalen et al. 2014;
+Debackere et al. 2020; Mead et al. 2020). In this paper we also pro-
+vide a novel, physically-motivated model for how baryons affect
+the non-linear matter power.
+This paper is organised as follows: In Section 2 we provide a
+short overview of the standard halo-model calculation for the mat-
+ter power spectrum. In Section 3 we detail some tests that lead us
+to an optimal set of halo-model ingredients for our new version of
+HMCODE. In Section 4 we present the updated functional forms
+of HMCODE-2020 and in Section 5 we present the updated pa-
+rameters for the matter power spectrum. In Section 6 we provide
+a model for how baryonic feedback affects the power. Finally, we
+summarise in Section 7. In Appendix A we provide a ﬁtting for-
+mula for spherical-collapse parameters that is valid for dark-energy
+and massive neutrino cosmologies. In Appendix B we discuss the
+error that different versions of HALOFIT make depending on the
+neutrino mass. In Appendix C we discuss the HMCODE error for
+cosmologies that have signiﬁcant dark energy at early times. Ap-
+pendix D shows comparisons between the non-linear power from
+HMCODE-2020 and that from some popular emulators.
+2 HALO MODEL
+In this Section we present a short review of the standard halo-model
+calculation (Seljak 2000; Peacock & Smith 2000) for the matter
+MNRAS 000, 1–17 (2020)
+
+--- Page 5 ---
+Improved non-linear power spectra 5
+power spectrum (sometimes we will refer to this as the matter–
+matter power spectrum, to emphasise that it is the spectrum of
+the matter ﬁeld with itself). This calculation has been shown to
+be appropriate in cosmologies with massive neutrinos by Massara
+et al. (2014) for calculating the non-linear power spectrum of cold
+(non-neutrino) matter. The non-linear neutrino power spectrum was
+shown to be small in comparison, so we make the assumption that
+the non-neutrino matter accounts for all of the deeply non-linear
+power. We will interchange between ∆2 i j(k, z) and Pi j(k, z) power
+spectrum deﬁnitions:
+∆2 i j(k, z) = 4π
+( k
+2π
+)3
+Pi j(k, z) . (1)
+The indices i and j pertain to the ﬁeld: When considering mas-
+sive neutrinos it is necessary to distinguish between the total mat-
+ter ﬁeld, denoted by ‘m’ and the cold (CDM and baryons) matter
+ﬁeld, denoted by ‘c’, which differs from the total matter only in
+that the neutrinos have been subtracted3. In cosmologies with no
+massive neutrinos the cold matter ﬁeld is equal to the total mat-
+ter ﬁeld. As in Massara et al. (2014), we deﬁne the overdensity of
+matter as 1 + δm = ρm/ ¯ρ and the overdensity of cold matter as
+1 + δc = ρc/ ¯ρc. Deﬁned in this way, the linear cold–cold power
+spectrum is equal to the linear matter–matter power spectrum at
+large scales, while it is greater at smaller scales. For the spectra
+that we are interested in, ∆2 i j(k, z) is dimensionless, while Pi j(k, z)
+has units of volume.
+The non-linear matter power spectrum can be written as the
+sum of a two- and a one-halo term, respectively given by
+P2H mm(k, z) = Plin mm(k, z)
+[∫ ∞
+0
+b(M, z)W (M, k, z)n(M, z) dM
+]2
+, (2)
+P1H mm(k, z) =
+∫ ∞
+0
+W 2(M, k, z)n(M, z) dM , (3)
+where Plinmm(k, z) is the linear matter–matter power spectrum, M is
+the halo mass, b(M, z) is the linear halo bias, and n(M, z) is the halo
+mass function: the distribution function for the number density of
+haloes in a mass range (sometimes denoted dn/dM in the litera-
+ture). Equations (2) and (3) contain the (spherical) Fourier trans-
+forms of the halo matter density proﬁles:
+W (M, k, z) = 1 ¯ρ ∫ rv 0 4πr2 sin(kr) kr ρ(M, r, z) dr , (4)
+where ρ(M, r, z) is the radial matter density proﬁle in a host halo of
+mass M and ¯ρ is the mean matter density. The halo mass is related
+to the virial radius, rv via
+M = 4 3 πr3 v∆v(z) ¯ρ , (5)
+where ∆v(z) is the virial halo overdensity. We lower the amplitude
+of W (M, k, z) in the one-halo term by the factor 1 − fν , where fν =
+Ων /Ωm is the neutrino mass fraction, to account for the fact that
+we assume that hot neutrinos cannot cluster in haloes and therefore
+do not contribute power to the one-halo term. Therefore W (M, k →
+0, z) = (1 − fν )M/ ¯ρ and has units of volume. M should be thought
+3 In principle i and j could be different. For example, i j = mc would indi-
+cate the cross spectrum between the total matter and the cold matter. How-
+ever, in this paper we only use autospectra of total matter and cold matter,
+so i j = mm or i j = cc, but we retain the two index notation for theoretical
+completeness.
+of as the mass the halo would have in an equivalent universe with
+no massive neutrinos (and no baryonic feedback, see Section 6).
+The dimensionless mass function, F(ν, z), normalised such
+that the integral over all ν gives unity, is related to n(M, z) via
+F(ν, z) dν = M ¯ρ n(M, z) dM , (6)
+and is written in terms of the peak-height variable
+ν = δc(z)/σcc(M, z) , (7)
+where δc(z) is the critical linear density threshold for halo collapse,
+commonly taken to be 1.686. σcc(M, z) is the variance in the lin-
+ear, cold matter ﬁeld when ﬁltered on a Lagrangian scale, R, cor-
+responding to halo mass M = 4πR3 ¯ρ/3. More generally we can
+consider the variance for any ﬁeld pair i and j:
+σ 2 i j(R, z) =
+∫ ∞
+0
+∆2 lin,i j(k, z) T 2(kR) dlnk , (8)
+with T (x) being the Fourier transform of a real-space top-hat ﬁlter
+T (x) = 3 x3 (sinx − xcosx) . (9)
+Massara et al. (2014) showed that using the cold–cold matter
+variance in equation (7) produced better halo-model predictions
+for massive-neutrino cosmologies, while Castorina et al. (2014)
+showed that the cold deﬁnition produced a more universal halo bias
+and halo mass; we follow this here.
+We ﬁnd it useful to deﬁne the variance in the linear displace-
+ment ﬁeld
+σ 2 v,i j(R, z) = 1 3 ∫ ∞ 0 ∆2 lin,i j(k, z) k2 T 2(kR) dlnk , (10)
+where σv,i j has units of distance and is ﬁnite in the R → 0 limit, un-
+like the variance in the overdensity in equation (8). To refer to this
+limit we use the notation σv,i j(z), without an R argument. The fac-
+tor of 1/3 converts from 3D to 1D displacement variance. We also
+ﬁnd it useful to deﬁne the effective index of the power spectrum
+when smoothed on scale R, which is deﬁned via
+3 + neff i j (R, z) = − dln σ 2 i j(R, z) dlnR . (11)
+neff i j (R, z) measures the slope of the linear power spectrum, and
+varies between ∼ ns for large R, to ∼ ns − 4 for small R. Here
+ns is the spectral index of the linear power spectrum, and ns ∼ 1
+for reasonable cosmologies. Later we use neff i j (R, z) evaluated at the
+non-linear scale, Rnl where σ (Rnl, z) = δc(z), we denote this value
+by dropping the R argument: neff i j (z).
+3 INGREDIENT CHOICES
+In Section 4 we add non-standard terms to the vanilla halo-model
+calculation and in Section 5 we ﬁt parameters in these in order to
+accurately match simulated data. However, before we do this we
+should determine a best-possible set of ingredients for our stan-
+dard halo model, on which we base our modiﬁcations. We must
+choose ingredients for: the halo proﬁles (equation 4), the halo def-
+inition (equation 5) and the halo mass function (equation 6). For
+each, there exist a myriad of possible choices in the literature, and
+often no clear metric for deciding on a best choice. In this Section,
+we show how we decided on a ‘best’ choice of halo-model ingre-
+dients for HMCODE. This analysis is for the matter–matter power
+MNRAS 000, 1–17 (2020)
+
+--- Page 6 ---
+6 A. J. Mead et al.
+-0.3
+-0.2
+-0.1
+ 0
+ 0.1
+ 0.2
+ 0.3 z = 0.0
+Mean deviation  0
+ 0.02
+ 0.04
+ 0.06
+ 0.08
+ 0.1
+ 0.12
+ 0.14
+Standard deviation
+Linear two-halo term with damped wiggles
+Linear two-halo term
+Standard two-halo term
+-0.3
+-0.2
+-0.1
+ 0
+ 0.1
+ 0.2
+ 0.3
+Mean deviation  0
+ 0.02
+ 0.04
+ 0.06
+ 0.08
+ 0.1
+ 0.12
+ 0.14
+Standard deviation
+Despali (2016)
+Tinker (2010)
+Tinker (2008)
+Press (1974)
+Sheth (1999)
+-0.3
+-0.2
+-0.1
+ 0
+ 0.1
+ 0.2
+ 0.3
+Mean deviation  0
+ 0.02
+ 0.04
+ 0.06
+ 0.08
+ 0.1
+ 0.12
+ 0.14
+Standard deviation
+Tinker (2010): M200,c
+Tinker (2010): M200
+Tinker (2010): virial
+Sheth (1999): virial
+-0.3
+-0.2
+-0.1
+ 0
+ 0.1
+ 0.2
+ 0.3
+Mean deviation  0
+ 0.02
+ 0.04
+ 0.06
+ 0.08
+ 0.1
+ 0.12
+ 0.14
+Standard deviation
+δc: Nakamura (1997); ∆v: Mead (2017) δc: Mead (2017); ∆v: Bryan (1998) δc = 1.686; ∆v: Bryan (1998) δc: Nakamura (1997); ∆v: Bryan (1998)
+-0.3
+-0.2
+-0.1
+ 0
+ 0.1
+ 0.2
+ 0.3
+Mean deviation  0
+ 0.02
+ 0.04
+ 0.06
+ 0.08
+ 0.1
+ 0.12
+ 0.14
+Standard deviation
+Duffy (2008) with no Dolag (2004) correction
+Simple Bullock (2001)
+Bullock (2001)
+Duffy (2008)
+-0.3
+-0.2
+-0.1
+ 0
+ 0.1
+ 0.2
+ 0.3
+ 0.01  0.1  1  10
+Mean deviation
+k / h Mpc-1
+ 0
+ 0.02
+ 0.04
+ 0.06
+ 0.08
+ 0.1
+ 0.12
+ 0.14
+ 0.01  0.1  1  10
+Standard deviation
+k / h Mpc-1
+Neutrinos in spherical collapse calculation
+Neutrinos collapse in to haloes
+Total matter σmm(M) Basline
+Figure 3. Halo-model predictions for the matter–matter power for different choices of model ingredients. The top 5 rows show comparison to the 37 node
+cosmologies of FRANKEN EMU. In the left-hand column we show the mean prediction across the different node cosmologies, while in the right-hand column we
+show the standard deviation of the prediction between the different cosmologies. In each panel the purple curve shows the baseline model, from which all others
+deviate. The coloured curves in the rows show different choices for the two-halo term (top), halo mass function, halo deﬁnition, spherical-collapse calculation
+and concentration–mass relation. The bottom row compares to the 26 massive-neutrino node cosmologies of MIRA TITAN, because massive neutrinos are not
+included in the cosmologies of FRANKEN EMU. In this row ingredients that effect only the massive-neutrino implementation in the halo model are varied. In
+this Figure we show results at z = 0, but the results are broadly similar for other redshifts, although some of the trends are less extreme.
+spectrum only, and it is possible that other ingredient choices are
+better for different power spectra (e.g., Mead et al. 2020).
+In Fig. 3 we show how halo-model predictions at z = 0 com-
+pare to the 37 node cosmologies of the FRANKEN EMU (or the
+26 massive-neutrino node cosmologies of MIRA TITAN) for differ-
+ent choices of ingredients. The emulator nodes are discussed more
+thoroughly in Section 5. We show both the mean deviation
+M(k) = 1 N N ∑ i=1 Pi mod(k) − Piemu(k) Piemu(k) , (12)
+and the standard deviation
+S(k) =
+vuu√ 1
+N
+N
+∑
+i=1
+(
+Pi mod(k) − Piemu(k)
+Piemu(k) − M(k)
+)2
+, (13)
+of the predictions, where the sums run over the N cosmologies. A
+good ingredient should keep the mean deviation close to zero and
+minimize the standard deviation. For example, it would be unac-
+ceptable to choose an ingredient that worked very well for one spe-
+ciﬁc cosmology but failed badly for other cosmologies. Similarly, if
+the mean prediction is good but the standard deviation between the
+predictions for different cosmologies is high we should be scepti-
+cal about the ingredient. In this Section, and throughout this paper,
+we always calculate our linear power spectrum using CAMB (Lewis
+& Challinor 2011). We make deviations in choices of ingredients
+from a baseline halo model that uses: a virial deﬁnition of halo
+mass (equation 5), with the virial overdensity calculated using the
+ﬁtting formula of Bryan & Norman (1998); the mass function and
+halo bias4 from Sheth & Tormen (1999)5 with the linear collapse
+threshold calculated using the ﬁtting formula of Nakamura & Suto
+(1997); we take Navarro et al. (NFW; 1997) halo proﬁles with a
+concentration, c = rv/rs appropriate for virial haloes taken from
+Duffy et al. (2008). When we change halo deﬁnition we also up-
+date the concentration–mass relation to be consistent, again using
+4 We always calculate halo bias by applying the peak-background split for-
+malism (Mo & White 1996; Sheth et al. 2001).
+5 This mass function was ﬁtted to simulated haloes deﬁned using a virial
+halo deﬁnition.
+MNRAS 000, 1–17 (2020)
+
+--- Page 7 ---
+Improved non-linear power spectra 7
+Duffy et al. (2008). Before discussing the merits of speciﬁc ingre-
+dient choices, the general trends in the mean and variance in Fig. 3
+show us a number of interesting things:
+• At the largest physical scales there is a non-zero variance of ∼
+0.5 per cent. This is the limiting intrinsic accuracy of the emulator,
+even at the node cosmologies. Assuming that this is not a function
+of scale gives us a limiting RMS error with σ ≃ 0.007, beyond
+which we cannot push any model based on these data.
+• There is a systematic positive bias in the mean at the largest
+scales, k ≃ 0.02hMpc−1, of magnitude ∼ 2 per cent that is not im-
+proved by any choice of ingredient. This is caused by the unphysi-
+cal contribution of the one-halo term at large scales. This problem
+diminishes at higher z. We address this issue in Section 4.3.
+• There is a small (∼ 3 per cent on top of the previous 2 per
+cent) over prediction of mean power at k ≃ 0.07hMpc−1, which
+is a consequence of linear theory not containing the initial ‘pre-
+virialization’ dip in power, which is the ﬁrst non-linear (one-loop)
+effect determined by perturbation theory (Suto & Sasaki 1991). We
+address this issue in Section 4.2.
+• There is a general and signiﬁcant under-prediction of mean
+power (∼ 20 per cent) which peaks at k ≃ 0.7hMpc−1. This is
+the notorious transition region between the two- and the one-halo
+terms. No choice of ingredients dramatically ameliorates the lack
+of power in this region, which strongly suggests that a defect in
+the simplistic halo model is responsible for this error. On scales
+k ∼ 0.3hMpc−1, slightly larger than the peak of the transition re-
+gion, no choice of ingredient has an impact on the variance, which
+suggests that the missing part of the modelling has a signiﬁcant
+cosmology dependence. We address these issues with a number of
+tweaks that are described in the next Section.
+• On smaller scales, k > 1hMpc−1, the situation is improved,
+both in mean and variance, which suggests that a description of the
+power in the Universe originating from virialized haloes is more
+valid at these scales. It is for these scales that the mean and vari-
+ance can be signiﬁcantly improved by making a careful choice of
+ingredients.
+We now inspect the different rows of Fig. 3 in detail, and use
+this information to decide on an optimal set of ingredients upon
+which we base our augmented halo model.
+3.1 Two-halo term
+The top row of Fig. 3 shows the effect on the power spectrum of
+different choices for the two-halo term: either simple linear theory,
+de-wiggled linear theory (discussed in Section 4.1), or the full two-
+halo term (equation 2). We see that the difference between using
+linear theory or the standard two-halo term is tiny for the matter–
+matter power spectrum. This is because these only differ on scales
+where the one-halo term dominates the total power spectrum. This
+implies that the choice of halo bias has an insigniﬁcant effect on
+the calculation for the matter–matter power. One the other hand,
+we see a slight improvement when we use de-wiggled linear the-
+ory, but only in the variance of the predictions at k ∼ 0.1hMpc−1.
+This improvement arises because some of the scatter in predictions
+that occurs when using linear theory primarily originates through
+the BAO not being damped, but this only contributes to the scatter
+since the mean of the wiggle is zero and the location of the wiggles
+are roughly uncorrelated between the different cosmologies. In pre-
+vious versions of HMCODE we used linear theory for the two-halo
+term, but the results here lead us to choose de-wiggled linear theory
+for the HMCODE-2020 two-halo term, and therefore to ignore the
+integral term that usually appears in equation (2), which is equiva-
+lent taking the k → 0 limit. Ignoring this integral has the advantage
+of approximately halving the computational time.
+3.2 Halo mass function
+In the second row of Fig. 3 we show the differences that arise from
+choice of mass function, but all with a virial halo deﬁnition. We
+compare Sheth & Tormen (1999), Press & Schechter (1974), Tin-
+ker et al. (2008, 2010), and Despali et al. (2016). We note that the
+Tinker et al. (2008) and Despali et al. (2016) mass functions do
+not satisfy the required normalisation condition for the mass func-
+tion, but violating this condition does not present a problem for the
+one-halo term in practice because the integral (equation 3) only de-
+pends on the properties of haloes in a tight mass range6. We see
+that the Despali et al. (2016) mass function provides the best mean
+for k < 1hMpc−1 but that it becomes considerably worse than the
+other choices at smaller scales. Unsurprisingly, Press & Schechter
+(1974) produces a poor mean and large variance while both the
+Tinker et al. (2008, 2010) mass functions perform very similarly.
+Somewhat surprisingly, the Sheth & Tormen (1999) mass function
+slightly outperforms those of Tinker et al. (2008, 2010) both in the
+mean prediction and in the variance at k ∼ 1hMpc−1. This is de-
+spite the fact that Tinker et al. (2008, 2010) has been demonstrated
+to be a better ﬁt to the mass function data measured from simula-
+tions. The improvement in variance is presumably because Sheth
+& Tormen (1999) was calibrated to a wider range of cosmologies
+than Tinker et al. (2008, 2010). Based on this, we continue to use
+the Sheth & Tormen (1999) as the HMCODE-2020 halo mass func-
+tion, as in previous versions of HMCODE.
+3.3 Halo overdensity
+In the third row of Fig. 3 we also show how the power spectrum
+predictions change when using the Tinker et al. (2010) mass func-
+tion, but for different deﬁnitions of the halo boundary, either 200
+times the mean matter density, the virial deﬁnition, or 200 times the
+critical density. This is possible for the Tinker et al. (2010) function
+because mass-function parameters are provided for a range of halo-
+mass deﬁnitions that can be interpolated between. We also change
+the halo concentration relation to that appropriate for the new deﬁ-
+nition using results from Duffy et al. (2008). Using M200,c is far less
+accurate, both in terms of mean and variance, compared to either
+M200 or Mvir. For Tinker et al. (2010), using M200 is slightly prefer-
+able to Mvir, but the performance is still poorer for k < 3hMpc−1
+than the model that adopts Mvir with the Sheth & Tormen (1999)
+mass function and it also only provides marginal beneﬁts for the
+variance at smaller scales. This supports claims in Courtin et al.
+(2011), Despali et al. (2016) and Mead (2017) that a virial deﬁ-
+nition for haloes is preferable and is able to capture some of the
+complicated cosmology dependence of non-linear quantities.
+In the fourth row we compare different choices for the cal-
+culation of the virial halo deﬁnition ∆v and the critical-collapse
+threshold δc. For ∆v we compare using either the Bryan & Nor-
+man (1998) or the Mead (2017) ﬁtting formulae, whereas for δc
+we compare ﬁxing 1.686, the Nakamura & Suto (1997) ﬁtting for-
+mula and the Mead (2017) ﬁtting formula. The Mead (2017) ﬁtting
+6 For mass functions that do not satisfy the normalisation condition we
+force the large-scale normalisation of the two-halo term to be correct via
+the procedure described in the appendix of Mead et al. (2020).
+MNRAS 000, 1–17 (2020)
+
+--- Page 8 ---
+8 A. J. Mead et al.
+formulae for δc and ∆v are similar in scope to their predecessors,
+but were ﬁtted to spherical-collapse calculations for a wider range
+of cosmologies and are more accurate for dark-energy models –
+they are detailed in Appendix A. We see that choices of δc make
+very little difference to the overall mean prediction or to the stan-
+dard deviation of predictions. However, there is an improvement in
+the mean and variance when we use Mead (2017) for ∆v. For this
+reason we decide to use the virial deﬁnition and the Mead (2017)
+ﬁtting formulae for HMCODE-2020 for both δc and ∆v.
+3.4 Halo concentration
+In the ﬁfth row of Fig. 3, we show the impact of different
+concentration–mass relations for the NFW halo proﬁle. We see
+that these only impact upon predictions at the comparatively small
+scale of k > 1hMpc−1, which makes sense since these changes
+only affect the innermost portions of the halo. Using either of the
+two concentration–mass relations presented in Bullock et al. (2001)
+provide similarly good mean predictions, however, using the more
+complicated model minimizes the variance at the smallest scales.
+Either model suppresses the variance dramatically compared to us-
+ing concentration–mass relations from Duffy et al. (2008), which
+makes sense because the Bullock et al. (2001) relations are ex-
+pressed as in terms of cosmology-dependent quantities, such as
+σ (M, z) or M∗(z), deﬁned via σ (M∗, z) = δc(z), whereas the rela-
+tions of Duffy et al. (2008) are expressed as simplistic power-laws
+as functions of halo mass. It is clear that the concentration–mass
+relation has cosmology dependence, and so a relation that includes
+this is to be preferred. We also see an improvement in the vari-
+ance when we apply the Dolag et al. (2004) correction (present
+in our baseline model) for dark-energy cosmologies. We therefore
+choose to use the full Bullock et al. (2001) relation with a Dolag
+et al. (2004) correction in HMCODE-2020, exactly as in previous
+versions of HMCODE.
+3.5 Massive neutrino choices
+Finally, in the bottom row of Fig. 3 we show the impact of different
+choices regarding the implementation of massive neutrinos in our
+halo model. The baseline case is that the variance that appears in the
+mass function (equation 7) is calculated using the cold–cold spec-
+trum, neutrino mass is removed from the one-halo term (discussed
+below equation 5), and that neutrino mass is counted as matter in
+spherical-collapse calculations of ∆v(z) and δc(z) (equations 5 and
+7). We show this baseline case as well as what happens when each
+of this assumptions is modiﬁed in turn: calculating the variance us-
+ing the matter–matter spectrum; ignoring the (1 − fν ) correction
+to halo mass, therefore assuming that neutrinos cluster along with
+cold matter; accounting for massive neutrinos in the calculation of
+δc and ∆v via the Mead (2017) ﬁtting functions (see Appendix A).
+We see that the mean deviation and variance are minimized when
+we take σcc(M) and keep the factors of (1 − fν ) both of these
+choices are in agreement with with results presented in Massara
+et al. (2014). We also see an improvement when we use the Mead
+(2017) relations for δc and ∆v that have a massive-neutrino depen-
+dence, thus we choose this for HMCODE-2020.
+4 HMCODE 2020
+Following Mead et al. (2015, 2016), in this Section we detail some
+non-standard features that we are forced to add to the halo model
+power spectrum calculation in order to return a good match to the
+simulation data across a wide-range of cosmologies. While these
+tweaks are not from ﬁrst principles, we ﬁnd that they are essential in
+order to get a good match to power spectra measured in simulations.
+These parameters make up for inherent deﬁciencies in the standard
+halo-model calculation, some of which have been addressed by
+other authors: beyond-linear perturbation theory (Smith et al. 2007;
+Valageas & Nishimichi 2011; Schmidt 2016; Philcox et al. 2020);
+non-linear halo bias (Smith et al. 2007; Mead & Verde 2020); halo
+exclusion (Takada & Jain 2004; Smith et al. 2011; Cacciato et al.
+2012; van den Bosch et al. 2013); proﬁle compensation (Cooray
+& Sheth 2002; Chen & Afshordi 2019); aspherical haloes (Smith
+& Watts 2005); scatter in halo properties at ﬁxed mass (e.g., Gio-
+coli et al. 2010); matter not contained in haloes (Smith & Markovic
+2011; Voivodic et al. 2020); halo substructure (Sheth & Jain 2003;
+Giocoli et al. 2010). We do not include any of these advanced strate-
+gies in the present work because they can considerably increase
+the computation time of a numerical halo-model implementation;
+one of the prime advantages of HMCODE is that the calculation is
+fast. In Section 5 we ﬁt our model to the node cosmologies of the
+FRANKEN EMU and MIRA TITAN emulators.
+4.1 BAO damping
+The ﬁrst addition we make is to explicitly add baryon-acoustic
+oscillation (BAO) damping to the halo model. It is well known
+that non-linear gravitational evolution smears out the initially clear
+BAO signal. In conﬁguration space this manifests as a decrease in
+amplitude and a broadening of the BAO peak in the correlation
+function. In Fourier space this manifests as a scale-dependent de-
+crease in amplitude of the ‘wiggle’ part of the power spectrum (e.g.,
+Crocce & Scoccimarro 2006; Taruya et al. 2010; Senatore & Zal-
+darriaga 2015). To calculate de-wiggled linear theory we split the
+linear power spectrum into the sum of a smooth broadband compo-
+nent, Psmt(k, z), and a BAO wiggle,7 Pwig(k, z):
+Plin mm(k, z) = Psmt(k, z) + Pwig(k, z) . (14)
+We then damp the wiggle using the standard result for perturba-
+tion theory (e.g., Crocce & Scoccimarro 2006) before returning the
+wiggle back to the smooth power spectrum to create the de-wiggled
+linear spectrum,
+Pdwl(k, z) = Plin mm(k, z) − (1 − e−k2σ 2 v,mm(z))Pwig(k, z) . (15)
+This procedure involves no additional free parameters.
+4.2 Perturbative damping of the two-halo term
+To form our two-halo term we also damp the de-wiggled power
+spectrum, so that
+P2H mm(k, z) = Pdwl(k, z)
+[
+1 − f (k/kd)nd
+1 + (k/kd)nd
+]
+. (16)
+As long as nd > 0, the multiplicative term in square brackets is
+unity for k ≪ kd and (1 − f ) for k ≫ kd. Perturbation theory tells
+us that the largest-scale non-linear effect is a slight (few per cent
+7 To create the smoothed power spectrum we ﬁrst divide the linear spec-
+trum by the ‘no-wiggle’ approximation from Eisenstein & Hu (1998) and
+we then smooth the resulting function of ln(k/hMpc−1) with a Gaussian
+with σ = 0.25. The eventual de-wiggled power is quite insensitive to σ ,
+and our results are minimally affected for values between 0.15 and 0.35.
+MNRAS 000, 1–17 (2020)
+
+--- Page 9 ---
+Improved non-linear power spectra 9
+at k ∼ 0.03hMpc−1 at z = 0) damping of power that arises be-
+cause voids become larger, but grow less quickly, than linear theory
+would predict, which is what this term aims to encapsulate. This in-
+troduces the free parameters f , nd and kd. Note that the form of the
+damping in equation (16) is different to that in the previous versions
+of HMCODE. Using equation (16) for our two-halo term means that
+we ignore the integral terms that appear in equation (2), effectively
+setting them to unity, as justiﬁed in Section 3.1.
+4.3 Large-scale damping of the one-halo term
+As shown in Smith et al. (2003), as a consequence of mass and mo-
+mentum conservation, the one-halo term should grow as P1H(k) ∝
+k4 at large scales, rather than being constant. This feature is absent
+in the standard halo-model calculation because of a failure to ac-
+count for negative perturbations (only positive-density haloes are
+considered; Cooray & Sheth 2002 and Chen & Afshordi 2019 dis-
+cuss proﬁle compensation as a way round this). We impose this
+restriction on the one-halo term via the ad-hoc modiﬁcation
+P1H mm(k, z) → P1H mm(k, z) × (k/k∗)4 1 + (k/k∗)4 , (17)
+which suppresses the (otherwise constant) one-halo term at large
+scales but leaves it unchanged at small scales. This term introduces
+the single free parameter k∗. If a suppression is not imposed, the
+one-halo term can unphysically contribute power on large scales
+(k <∼ 0.01hMpc−1 at z = 0) where linear theory is known to be near
+perfect. In previous versions of HMCODE a different form for one-
+halo damping was used, with exponential damping, but we prefer
+the current form since it respects the physical P1H ∝ k4 large-scale
+limit.
+4.4 One-halo ingredients
+We adopt the mass function of Sheth & Tormen (1999):
+F(ν)dν = A
+[
+1 + 1 (qν2)p
+]
+e−qν2/2 dν , (18)
+where ν is the peak height, deﬁned in equation (7), and the normal-
+isation A is constrained by the condition that F(ν)dν must inte-
+grate to unity. Standard values are p = 0.3, q = 0.707, which gives
+A ≃ 0.216. Note that the mass function in equation (18) has no ex-
+plicit cosmology or redshift dependence, which is all encoded in
+the transformation ν = δc(z)/σ (M, z). We take δc(z) to be given
+by the ﬁtting formula in Mead (2017), which is detailed in Ap-
+pendix A and which accurately reproduces spherical-collapse cal-
+culations for a wide range of cosmologies. This reduces to the stan-
+dard ≃ 1.686 when Ωm = 1, but is more accurate than the ﬁtting
+formula of Nakamura & Suto (1997) for dark-energy cosmologies.
+As in Mead et al. (2015, 2016), we take our halo proﬁles to
+be a modiﬁed form of those from Navarro, Frenk & White (NFW;
+1997)
+ρc(M, r) ∝ 1 r/(ν η rs)[1 + r/(ν η rs)]2 , (19)
+with rs related to rv by the concentration parameter: c = rv/rs. The
+proﬁle is assumed to extend out to ν η rv, and to be zero beyond
+that. Here η is a new free ‘halo bloating’ parameter; η = 0 would
+correspond to the standard NFW proﬁle. As shown in Copeland,
+Taylor & Hall (2020), the factors of ν η in equation (19) corre-
+spond to the Fourier-space change W (M, k, z) → W (M, ν η k, z) ap-
+plied to the halo window functions in equation (3). The normalisa-
+tion of the NFW proﬁle is calculated from equation (5), ensuring
+that the halo mass is enclosed within the (modiﬁed) virial radius.
+We take ∆v(z) from the spherical-collapse ﬁtting function provided
+by Mead (2017), which is similar to that given in Bryan & Nor-
+man (1998), but more accurate for dark energy cosmologies. The
+formula is detailed in Appendix A.
+We take our halo mass–concentration relation to be that of
+Bullock et al. (2001)
+c(M, z) = B
+[ 1 + zf(M, z)
+1 + z
+]
+, (20)
+where the formation redshift, zf is calculated from
+g(zf)
+g(z) σcc(γM, z) = δc(z) . (21)
+This is essentially answering the question of: ‘at what redshift did
+the halo attain a fraction γ of its ﬁnal mass at z?’ γ = 0.01 is taken,
+exactly as in Bullock et al. (2001), even though it is strange for the
+concentration to be determined when such a small fraction of the
+mass has accumulated. g(z) is the linear growth function, which
+is discussed in Appendix A. For cosmologies that have a scale-
+dependent linear growth, we calculate a linear growth function
+in the large-scale limit with neutrinos clustered along with CDM.
+When solving equation (21) it is possible to ﬁnd zf < z, in this case
+we follow Bullock et al. (2001) and force zf = z so that the halo
+concentration can never be below the value B, which we take as a
+free parameter.
+We modify the concentration–mass relation so as to be appro-
+priate for dark-energy cosmologies using the prescription of Dolag
+et al. (2004), whereby we modify the concentration by the ratio of
+linear growth factors at the halo ‘collapse’ redshift
+c(M, z) → c(M, z) g(zc) gΛ(zc) gΛ(z) g(z) . (22)
+gΛ(z) is the growth factor calculated in an equivalent ΛCDM cos-
+mology where we force the dark energy to be Λ (ﬁxing w = −1
+and wa = 0), enforce ﬂatness (ﬁxing ΩΛ = 1 − Ωm) and convert
+any neutrino mass into CDM mass. The ﬁnal fraction on the right-
+hand side of equation (22) was not present in previous HMCODE
+versions, or in Dolag et al. (2004), but we consider it necessary
+for the correction to make sense in the high-z limit when the dark-
+energy density is too small to have an appreciable effect on the for-
+mation of haloes. Dolag et al. (2004) showed that evaluating their
+correction at the halo-collapse redshift was almost equivalent to
+evaluating it at an inﬁnite redshift, so when evaluating the formula
+numerically we take zc = 10 to be suitably inﬁnite. Note that in
+Mead et al. (2016) the correction in equation (22) was strength-
+ened via an additional 1.5 exponent, but we do not ﬁnd this to be
+necessary in our present work.
+4.5 Total power
+As in Mead et al. (2015, 2016) we ﬁnd it necessary to modify the
+transition between the two- and the one-halo terms when construct-
+ing the full halo-model power. We do this via
+∆2 HM(k, z) = [ [∆2 2H(k, z)]α + [∆2 1H(k, z)]α ]1/α , (23)
+where α = 1 would correspond to a standard transition. α < 1
+smooths the transition while α > 1 sharpens it. We treat the pa-
+rameter α as free.
+MNRAS 000, 1–17 (2020)
+
+--- Page 10 ---
+10 A. J. Mead et al.
+5 NON-LINEAR MODEL
+5.1 Parameter ﬁtting
+The free parameters in our model are constrained using the 37 node
+cosmologies of the FRANKEN EMU emulator, which reports to be
+accurate at the 4 per-cent level. However, this is the quoted accu-
+racy for the emulation scheme, and evaluating at the node cosmolo-
+gies is considerably more accurate given that this involves no inter-
+polation. From Fig. 1 we estimate the accuracy to be <∼ 1 per cent at
+the nodes. The set of node cosmologies spans a Latin Hypercube,
+with parameter ranges given in Table 1. Working with the nodes
+has the additional advantage of allowing us to exploit the Hyper-
+cube design. The parameter space of FRANKEN EMU encompasses
+ωm, ωb, ns, σ8, w and h.
+Our best-ﬁt parameters are given in Table 2. To perform the ﬁt-
+ting we used the Nelder & Mead (1965) simplex algorithm with a
+large number of initial starting points. We constrain the parameters
+using all node cosmologies, with an equal logarithmic weight in k
+between 0.01 and 10hMpc−1 and using data from z = 0, 0.5, 1 and
+2 with equal weight. Initially cosmologies and redshifts were ﬁtted
+independently, taking constant values for parameters, to determine
+if the model worked well for the cosmologies on a case-by-case
+basis. We then ﬁtted the cosmologies and redshifts simultaneously,
+and plot the residuals to determine reasonable functional forms to
+encompass cosmology and redshift dependence. We parametrize
+this via quantities that depend on the power spectrum shape and
+amplitude, rather than the classic cosmological parameters. This is
+sensible because the Universe does not really know the value of
+cosmological parameters like h, Ωm, w etc., instead structure for-
+mation is driven by the spectral shape and amplitude, and evolution
+(Peacock & Dodds 1994; Smith et al. 2003). Our functional forms
+thus depend on σ8,cc(z) and neffcc (z) (equations 8 and 11). It is im-
+portant to note that all the cosmology dependence of parameters in
+our model depend on the cold spectrum, as this is the quantity that
+drives structure formation in massive-neutrino cosmologies. Recall
+that the cold power spectrum is equal to the matter power spectrum
+in the absence of massive neutrinos.
+5.2 Model comparison
+Our model is shown compared to the 37 node cosmologies of
+FRANKEN EMU in Fig. 1 and then compared to the 36 node cos-
+mologies of MIRA TITAN in Fig. 2, alongside comparisons with
+other popular ﬁtting functions. In the FRANKEN EMU comparison
+we show linear theory, HALOFIT from Smith et al. (2003) and Taka-
+hashi et al. (2012) and HMCODE from Mead et al. (2015) and Mead
+et al. (2016). In the MIRA TITAN ﬁgure we omit comparisons with
+Smith et al. (2003) and Mead et al. (2015) since these models were
+not ﬁtted to cosmologies that included massive neutrinos. In Fig. 2
+we colour the cosmologies according to the neutrino mass in order
+to show the correlation with the error. The accuracy of all HMCODE
+and HALOFIT versions are summarised in Table 3. In Appendix D
+we show additional comparisons between HMCODE-2020, some
+other emulators, and the recent version of HALOFIT from Smith &
+Angulo (2019).
+In the bottom row of Figs. 1 and 2 we see a comparison of
+linear theory (from CAMB, which we also use in HMCODE-2020)
+against the emulators. We see that linear theory provides a good
+description of the data at large scales, but we see that it starts to
+underestimate the true power spectrum at smaller scales. How well
+linear theory matches the non-linear result is a function of both z
+and cosmology, as would be expected, with linear theory providing
+a better match to smaller scales at higher z. It is perhaps surprising
+that we see a small, per-cent level, scatter even at the largest scales
+shown, when we know that linear theory should be a near-perfect
+(Lesgourgues 2011) description of the power spectrum. This scatter
+arises due to the emulation scheme not perfectly reproducing the
+results at the node cosmologies, and so this gives an indication of
+how accurately the emulators work in the best-case scenario. If we
+take the error to be scale independent, then the emulator predicts
+the true power for the node cosmologies with an accuracy better
+than 1 per cent.
+Fig. 1 shows the performance of the two different versions
+of HALOFIT, the original of Smith et al. (2003) and the update of
+Takahashi et al. (2012), compared to the FRANKEN EMU node cos-
+mologies. We see that the original Smith et al. (2003) model sys-
+tematically under-predicts the power spectrum for k > 0.1hMpc−1
+to a level that reaches tens of per cent by k = 10hMpc−1. The
+HALOFIT of Takahashi et al. (2012) performs much better, with er-
+rors around the 10 per cent level for the range of scales and red-
+shifts we show. The general under-prediction of power at small
+scales of the original HALOFIT was one of the issues addressed by
+Takahashi et al. (2012) by using simulations with higher resolution.
+In Fig. 2 we show the comparison with MIRA TITAN, which con-
+tains cosmologies with time-varying dark energy equations of state,
+w(a) = w0 + (1 − a)wa, so we have to make a choice if we inter-
+pret the Takahashi et al. (2012) ‘w’ as w0 or w(a). We chose the
+latter based on the fact that this produces better results. The same
+choice is made in the implementation of Takahashi et al. (2012)
+within CAMB. We show results with an unpublished version of the
+Bird et al. (2012) neutrino model applied to the Takahashi et al.
+(2012) HALOFIT, as this is the default HALOFIT prediction given
+by CAMB, this is discussed in Appendix B. In Fig. 2 we can see
+that the HALOFIT error degrades when massive neutrinos and time-
+varying dark energy are added. There is a noticeable correlation
+of the error with neutrino mass at z > 0. In both ﬁgures there is a
+signiﬁcant scatter around the BAO scale and a further scatter for
+k ∼ 10hMpc−1 at z = 0. At higher redshifts there is a systematic
+‘kink’ feature in the residuals at k ∼ 1hMpc−1.We ﬁnd that the
+RMS accuracy of the Takahashi et al. (2012) version of HALOFIT
+is 4.2 per cent over both sets of emulator nodes, but that errors can
+be as much as 24.7 per cent for some cosmologies.
+Fig. 1 also shows the performance of the Mead et al. (2015)
+and Mead et al. (2016) versions of HMCODE compared to the node
+cosmologies of FRANKEN EMU. Both HMCODE versions were ﬁt-
+ted to the node cosmologies of FRANKEN EMU, so these results
+present a best-case scenario for the models. We see that the perfor-
+mance of the two versions are almost identical, with an RMS error
+of 2.3 per cent and the error rarely exceeding 5 per cent. The perfor-
+mance degrades at k ≃ 10hMpc−1 at z = 2 compared to the other
+scales and redshifts. Fig. 2 shows the performance of HMCODE to
+the MIRA TITAN nodes. The Mead et al. (2015) version is omitted
+from this ﬁgure as it was not designed to work with cosmologies
+that include massive neutrinos. We see that for low neutrino mass
+the performance is similar to the case of FRANKEN EMU, which
+is reassuring given that this version of HMCODE was not ﬁtted to
+MIRA TITAN data. However, we see a signiﬁcant error for higher
+neutrino masses which manifests as a systematic under-prediction
+of power for k ≃ 0.1hMpc−1 followed by a signiﬁcant and system-
+atic over-prediction of power for k ≃ 1hMpc−1. For MIRA TITAN
+the RMS error of this version of HMCODE is 4.2 per cent with errors
+as large as 22.9 per cent for the most extreme neutrino masses. The
+neutrino model of HMCODE was only ﬁtted to data for mν < 0.6eV,
+MNRAS 000, 1–17 (2020)
+
+--- Page 11 ---
+Improved non-linear power spectra 11
+Table 2. HMCODE-2020 parameters. We list the parameter, with a short explanation of the meaning of the parameter, the equation where the parameter is
+deﬁned in the text and the default value. We then show the best-ﬁtted value, which in most cases is a functional form, and then an example of this function
+evaluated (to 3 signiﬁcant ﬁgures) at z = 0 for a standard ΛCDM (Ωm = 0.3, σ8 = 0.8) cosmology. There are a total of 12 ﬁtted parameters.
+Parameter Explanation Equation Default value Fitted functional form or value Example z = 0 value (3 s.f.)
+kd Two-halo term damping wavenumber 16 - 0.05699 × σ −1.089 8,cc (z) hMpc−1 0.073hMpc−1
+f Two-halo term fractional damping 16 0 0.2696 × σ 0.9403 8,cc (z) 0.219
+nd Two-halo term damping power 16 - 2.853 2.85
+k∗ One-halo term damping wavenumber 17 0 0.05618 × σ −1.013 8,cc (z) hMpc−1 0.070hMpc−1
+η Halo bloating 19 0 0.1281 × σ −0.3644 8,cc (z) 0.139
+B Minimum halo concentration 20 4 5.196 5.20
+α Transition smoothing 23 1 1.875 × (1.603)neffcc 0.719
+Table 3. Accuracy of different predictions schemes for the non-linear matter power spectrum compared to the node cosmologies of FRANKEN EMU and MIRA
+TITAN. The number of ﬁtted parameters is given, along with the additional number of ﬁtted parameters for massive-neutrino models. The ﬁrst number in
+the accuracy columns show the RMS residual of the model with respect to the emulator averaged logarithmically over k (between 0.01 and 10hMpc−1 for
+FRANKEN EMU and between 0.01 and 7hMpc−1 for Mira Titan) and over z = 0, 0.5, 1 and 2. The second number in the accuracy column shown the maximum
+error over the same range over all node cosmologies.
+Prediction scheme Reference # ﬁtted parameters FRANKEN EMU error [%] MIRA TITAN error [%] RMS max RMS max
+HMCODE-2020 This paper 12 1.7 10.6 2.5 15.9
+HMCODE Mead et al. (2016) 12 (+2) 2.3 12.9 4.2 22.9
+HMCODE Mead et al. (2015) 12 2.2 12.5 -
+HALOFIT Takahashi et al. (2012), Bird et al. (2012) 34 (+6) 3.6 16.5 5.0 24.7
+HALOFIT Smith et al. (2003) 30 9.5 43.5 -
+so it is perhaps not surprising that it fails more signiﬁcantly for
+higher neutrino masses. These results are in accordance with those
+presented in Lawrence et al. (2017).
+HMCODE-2020 can be seen in the top rows of Fig. 1
+(FRANKEN EMU) and Fig. 2 (MIRA TITAN). The model was ﬁt-
+ted FRANKEN EMU, but not to MIRA TITAN. The mean error be-
+tween our new model from the data is 1.7 per cent for FRANKEN
+EMU and we can see that the error rarely exceeds 5 per cent, with
+it being around 10 per cent in the worst-case scenario (z = 2,
+k ≃ 10hMpc−1). This represents a signiﬁcant improvement over
+all previous ﬁtting functions for the non-linear matter–matter power
+spectrum. For MIRA TITAN, which is not used in our ﬁtting, the re-
+sults are degraded, but we still have an RMS error of 2.5 per cent
+and a worst-case error of 15.9 per cent, both of which are signif-
+icantly better than the other models. As for the other versions of
+HMCODE, the performance degrades slightly at z = 2 compared to
+the other redshifts. This is perhaps surprising given that one may
+assume non-linear structure formation to be simpler at higher red-
+shift given that structure is less developed. However, this may be
+because the assumptions in the halo model of virialized spherical
+haloes may be less valid at higher redshift, when structure is form-
+ing more rapidly due to the shape of standard linear power spectra8.
+We also see that there is some correlation of the error with neu-
+trino mass, with the model systematically over-predicting power for
+k ≃ 1hMpc−1 at z = 0 and systematically under-predicting power
+for k ≃ 0.2hMpc−1 at z = 2 for the highest neutrino masses. We
+also note that for a few cosmologies the model fails more severely
+8 At early times, many scales cross the threshold for collapse simultane-
+ously because ∆2 is roughly constant at the relevant scales. At later times
+∆2 is steeper and structure formation is more orderly.
+for k > 1hMpc−1. As shown in Appendix C, these speciﬁc cos-
+mologies all have early-time dark energy equations of state that are
+close to zero, and therefore qualify as ‘early dark energy’ cosmolo-
+gies. These equations of state means that the dark-energy density
+decays very slowly with redshift compared to other models; for ex-
+ample Ωw(z = 100) ∼ 0.1. We suspect that cosmologies like these
+may have signiﬁcantly different structure formation pathways, and
+that our prescription for calculating the halo concentration may not
+be correct for these exotic cosmologies.
+5.3 Comments on HMCODE parameters
+We now comment on the values of some of the HMCODE ﬁtted
+parameters shown in Table 2:
+• The value of f at z = 0 in a standard ΛCDM cosmology is
+0.22 with kd = 0.073hMpc−1. Referring to equation (16), this is
+perhaps surprising since we anticipated that this parameter would
+account for few per-cent (not 20 per cent) effects at ≃ 0.03hMpc−1,
+which would cover perturbative effects at these scales. However,
+this damping does have per-cent level effects on the power at
+k = 0.04hMpc−1 so it feasibly does account for this damping, but it
+has a much larger effect at smaller scales than we anticipated (≃ 10
+per cent at k = 0.1hMpc−1). From Fig. 1 we can see that linear
+theory already under-predicts the power by around 10 per cent at
+this scale so adding another 10 percent deﬁcit at this scale without
+any compensation would be catastrophic. The required compensa-
+tion arises from the α parameter (equation 23) that is smoothing
+the transition between the two- and one-halo term, such that part of
+the one-halo term adds power back at these scales.
+• The wavenumbers for the two-halo damping and one-halo
+damping are very similar, both ≃ 0.07hMpc−1. Given the very dif-
+MNRAS 000, 1–17 (2020)
+
+--- Page 12 ---
+12 A. J. Mead et al.
+ 0.8
+ 0.9
+ 1
+ 1.1
+ 1.2
+ 0.01  0.1  1  10
+PHMcode(k) / Phalo model(k)
+k / h Mpc-1
+Two-halo
+One-halo
+Full
+Figure 4. Comparison of the ratio of power spectra for HMCODE-2020
+compared to that from the regular halo-model calculation with the same
+basic ingredients. The models are shown for a standard ΛCDM cosmology
+at z = 0. The two-halo term (long dashed), the one-halo term (short-dashed),
+and the total (solid) are shown for each model to illustrate the main differ-
+ences between them.
+ferent roles that these damping terms play we can only assume this
+to be coincidental.
+• As in previous versions of HMCODE, we ﬁnd it necessary to
+include the halo bloating parameter η, which deforms haloes in a
+mass-dependent way. The z = 0 value for a standard ΛCDM cos-
+mology is 0.139, the fact that this is positive makes ν η in equa-
+tion (19) greater than unity for ν > 1 haloes and visa versa. This
+means that high-mass haloes are larger than they would otherwise
+be; ≃ 16 per cent larger for a ν = 3 (∼ 1015 h−1M⊙ at z = 0
+for standard ΛCDM) halo. A combination of this halo bloating,
+the concentration modiﬁcation, and the transition region smoothing
+seem to be necessary to get a good match to the non-linear power
+spectrum by creating a one-halo term that is more curved than the
+standard.
+• The value of η is closer to the default than it was in previous
+versions of HMCODE (where η ≃ 0.4). This is probably because
+our default halo model (Section 3), on which HMCODE is based, is
+a better description of the data prior to any parameter ﬁtting.
+Finally, in Fig. 4 we show a comparison between the power
+from the standard halo-model calculation described in Section 3,
+and the ﬁtted HMCODE as described in this Section. We see: the
+one-halo term at the largest scales falling off more steeply than
+standard (equation 17); the small-scale suppression in the two-halo
+term, for k ∼ 0.1hMpc−1 (equation 16); the boost in power in the
+transition region (k ∼ 0.5hMpc−1), we can infer that this is pre-
+dominantly due to the α parameter (equation 23) because this boost
+is not present in either the two- or the one-halo terms; and a boost
+of power at k ∼ 10hMpc−1 due to the modiﬁed concentration–mass
+relation.
+6 BARYONIC FEEDBACK
+In the previous Section we developed a model for the matter power
+spectrum assuming that gravity is the only important force for
+structure formation. This assumption is built in to our model given
+that we use ingredients for the halo model, such as the mass func-
+tion and halo proﬁles, that are calibrated on simulations that only
+consider the gravitational interaction, and also because we have ﬁt-
+ted our model to power spectra from such simulations. However, in
+reality we know that electromagnetic processes, particularly those
+associated with star formation and black-hole accretion, can have a
+signiﬁcant impact on the distribution of matter. In this Section we
+develop a simple model to account for the effect of these baryonic
+feedback processes on the matter power spectrum. This is possible
+with the halo model since we have physical information such as
+the masses, distribution, and structural properties of haloes that we
+expect to be altered by feedback.
+6.1 Baryonic feedback model
+We parametrize an effective model for baryonic physics by includ-
+ing three physically-motivated changes to the standard halo model
+(not HMCODE-2020) discussed in Section 3:
+• We allow feedback to deform haloes via a change in halo con-
+centration (Rudd et al. 2008) via the parameter B in equation (20).
+This is similar to the approach taken in Mead et al. (2015) and
+Mead et al. (2020). Physically we expect that gas expulsion from
+haloes removes mass from the halo centre, thus lowering the effec-
+tive concentration from the default B = 4.
+• We include a central delta-function term, of magnitude f∗, in
+the halo density proﬁle to account for the presence of stars within
+haloes. As shown in Fedeli (2014), Debackere et al. (2020) and
+Mead et al. (2020), a term like this is necessary to model the power
+spectra of stellar matter as seen in hydrodynamic simulations. Stars
+that have an appreciable effect on the matter power spectrum pre-
+dominantly cluster in the centres of haloes and this creates a shot-
+noise term in the power spectrum, as well a cross term between this
+and the NFW proﬁle, both of which contribute to additional small-
+scale power. The parameter 0 < f∗ < Ωb/Ωm can be thought of as
+an effective halo stellar mass fraction.
+• We account for gas expulsion by lowering the gas content of
+haloes via:
+fg(M) =
+( Ωb
+Ωm
+− f∗
+) (M/Mb)β
+1 + (M/Mb)β , (24)
+where fg is the halo gas fraction, the pre-factor in parenthesis is the
+available gas reservoir, while Mb > 0 and β > 0 are ﬁtted parame-
+ters. Haloes of M ≫ Mb are unaffected while those of M < Mb have
+lost more than half of their gas.
+To implement these changes, we replace the NFW window
+function, W (M, k), that would normally enter equation (3), with
+˜W (M, k) =
+[ Ωc
+Ωm
++ fg(M)
+]
+W (M, k) + f∗
+M
+¯ρ . (25)
+In the M ≪ Mb limit halo masses are lowered by the fraction
+Ωc/Ωm + f∗, while in the opposite limit they are altered by 1 − fν
+as in the gravity-only case. The removal of gas mass implied by
+equation (24) lowers the overall amplitude of the one-halo term as
+well as changes its shape.
+In previous versions of HMCODE the feedback model was
+more basic. The parameters B from equation (20) and η from equa-
+tion (19) were ﬁtted to data from the original OWLS simulations
+(Schaye et al. 2010; van Daalen et al. 2011) to provide a model
+that approximately matched the suppression due to AGN feedback.
+Both this change in halo concentration and this ‘halo bloating’ were
+found to be necessary to provide a good match. However, there was
+no term to account for star formation, so the model would only ever
+predict a suppression in power
+MNRAS 000, 1–17 (2020)
+
+--- Page 13 ---
+Improved non-linear power spectra 13
+6.2 Baryonic feedback parameters
+The free parameters in our feedback model are constrained using
+data from the hydrodynamical library9 of van Daalen et al. (2020),
+which contains simulations from the COSMO-OWLS (Le Brun et al.
+2014) and BAHAMAS10 (McCarthy et al. 2017) suites. We choose
+to ﬁt the power spectrum ‘response’, as advocated in Mead (2017),
+Cataneo et al. (2019) and Mead et al. (2020)11. For the simulations,
+the response is the matter–matter power spectrum measurement di-
+vided by that measured in an equivalent ‘gravity only’ simulation.
+This approach has the advantage that we cancel out Gaussian vari-
+ance at large scales in the simulations. For the halo model response
+we take the feedback model described in the previous subsection
+and divide it by the model described in Section 3. We ﬁt for the
+free parameters B (equation 20), Mb (equation 24), and f∗ (equa-
+tion 25), and we allow for redshift dependence of the form
+X(z) = X0 × 10zXz , (26)
+where X can be either B, Mb, or f∗ and there are two free parame-
+ters, X0 and Xz, for each X. This functional form was determined by
+initially ﬁtting the model independently of z and then examining the
+preferred trends in ﬁtted parameters. We ﬁx β = 2 in equation (25)
+since there was no clear preference for a speciﬁc value, and this
+worked well for all simulations considered. The eventual feedback
+model therefore has 6 parameters. Redshifts were ﬁtted simultane-
+ously from z = 0 to 1 with a linear weight, and wavenumbers were
+ﬁtted with a logarithmic weight from k = 0.03 to 20hMpc−1.
+The best-ﬁtting baryon feedback parameters for all the simula-
+tions we considered are listed in Table 4. All ﬁtted models have an
+RMS error of less than one per cent. We mainly focussed on simu-
+lations that include realistic AGN feedback, but we also constrained
+our model using the COSMO-OWLS REF and NO-COOL simulations,
+which are not considered to be realistic. However, the fact that the
+model is still able to ﬁt these simulations demonstrates some level
+of robustness. We see some obvious trends in our best-ﬁt parame-
+ters, particularly with the AGN ‘strength’, which is governed in the
+simulations by the sub-grid heating parameter TAGN – this is not
+a physical parameter that could be measured in the Universe. As
+feedback strength is increased Mb increases, which makes physical
+sense as more violent feedback expels more gas from the haloes.
+We also see a decrease in the star fraction, f∗, as TAGN increases,
+which indicates that star formation is being suppressed by AGN
+feedback. Surprisingly, we see a preference for f∗ to increase with
+z in all AGN feedback models, which taken literally would sug-
+gest that halo star fractions were higher in the past. This might be
+possible, if star formation peaked at higher redshifts and then shut
+off. However, this trend was not seen in Mead et al. (2020), which
+suggests that the relatively simplicity of the modelling presented
+here means that f∗ is capturing physics not associated directly with
+stars. In all simulations with AGN we see a preference for a de-
+crease in the concentration-mass parameter B away from the stan-
+dard value of 4. However, in BAHAMAS, B decreases with feedback
+strength while in COSMO-OWLS B increases. This difference may
+be due to the different hydrodynamical implementations between
+the two simulation suites, or it may point to a more complicated re-
+lationship between feedback strength and the back-reaction effect
+9 http://powerlib.strw.leidenuniv.nl
+10 http://www.astro.ljmu.ac.uk/ igm/BAHAMAS
+11 HMCODE-2020 matches the DMONLY spectra from the library at the
+≃ 2.5 per-cent level for k < 20hMpc−1, which is within the expected range
+based on Figs. 1 and 2.
+on the halo concentration. It may also be due to our model being
+overly simplistic since we take B and f∗ to be independent of halo
+mass or because we do not attempt to explicitly model the bound or
+ejected gas proﬁles. In general, the feedback in COSMO-OWLS has a
+stronger impact on the power spectrum than that in BAHAMAS, and
+it is possible that there is a non-monotonic relationship between
+the feedback strength and the effect on B. As shown in McCarthy
+et al. (2018), the power spectrum response to feedback when the
+neutrino mass is varied is quite minimal. This is reﬂected in the
+relatively similar best-ﬁtting model parameters, particularly for the
+Planck 2015 case where the other cosmological parameters are all
+adjusted to be best-ﬁtting for the Planck data, which preserves the
+linear spectrum shape and therefore the feedback response.
+6.3 Single-parameter model
+It may be preferable to have a less general, but single-parameter,
+model for baryonic feedback. Since degeneracies may exist be-
+tween the 6 parameters of our model, top-hat priors may not rep-
+resent the true uncertainty, while also slowing down MCMC anal-
+yses. Based on the BAHAMAS best-ﬁtting parameters in Table 4
+we see roughly linear trends between parameters and the feedback
+temperature. We therefore propose the model detailed in Table 5,
+where all 6 feedback parameters have been linearly ﬁtted as func-
+tions of log10(TAGN/K) for the BAHAMAS simulations. Given our
+modelling it is not possible to have a single-parameter model that
+works for both COSMO-OWLS and BAHAMAS since we observe the
+opposite trend in the mass-concentration parameter B with TAGN in
+each case. We therefore present a model only for BAHAMAS, al-
+though it would be straightforward to develop a similar model for
+COSMO-OWLS. In Fig. 5 we show the performance of our single-
+parameter model against the three different TAGN BAHAMAS sim-
+ulations to which it was ﬁtted. We see that the single-parameter
+model response follows the simulation response to within a couple
+of per cent across the entire range of scales shown. The largest er-
+rors are at the largest scales at z = 1, where the scale-dependence
+of the departure of the response from unity in the model does not
+follow the simulations particularly well. However, the amplitude of
+the maximum dip in power and the smaller-scale increase in power
+are both well recovered. It should be noted that this one-parameter
+model has no limit in which the ‘gravity only’ result is recovered.
+For comparison, in Fig. 5 we also show the feedback model from
+the previous versions of HMCODE. The suppression in the previous
+model activates at smaller scales compared to the new model, pre-
+dicts more suppression than all scenarios discussed in this paper for
+k > 5hMpc−1, and has no upturn because there was no attempt to
+model star formation in Mead et al. (2015).
+In Fig. 5 we also show the performance of the same single-
+parameter model against the extreme AGN 8.7 simulation from
+the COSMO-OWLS suite. This feedback model was not used in
+the generation of our feedback model, but is well matched when
+assigned with an effective BAHAMAS log10(TAGN/K) = 8.3. The
+other COSMO-OWLS AGN 8.0 and 8.5 models can be similarly well
+matched with effective log10(TAGN/K) = 7.7 and 8.0 respectively.
+We should not be surprised that the effective BAHAMAS AGN tem-
+perature assigned to these COSMO-OWLS feedback scenarios is dif-
+ferent from their COSMO-OWLS temperature because the underly-
+ing physical feedback model differs between the two simulation
+suites. However, it is pleasing that the same physical model can be
+made to work for both suites. Of all the feedback models the ex-
+treme COSMO-OWLS model shown in the Figure is the least well
+matched, with the largest errors at z = 1 for k < 3hMpc−1.
+MNRAS 000, 1–17 (2020)
+
+--- Page 14 ---
+14 A. J. Mead et al.
+Table 4. Best-ﬁtting parameter values for our 6-parameter feedback model that match the data from BAHAMAS and COSMO-OWLS hydrodynamical simulations.
+The exact cosmological parameters of each simulation can be found in table 2 of van Daalen et al. (2020). For the WMAP 9 simulations with neutrinos the
+value of σ8 decreases as the neutrino mass increases. For the Planck 2015 simulations with neutrinos all cosmological parameters change as the neutrino mass
+changes such that the Planck CMB data remain well ﬁtted.
+Simulation suite Feedback log10(TAGN/ K) Cosmology Mν / eV B0 Bz f∗,0/10−2 f∗,z log10(Mb,0/ h−1M⊙) Mb,z
+BAHAMAS AGN 7.6 WMAP 9 0 3.55 −0.060 2.06 0.40 13.52 −0.13
+BAHAMAS AGN 7.8 WMAP 9 0 3.41 −0.066 2.03 0.41 13.84 −0.14
+BAHAMAS AGN 8.0 WMAP 9 0 3.37 −0.075 1.94 0.41 14.24 −0.05
+BAHAMAS AGN 7.8 Planck 2013 0 3.55 −0.066 1.85 0.42 13.78 −0.16
+BAHAMAS AGN 7.8 WMAP 9 0.06 3.41 −0.065 2.09 0.41 13.84 −0.13
+BAHAMAS AGN 7.8 WMAP 9 0.12 3.42 −0.071 2.09 0.42 13.88 −0.16
+BAHAMAS AGN 7.8 WMAP 9 0.24 3.36 −0.069 2.30 0.40 13.86 −0.14
+BAHAMAS AGN 7.8 WMAP 9 0.48 3.28 −0.071 2.65 0.39 13.86 −0.10
+BAHAMAS AGN 7.8 Planck 2015 0.06 3.45 −0.057 2.03 0.40 13.82 −0.13
+BAHAMAS AGN 7.8 Planck 2015 0.12 3.44 −0.058 2.07 0.40 13.83 −0.14
+BAHAMAS AGN 7.8 Planck 2015 0.24 3.41 −0.058 2.20 0.40 13.84 −0.12
+BAHAMAS AGN 7.8 Planck 2015 0.48 3.37 −0.065 2.54 0.40 13.84 −0.10
+COSMO-OWLS AGN 8.0 WMAP 7 0 3.13 −0.046 2.26 0.40 13.56 −0.09
+COSMO-OWLS AGN 8.5 WMAP 7 0 3.19 −0.055 2.03 0.40 14.28 −0.11
+COSMO-OWLS AGN 8.7 WMAP 7 0 3.22 −0.057 1.77 0.40 14.83 0.57
+COSMO-OWLS AGN 8.0 Planck 2013 0 3.23 −0.039 2.07 0.40 13.53 −0.09
+COSMO-OWLS AGN 8.5 Planck 2013 0 3.30 −0.046 1.88 0.40 14.26 −0.13
+COSMO-OWLS AGN 8.7 Planck 2013 0 3.38 −0.056 1.58 0.42 14.79 0.29
+COSMO-OWLS NO-COOL - WMAP 7 0 4.22 0.015 0.00 0.00 12.39 −0.15
+COSMO-OWLS REF - WMAP 7 0 3.79 −0.007 3.92 0.27 13.20 −0.41
+Table 5. Values for our single-parameter baryonic feedback model as a
+function of the sub-grid heating temperature in the BAHAMAS feedback
+models. In the formulae below θ = log10(TAGN/107.8 K). In equation (24)
+β = 2 has been ﬁxed. Parameter X(z) is constructed from X0 and Xz as
+X(z) = X0 × 10zXz .
+Parameter Equation BAHAMAS formula
+B0 20 3.44 − 0.496θ
+Bz 20 −0.0671 − 0.0371θ
+f∗,0/10−2 25 2.01 − 0.30θ
+f∗,z 25 0.409 + 0.0224θ
+log10(Mb,0/ h−1M⊙) 24 13.87 + 1.81θ
+Mb,z 24 −0.108 + 0.195θ
+Our single-parameter model is calibrated on the BAHAMAS
+WMAP 9 (Hinshaw et al. 2013) simulations, therefore we should
+compare it to the alternative BAHAMAS with Planck 2013 cos-
+mology simulation. For the same sub-grid heating temperature,
+the simulations show that the Planck 2013 cosmology has less
+feedback-induced suppression, with a maximum of ≃ 13 per cent at
+k ≃ 7hMpc−1 at z = 0, compared to ≃ 17 per cent with the WMAP
+9 cosmology. If we evaluate our single-parameter feedback model
+for the Planck cosmology, the model does predict less suppression,
+but with the maximum reduced from ≃ 17 to only ≃ 15, rather than
+as far as ≃ 13 per cent. Within our model, this change at ﬁxed TAGN
+arises due to the different baryon fractions12 in each cosmology as
+because of differences in the halo mass functions. It is encourag-
+ing that this change with cosmology predicted by the model is in
+the correct direction, but disheartening that it is not quite strong
+enough. Table 4 tells us that the Planck cosmology prefers a slightly
+lower value of Mb,0 compared to WMAP 9 (log10(Mb,0/ h−1M⊙) =
+13.78, rather than 13.84). We tried to change the parameterisation
+in equation (24) for Mb to be proportional to the non-linear mass,
+σ (M∗, z) = δc(z), but this trends in the wrong direction13. The sim-
+ulations demonstrate that cosmologies with higher baryon fractions
+have a larger feedback-induced suppression in the matter power
+spectrum, presumably because a larger fraction of the halo mass
+is expelled. The dependence on the baryon fraction is built into
+our model via equation (25) but this comparison suggests that the
+true dependence is slightly different. In any case, we ﬁnd that the
+suppression in the Planck cosmology is well ﬁtted, with an RMS
+error below one per cent, by our single-parameter model but with a
+slightly reduced log10(TAGN/K) = 7.75.
+The van Daalen et al. (2020) library contains cosmologies that
+combine baryonic feedback with massive neutrinos. There are two
+cases to consider: WMAP 9, where as the neutrino mass is increased
+σ8 is decreased and Planck 2015, where as the neutrino mass is
+increased all other cosmological parameters are changed to main-
+tain a good ﬁt to the Planck data. In the WMAP 9 case there is a
+weak dependence on the suppression with neutrino mass, with the
+12 The baryon-mass fraction, Ωb/Ωm, in the WMAP 9 cosmology is ≃
+0.166 while it is ≃ 0.154 in Planck 2013.
+13 At z = 0 in WMAP 9 M∗ = 1012.61 h−1M⊙ whereas in Planck 2013 M∗ =
+1012.74 h−1M⊙
+MNRAS 000, 1–17 (2020)
+
+--- Page 15 ---
+Improved non-linear power spectra 15
+ 0.7
+ 0.75
+ 0.8
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05 z = 0.00
+Phydro(k) / Pgravity(k)
+HMcode (2015)
+Simulations
+This paper
+ 7.6
+ 7.7
+ 7.8
+ 7.9
+ 8
+ 8.1
+ 8.2
+ 8.3
+log10(TAGN / K)
+z = 0.25
+ 0.7
+ 0.75
+ 0.8
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 0.01  0.1  1  10
+z = 0.50
+Phydro(k) / Pgravity(k)
+k / h Mpc-1
+ 0.01  0.1  1  10
+z = 1.00
+k / h Mpc-1
+Figure 5. Comparison of our single-parameter baryonic feedback response model against three different versions of BAHAMAS AGN feedback simulations
+with the WMAP 9 cosmology that differ only by their values of the ‘sub-grid heating’ temperature (blue, grey, and light-red for log10(TAGN/K) = 7.6, 7.8,
+and 8.0). The dots show the simulation measurements while the lines show the HMCODE model. In all cases we see that baryonic feedback suppresses power,
+starting at k ∼ 0.1hMpc−1 with a maximum suppression effect of tens of per cent at k ∼ 7hMpc−1, which is followed by a sharp rise in power. The suppression
+is caused by AGN feedback expelling gas from haloes while the rise in power is caused by galaxy formation in halo centres. The dark-red curve shows the
+COSMO-OWLS extreme AGN simulation with the Planck 2013 cosmology. This feedback scenario is quite well matched with the same single-parameter
+feedback model with an increased effective AGN temperature of log10(TAGN/K) = 8.3. The dashed-grey line shows the AGN feedback model from the
+previous versions of HMCODE, which suppresses the power more than any of the scenarios shown here for k > 5hMpc−1 and the onset of the suppression is at
+slightly smaller scales compared to the BAHAMAS and COSMO-OWLS simulations.
+trend that the suppression slightly increases as the neutrino mass
+increases. If we evaluate our single-parameter model we ﬁnd the
+correct direction for the trend, but one that is slightly stronger than
+that seen in the simulations. However, since the change seen in the
+simulations is very slight, the eventual model error is quite small.
+In the extreme Mν = 0.48eV case, the difference in suppression
+between this and the Mν = 0 case is predicted to be around twice
+as large as is seen in the data, but the maximum error is only 2 per
+cent – an improved match can be made with a slight increase in the
+corresponding AGN temperature. The same holds for the Planck
+2015 massive-neutrino cases, but the trends, and the eventual error
+in our model, are both smaller.
+6.4 Priors
+Based on the data in Table 4 reasonable priors could be adopted
+for our 6 parameter model which would cover the full range of
+feedback scenarios from van Daalen et al. (2020). These ranges
+could be tightened if the more extreme, and less physically rea-
+sonable, COSMO-OWLS simulations were discarded. The gravity-
+only model is recovered in the limit B → 4, Mb → 0 and f∗→
+0. In Table 6 we explicitly state our recommended prior ranges
+for each scenario. We also include a prior range for our single-
+parameter model. In the BAHAMAS case we recommend varying
+between the range of TAGN probed by the BAHAMAS simulations:
+7.6 < log10(TAGN/ K) < 8.0. This temperature range was chosen so
+that the BAHAMAS simulations reproduced the full range of halo-
+gas fraction observations (McCarthy et al. 2017), which Debackere
+et al. (2020) and van Daalen et al. (2020) have shown is closely
+linked to the eventual magnitude of the feedback suppression. If
+one wanted to consider more extreme feedback scenarios, then in
+the BAHAMAS + COSMO-OWLS case we recommend extending the
+upper bound such that 7.6 < log10(TAGN/ K) < 8.3 is explored,
+since this encompasses the full range of BAHAMAS and COSMO-
+OWLS feedback, as demonstrated in Fig. 5.
+7 SUMMARY AND DISCUSSION
+We have presented HMCODE-2020, an updated and augmented
+halo model for the non-linear matter–matter power spectrum that
+has an RMS error compared to simulated data of less than 2.5 per
+cent across a wide range of cosmologies, scales and redshifts. This
+represents a signiﬁcant improvement over previous HALOFIT and
+HMCODE versions. The span of cosmological parameters also en-
+sures that this encompasses a wide range of linear spectrum shapes,
+so that we can be conﬁdent that our model is capturing many of
+the non-trivial aspects of non-linear evolution. Our augmented halo
+model is parametrized in terms of the linear power spectrum, trans-
+formed into the mass function and concentration parameters via the
+halo model, as well as in terms of variables that pertain to the lin-
+ear spectrum properties such as σ8(z) or neff(z). We believe that
+parameterising the model this way is advantageous because there
+is no speciﬁc dependence on the standard cosmological parameters
+so that the model may be applied to novel cosmological scenar-
+ios as and when they are invented. Parameters in HMCODE-2020
+were ﬁtted to simulated data taken from the node cosmologies of
+FRANKEN EMU. HMCODE-2020 was also compared to MIRA TI-
+TAN, to which it was not ﬁtted, and was shown to out perform
+MNRAS 000, 1–17 (2020)
+
+--- Page 16 ---
+16 A. J. Mead et al.
+Table 6. Recommended priors for our baryonic feedback model that are able to encompass speciﬁc hydrodynamic feedback scenarios. We list parameters that
+encompass the BAHAMAS suite, those that encompass both BAHAMAS and COSMO-OWLS, and those that additionally include the gravity-only case, which
+would be correct if there were no feedback. The ﬁrst column lists the scenario, the next 6 columns list the 6 parameters of our feedback model, while the two
+values in each column indicate the lower and upper bound. The ﬁnal column lists the TAGN values that should be used for our single-parameter model. Note
+that our single-parameter model does not encompass the gravity only scenario.
+Scenario B0 Bz f∗,0/10−2 f∗,z log10(Mb,0/ h−1M⊙) Mb,z log10(TAGN/K)
+BAHAMAS 3.28 3.55 −0.075 −0.057 1.85 2.65 0.39 0.42 13.52 14.24 −0.16 −0.05 7.6 8.0
++ COSMO-OWLS 3.13 3.55 −0.075 −0.039 1.58 2.65 0.39 0.42 13.52 14.83 −0.16 0.57 7.6 8.3
++ gravity-only 3.13 4.00 −0.075 −0.039 0 2.65 0.39 0.42 0 14.83 −0.16 0.57 -
+competing models. It is possible that performance would be fur-
+ther improved if we had additionally ﬁtted to the node cosmologies
+of MIRA TITAN, but we have not done this and instead prefer to
+leave MIRA TITAN as a fair test. HMCODE-2020 is also rapid; the
+non-linear power for 128 k values, at nz = 16 redshifts for a single
+cosmology can be evaluated in 160ms on a single core of a mod-
+ern laptop, with the compute time scaling as t ≃ (22 + 5nz) ms. The
+computation is slower for massive-neutrino cosmologies, scaling as
+t ≃ (1500 + 9nz) ms. These timings are similar to previous versions
+of HMCODE.
+Section 3 provides a comparison of the accuracy of vanilla
+halo model predictions compared to simulations – both in terms
+of the mean prediction across a range of cosmologies as well as the
+variance about this mean. This allowed us to select an optimal set of
+ingredients for HMCODE-2020. We demonstrated that halo-model
+predictions when using haloes deﬁned using the 200-times critical
+density deﬁnition were particularly poor compared to other halo
+deﬁnitions. We also demonstrated that predictions using the Sheth
+& Tormen (1999) mass function were better compared to when us-
+ing Tinker et al. (2010), and we suggest that this because the mass
+function of Sheth & Tormen (1999) was ﬁtted to a broader range
+of cosmologies. We are not aware of any similar analyses, and this
+conclusion may be useful when decisions are taken regarding in-
+gredients to use in other halo model calculations, such as for the
+galaxy power spectrum or for the tSZ effect.
+Perturbative effects are missing from the standard halo model
+calculation. In HMCODE they are included in an approximate way
+via an ad-hoc damping term applied to the linear power in the two-
+halo term, as well as via the damping of BAO amplitude via a well-
+known perturbation theory result. We have yet to include actual per-
+turbation theory calculations within HMCODE but this would be a
+fruitful direction for future research, as long as the speed of the cal-
+culation could be kept under control. Combing perturbation theory
+and the halo model has been considered by other authors including
+Valageas & Nishimichi (2011), Mohammed et al. (2014), Seljak &
+Vlah (2015), Hand et al. (2017), Cataneo et al. (2019) and Philcox
+et al. (2020). While these results are promising, the authors do not
+achieve the same accuracy across the range of scales, redshifts and
+cosmologies as has been achieved using HMCODE, although most
+achieve better accuracy at larger scales. In these approaches the
+one-halo term is often thrown away, or treated as a generic series
+expansion. We suggest that keeping the cosmological information
+in the one-halo term, which enters via the mass function and halo
+proﬁle, is preferable since we have seen that the ability of the halo
+model to track the power in the non-linear regime can be greatly
+improved with the correct choice of these ingredients.
+We use the Bullock et al. (2001) halo concentration–mass re-
+lation in HMCODE. While this works well for our purposes, as
+demonstrated in Section 3, it may be preferable to update the re-
+lations to those presented in Correa et al. (2015), Ludlow et al.
+(2016) or Diemer & Joyce (2019), where the concentration is tied to
+the halo mass-accretion history. However, each of these relations is
+calibrated for halo mass deﬁnitions of 200 times the critical density,
+whereas we demonstrated that our halo-model predictions were far
+superior when using the virial halo deﬁnition. It is tempting to try
+to change the halo deﬁnition using the well-known method involv-
+ing a ﬁxed NFW proﬁle and scale radius, but we do not do this here
+as it is not obvious that this method produces the haloes with the
+same characteristics as would be observed if a halo ﬁnder with a
+different over-density threshold were used to identify haloes in the
+same simulation.
+In order to reproduce accurate power spectra we were forced
+to introduce a number of free-parameters and ad-hoc changes to
+the standard halo model. It is tempting to view these as indica-
+tive of some underlying fundamental model, but we caution against
+this. For example, we were forced to introduce the η parameter,
+which bloats haloes as a function of mass, reaching a ≃ 15 per cent
+size increase for haloes of 1015 h−1M⊙ at z = 0. The unphysical
+bloating is necessary to get a good match to simulated spectra, but
+it is alarming that the haloes to which the model pertains are not
+the same as haloes in the real Universe. Another cause for con-
+cern is the α parameter, which smooths the transition between the
+two- and one-halo terms, and is absolutely essential in getting good
+matches to the simulated data. Could the same α work for other
+halo model calculations that have similar problems in the transi-
+tion region? Alas, a simple thought experiment proves that this is
+not possible. Consider a ﬁeld that is made up of the sum of two
+constituent ﬁelds (for example matter, being made of CDM and
+baryons). If the auto- and cross-power spectrum of each ﬁeld sep-
+arately can be written as a sum of two- and one-halo terms then it
+can only be that the total ﬁeld can also be written as a sum of two-
+and one-halo terms if α = 1. Clearly a less crude technique than our
+ad-hoc smoothing will be required to solve this fundamental issue.
+We have also presented a halo model for the response in the
+power spectrum to baryonic feedback. Simple recipes for gas ex-
+pulsion and star formation are included, as well as the impact of
+feedback on the halo concentration. The feedback model was ﬁt-
+ted to simulation data, taken from the library of van Daalen et al.
+(2020), with an RMS error of less than one per cent for all feedback
+models that we considered (k < 20hMpc−1; z < 1). We provide the
+best-ﬁtting parameters of our model to each simulation and suggest
+that these can be used to generate an informative prior range that
+may be sampled over in future weak-lensing data analyses to im-
+munise cosmological constraints against the unknown magnitude
+of baryonic feedback. Alternatively, we provide a single-parameter
+feedback model, parametrized in terms of the sub-grid AGN heat-
+ing temperature of the BAHAMAS simulations, which may be robust
+to modest extrapolation. We noted that this model did not capture
+MNRAS 000, 1–17 (2020)
+
+--- Page 17 ---
+Improved non-linear power spectra 17
+the full cosmology dependence of the feedback correctly, underesti-
+mating the shift between the WMAP 9 and Planck 2013 cosmology
+by half, although still only making a maximum 2 per cent error in
+the absolute response. However, the Planck 2013 feedback suppres-
+sion was well matched with a slightly reduced effective AGN tem-
+perature (log10(TAGN/K) = 7.75, rather than 7.8). We consider this
+to be acceptable since TAGN is not a physical parameter and would
+be marginalised over in future analyses, so that it is only important
+that physical feedback suppression is captured by some value of the
+TAGN parameter and that we marginalise over a suitable range. The
+single-parameter model also slightly over predicts the change in re-
+sponse as massive neutrinos are introduced, but again only making
+small absolute errors because the neutrinos have a minimal effect
+on the suppression. Despite this, in both cases excellent results can
+still be obtained if one slightly modiﬁes the AGN temperature. In
+its current form, the single-parameter model maps an AGN tem-
+perature to a unique value of Mb, the mass below which a halo has
+lost half of its initial gas content, and this removes a ﬁxed fraction
+of the baryons originally in a halo. Clearly this is simplistic, and
+cosmologies with different baryon fractions may be differently af-
+fected for the same AGN temperature. The cosmology dependence
+of the amplitude of feedback clearly warrants further research, and
+for this it would be useful to have access to hydrodynamic simula-
+tions over a wider range of cosmologies. We found it more difﬁcult
+to ﬁt our model to z > 1, particularly considering the z dependence
+we adopted for our feedback model. It is probably sufﬁcient for
+current lensing studies to concentrate on the feedback only at the
+lowest redshifts, because it is a small-scale effect, but in the not-
+too-distant future the increased ﬁdelity of observational data may
+force this to be revisited.
+DATA AVAILABILITY
+The code developed and used in this article is available at
+https://github.com/alexander-mead/HMcode. The data underlying
+this article will be shared upon request to the corresponding author.
+ACKNOWLEDGEMENTS
+AJM and TT have received funding from the Horizon 2020 research
+and innovation programme of the European Union under Marie
+Skłodowska-Curie grant agreements No. 702971 and 797794 re-
+spectively. AJM, TT and CH acknowledge support from the Euro-
+pean Research Council under grant number 647112. CH acknowl-
+edges support from the Max Planck Society and the Alexander
+von Humboldt Foundation in the framework of the Max Planck-
+Humboldt Research Award endowed by the Federal Ministry of
+Education and Research. The authors acknowledge useful conver-
+sations with Licia Verde, Simeon Bird, Sarah Brown, and Mijin
+Yoon.
+REFERENCES
+Abbott T. M. C., et al., 2018, Phys. Rev. D, 98, 043526
+Agarwal S., Feldman H. A., 2011, MNRAS, 410, 1647
+Agarwal S., Abdalla F. B., Feldman H. A., Lahav O., Thomas S. A., 2012,
+MNRAS, 424, 1409
+Agarwal S., Abdalla F. B., Feldman H. A., Lahav O., Thomas S. A., 2014,
+MNRAS, 439, 2102
+Ali-Ha¨ımoud Y., Bird S., 2013, MNRAS, 428, 3375
+Angulo R. E., Zennaro M., Contreras S., Aric`o G., Pellejero-Iba˜nez M.,
+St¨ucker J., 2020, arXiv e-prints, p. arXiv:2004.06245
+Asgari M., et al., 2020, arXiv e-prints, p. arXiv:2007.15633
+Bernardeau F., Colombi S., Gazta˜naga E., Scoccimarro R., 2002, Physics
+Reports, 367, 1
+Bird S., Viel M., Haehnelt M. G., 2012, MNRAS, 420, 2551
+Bird S., Ali-Ha¨ımoud Y., Feng Y., Liu J., 2018, MNRAS, 481, 1486
+Blas D., Lesgourgues J., Tram T., 2011, J. Cosmol. Astropart. Phys., 7, 34
+Brandbyge J., Hannestad S., 2009, J. Cosmol. Astropart. Phys., 5, 2
+Bryan G. L., Norman M. L., 1998, ApJ, 495, 80
+Bullock J. S., Kolatt T. S., Sigad Y., Somerville R. S., Kravtsov A. V.,
+Klypin A. A., Primack J. R., Dekel A., 2001, MNRAS, 321, 559
+Cacciato M., Lahav O., van den Bosch F. C., Hoekstra H., Dekel A., 2012,
+MNRAS, 426, 566
+Castorina E., Sefusatti E., Sheth R. K., Villaescusa-Navarro F., Viel M.,
+2014, J. Cosmol. Astropart. Phys., 2, 49
+Cataneo M., Lombriser L., Heymans C., Mead A. J., Barreira A., Bose S.,
+Li B., 2019, MNRAS, 488, 2121
+Chen A. Y., Afshordi N., 2019, arXiv e-prints, p. arXiv:1912.04872
+Chisari N. E., et al., 2019, The Open Journal of Astrophysics, 2, 4
+Coles P., Lucchin F., 2002, Cosmology: The Origin and Evolution of Cos-
+mic Structure, Second Edition. Chichester: Wiley
+Cooray A., Sheth R., 2002, Physics Reports, 372, 1
+Copeland D., Taylor A., Hall A., 2020, MNRAS, 493, 1640
+Correa C. A., Wyithe J. S. B., Schaye J., Duffy A. R., 2015, MNRAS, 452,
+1217
+Courtin J., Rasera Y., Alimi J.-M., Corasaniti P.-S., Boucher V., F¨uzfa A.,
+2011, MNRAS, 410, 1911
+Crocce M., Scoccimarro R., 2006, Phys. Rev. D, 73, 063519
+Debackere S. N. B., Schaye J., Hoekstra H., 2020, MNRAS, 492, 2285
+Despali G., Giocoli C., Angulo R. E., Tormen G., Sheth R. K., Baso G.,
+Moscardini L., 2016, MNRAS, 456, 2486
+Diemer B., Joyce M., 2019, ApJ, 871, 168
+Dolag K., Bartelmann M., Perrotta F., Baccigalupi C., Moscardini L.,
+Meneghetti M., Tormen G., 2004, A&A, 416, 853
+Duffy A. R., Schaye J., Kay S. T., Dalla Vecchia C., 2008, MNRAS, 390,
+L64
+Eisenstein D. J., Hu W., 1998, ApJ, 496, 605
+Fedeli C., 2014, J. Cosmol. Astropart. Phys., 4, 28
+Fedeli C., Semboloni E., Velliscig M., Van Daalen M., Schaye J., Hoekstra
+H., 2014, J. Cosmol. Astropart. Phys., 8, 28
+Fortuna M. C., Hoekstra H., Joachimi B., Johnston H., Chisari N. E., Geor-
+giou C., Mahony C., 2020, arXiv e-prints, p. arXiv:2003.02700
+Giblin B., Cataneo M., Moews B., Heymans C., 2019, MNRAS, 490, 4826
+Giocoli C., Bartelmann M., Sheth R. K., Cacciato M., 2010, MNRAS, 408,
+300
+Hamana T., et al., 2020, PASJ, 72, 16
+Hand N., Seljak U., Beutler F., Vlah Z., 2017, J. Cosmol. Astropart. Phys.,
+2017, 009
+Harnois-D´eraps J., Giblin B., Joachimi B., 2019, A&A, 631, A160
+Heitmann K., Higdon D., White M., Habib S., Williams B. J., Lawrence E.,
+Wagner C., 2009, ApJ, 705, 156
+Heitmann K., White M., Wagner C., Habib S., Higdon D., 2010, ApJ, 715,
+104
+Heitmann K., Lawrence E., Kwan J., Habib S., Higdon D., 2014, ApJ, 780,
+111
+Heitmann K., et al., 2016, ApJ, 820, 108
+Heymans C., et al., 2020, arXiv e-prints, p. arXiv:2007.15632
+Hikage C., et al., 2019, PASJ, 71, 43
+Hildebrandt H., et al., 2020, A&A, 633, A69
+Hinshaw G., et al., 2013, ApJS, 208, 19
+Jing Y. P., Zhang P., Lin W. P., Gao L., Springel V., 2006, ApJ Let., 640,
+L119
+Kilbinger M., 2015, Reports on Progress in Physics, 78, 086901
+Knabenhans M., et al., 2019, MNRAS, 484, 5509
+Knabenhans M., et al., 2020, arXiv e-prints, p. arXiv:2010.11288
+Komatsu E., Seljak U., 2002, MNRAS, 336, 1256
+MNRAS 000, 1–17 (2020)
+
+--- Page 18 ---
+18 A. J. Mead et al.
+Lawrence E., Heitmann K., White M., Higdon D., Wagner C., Habib S.,
+Williams B., 2010, ApJ, 713, 1322
+Lawrence E., et al., 2017, ApJ, 847, 50
+Le Brun A. M. C., McCarthy I. G., Schaye J., Ponman T. J., 2014, MNRAS,
+441, 1270
+Lesgourgues J., 2011, preprint, (arXiv:1104.2932)
+Lewis A., Challinor A., 2011, CAMB: Code for Anisotropies in
+the Microwave Background, Astrophysics Source Code Library
+(ascl:1102.026)
+Lewis A., Challinor A., Lasenby A., 2000, ApJ, 538, 473
+Ludlow A. D., Bose S., Angulo R. E., Wang L., Hellwing W. A., Navarro
+J. F., Cole S., Frenk C. S., 2016, MNRAS, 460, 1214
+Ma C.-P., Fry J. N., 2000, ApJ, 543, 503
+Ma Y.-Z., Van Waerbeke L., Hinshaw G., Hojjati A., Scott D., Zuntz J.,
+2015, J. Cosmol. Astropart. Phys., 9, 046
+Massara E., Villaescusa-Navarro F., Viel M., 2014, J. Cosmol. Astropart.
+Phys., 12, 53
+McCarthy I. G., Schaye J., Bird S., Le Brun A. M. C., 2017, MNRAS, 465,
+2936
+McCarthy I. G., Bird S., Schaye J., Harnois-Deraps J., Font A. S., van Waer-
+beke L., 2018, MNRAS, 476, 2999
+Mead A., 2015, HMcode: Halo-model matter power spectrum computation,
+Astrophysics Source Code Library (ascl:1508.001)
+Mead A. J., 2017, MNRAS, 464, 1282
+Mead A., Verde L., 2020, arXiv e-prints, p. arXiv:2011.08858
+Mead A. J., Peacock J. A., Heymans C., Joudaki S., Heavens A. F., 2015,
+MNRAS, 454, 1958
+Mead A. J., Heymans C., Lombriser L., Peacock J. A., Steele O. I., Winther
+H. A., 2016, MNRAS, 459, 1468
+Mead A. J., Tr¨oster T., Heymans C., Van Waerbeke L., McCarthy I. G.,
+2020, arXiv e-prints, p. arXiv:2005.00009
+Mo H. J., White S. D. M., 1996, MNRAS, 282, 347
+Mohammed I., Martizzi D., Teyssier R., Amara A., 2014, preprint (arXiv:e-
+prints 1410.6826),
+Mota D. F., van de Bruck C., 2004, A&A, 421, 71
+Nakamura T. T., Suto Y., 1997, Progress of Theoretical Physics, 97, 49
+Navarro J. F., Frenk C. S., White S. D. M., 1997, ApJ, 490, 493
+Nelder J. A., Mead R., 1965, Computer Journal, 7, 308
+Peacock J. A., Dodds S. J., 1994, MNRAS, 267, 1020
+Peacock J. A., Smith R. E., 2000, MNRAS, 318, 1144
+Philcox O. H. E., Spergel D. N., Villaescusa-Navarro F., 2020, arXiv e-
+prints, p. arXiv:2004.09515
+Planck Collaboration VI 2018, arXiv e-prints, p. arXiv:1807.06209
+Planck Collaboration XVI 2013, preprint, (arXiv:1303.5076)
+Press W. H., Schechter P., 1974, ApJ, 187, 425
+Rudd D. H., Zentner A. R., Kravtsov A. V., 2008, ApJ, 672, 19
+Schaye J., et al., 2010, MNRAS, 402, 1536
+Schmidt F., 2016, Phys. Rev. D, 93, 063512
+Seljak U., 2000, MNRAS, 318, 203
+Seljak U., Vlah Z., 2015, Phys. Rev. D, 91, 123516
+Semboloni E., Hoekstra H., Schaye J., van Daalen M. P., McCarthy I. G.,
+2011, MNRAS, 417, 2020
+Senatore L., Zaldarriaga M., 2015, J. Cosmol. Astropart. Phys., 2015, 013
+Sheth R. K., Jain B., 2003, MNRAS, 345, 529
+Sheth R. K., Tormen G., 1999, MNRAS, 308, 119
+Sheth R. K., Mo H. J., Tormen G., 2001, MNRAS, 323, 1
+Smith R. E., Angulo R. E., 2019, MNRAS, 486, 1448
+Smith R. E., Markovic K., 2011, Phys. Rev. D, 84, 063507
+Smith R. E., Watts P. I. R., 2005, MNRAS, 360, 203
+Smith R. E., et al., 2003, MNRAS, 341, 1311
+Smith R. E., Scoccimarro R., Sheth R. K., 2007, Phys. Rev. D, 75, 063512
+Smith R. E., Desjacques V., Marian L., 2011, Phys. Rev. D, 83, 043526
+Suto Y., Sasaki M., 1991, Phys. Rev. Lett., 66, 264
+Takada M., Jain B., 2004, MNRAS, 348, 897
+Takahashi R., Sato M., Nishimichi T., Taruya A., Oguri M., 2012, ApJ, 761,
+152
+Taruya A., Nishimichi T., Saito S., 2010, Phys. Rev. D, 82, 063522
+Tinker J. L., Weinberg D. H., Zheng Z., Zehavi I., 2005, ApJ, 631, 41
+Table A1. Best-ﬁtting parameters for the δc and ∆v ﬁtting functions in equa-
+tions (A1) and (A2). The αi exponents are deﬁned in these equations while
+the pi, j coefﬁcients of the quadratics are deﬁned in equation (A3).
+δc Value ∆v Value
+p1,0 −0.0069 p3,0 −0.79
+p1,1 −0.0208 p3,1 −10.17
+p1,2 0.0312 p3,2 2.51
+p1,3 0.0021 p3,3 6.51
+α1 1 α3 1
+p2,0 0.0001 p4,0 −1.89
+p2,1 −0.0647 p4,1 0.38
+p2,2 −0.0417 p4,2 18.8
+p2,3 0.0646 p4,3 −15.87
+α2 0 α4 2
+Tinker J., Kravtsov A. V., Klypin A., Abazajian K., Warren M., Yepes G.,
+Gottl¨ober S., Holz D. E., 2008, ApJ, 688, 709
+Tinker J. L., Robertson B. E., Kravtsov A. V., Klypin A., Warren M. S.,
+Yepes G., Gottl¨ober S., 2010, ApJ, 724, 878
+Valageas P., Nishimichi T., 2011, A&A, 527, A87
+Viel M., Haehnelt M. G., Springel V., 2010, J. Cosmol. Astropart. Phys., 6,
+15
+Voivodic R., Rubira H., Lima M., 2020, J. Cosmol. Astropart. Phys., 2020,
+033
+White M., 2004, Astroparticle Physics, 22, 211
+Wintergerst N., Pettorino V., 2010, Phys. Rev. D, 82, 103516
+Zhan H., Knox L., 2004, ApJ Let., 616, L75
+van Daalen M. P., Schaye J., 2015, MNRAS, 452, 2247
+van Daalen M. P., Schaye J., Booth C. M., Dalla Vecchia C., 2011, MNRAS,
+415, 3649
+van Daalen M. P., Schaye J., McCarthy I. G., Booth C. M., Vecchia C. D.,
+2014, MNRAS, 440, 2997
+van Daalen M. P., McCarthy I. G., Schaye J., 2020, MNRAS, 491, 2424
+van den Bosch F. C., More S., Cacciato M., Mo H., Yang X., 2013, MNRAS,
+430, 725
+APPENDIX A: FITTING FUNCTIONS FOR δc AND ∆v
+In this Appendix we detail ﬁtting functions for the spherical-
+collapse parameters δc and ∆v that are valid for homogeneous
+dark energy models that also work for cosmologies with substan-
+tial curvature. These ﬁtting functions originally appeared in Mead
+(2017), but are repeated here with some minor alterations that make
+them appropriate for massive-neutrino cosmologies. An alterna-
+tive ΛCDM ﬁtting function for δc can be found in Nakamura &
+Suto (1997) and for ∆v in Bryan & Norman (1998). For matter-
+dominated open and closed cosmologies exact formulae may be
+derived (e.g., Coles & Lucchin 2002). The ﬁtting functions pre-
+sented here are constructed in such a way that they do not de-
+pend explicitly on any dark-energy parametrization, and are instead
+parametrized in terms of the matter density, linear growth and the
+integrated growth, which are deﬁned below.
+We parametrize a ﬁtting function for δc via
+δc
+1.686(1 − 0.041 fν ) = 1 + ∑ i=1,2 fi
+( g
+a , G a ) [log10 Ωm(a)]αi , (A1)
+and for ∆v via
+∆v
+177.7(1 + 0.763 fν ) = 1 + ∑ i=3,4 fi
+( g
+a , G a ) [log10 Ωm(a)]αi , (A2)
+MNRAS 000, 1–17 (2020)
+
+--- Page 19 ---
+Improved non-linear power spectra 19
+with fi being the quadratics
+fi(x, y) = pi,0 + pi,1(1 − x) + pi,2(1 − x)2 + pi,3(1 − y) . (A3)
+These functions ensure that the Einstein-de Sitter values14 δc ≃
+1.686 and ∆v ≃ 178 are recovered when Ωm(a) = 1. The best-ﬁtting
+parameter values are given in Table A1.
+In these equations, g(a) is the unnormalized linear-theory
+growth function; the solution to
+g′′ +
+( A
+H2 + 2
+) g′
+a = 3 2 Ωm(a) g a2 , (A4)
+where the dashes represent derivatives with respect to a, and taking
+the initial condition g = a when a ≪ 1, which is the Einstein-de
+Sitter growing mode solution that is valid at early times when ra-
+diation is neglected. A ≡ ¨a/a and H = ˙a/a is the standard Hubble
+parameter. We also deﬁne the integrated growth via
+G(a) =
+∫ a
+0
+g( ˜a)
+˜a d ˜a , (A5)
+where the tilde denotes a dummy variable. For the Einstein-de Sitter
+growing mode G(a) = a. For reference, for Ωm = 0.3 ΛCDM g(a =
+1) ≃ 0.779 and G(a = 1) ≃ 0.930.
+The spherical-collapse calculations to which our relations
+were ﬁtted do not include the buoying effect of dark-energy in the
+calculation of the ﬁnal virial density of haloes, and so consequently
+our ∆v does not map exactly to that of the Bryan & Norman (1998)
+formula. For example, for a standard Ωm = 0.3 ΛCDM model the
+Bryan & Norman (1998) relation gives ∆v ≃ 337, whereas the
+Mead (2017) relation gives ∆v ≃ 308. Attempts to include general
+dark energy in calculations of the virial density can be found in
+Mota & van de Bruck (2004) or Wintergerst & Pettorino (2010),
+but are not included here.
+As shown in Mead et al. (2016) these spherical-collapse re-
+sults can be applied to massive neutrino cosmologies by making
+the multiplicative correction that appears in the denominators in the
+left-hand side of equations (A1) and (A2) compared to the results
+presented in Mead (2017). These values were calculated for matter-
+dominated models, but the same correction also works for massive-
+neutrino cosmologies with exotic dark energy equations of state. In
+the massive neutrino case g(a), G(a) and Ωm(a) that appear in the
+ﬁtting functions are all evaluated in an equivalent massless neutrino
+cosmology with the mass in neutrinos converted to CDM.
+APPENDIX B: HALOFIT AND MASSIVE NEUTRINOS
+HALOFIT has three separate versions all published by different
+groups. The ﬁrst, Smith et al. (2003), version is inaccurate com-
+pared to modern simulations, as can be seen in Fig. 1, a conse-
+quence of it having been ﬁtted to low-resolution simulations that
+systematically under-predict power at small scales. Chronologi-
+cally, the Bird et al. (2012) and the Takahashi et al. (2012) papers
+were published at similar times, and both provided updates of the
+original Smith et al. (2003) HALOFIT ﬁtting function. Takahashi
+et al. (2012) improved the model to be generally more accurate by
+ﬁtting to more modern simulations and also introduced an explicit
+dependence on w, the dark-energy equation of state. In doing so, all
+parameters in the model were reﬁtted to a modern simulation suite.
+In contrast, the focus of Bird et al. (2012) was on cosmologies with
+massive neutrinos, which were ignored by Takahashi et al. (2012).
+14 More correctly δc = (3/20) × (12π)2/3 and ∆v = 18π2.
+In Bird et al. (2012) most parameters of the original Smith et al.
+(2003) version were left unaltered and terms were added with ex-
+plicit dependencies on the neutrino mass. Because the base model
+was left almost unaltered, the overall accuracy of Bird et al. (2012)
+version for standard cosmologies with no massive neutrinos was
+worse than that of Takahashi et al. (2012). To rectify this, the Bird
+et al. (2012) neutrino model was later reconﬁgured using the more
+accurate Takahashi et al. (2012) HALOFIT as a base (Bird, private
+communication). This reconﬁguration has not been published, but
+it is the default HALOFIT version in CAMB. If the neutrino mass is
+zero then this ‘CAMB’ version of HALOFIT is exactly the Takahashi
+et al. (2012) version because the only new parameters vanish in this
+limit.
+In Fig. B1 we show the performance of different versions of
+HALOFIT compared to the node cosmologies of MIRA TITAN that
+have massive neutrinos (26 of 36 nodes): We show the original Bird
+et al. (2012) model; the original version of Takahashi et al. (2012),
+which has no explicit dependence on neutrino mass; and we show
+the unpublished version of the Bird et al. (2012) neutrino HALOFIT,
+which is the default model that appears in CAMB. It is surprising to
+see that the CAMB version, which is explicitly calibrated on cos-
+mologies with massive neutrinos, performs worse than Takahashi
+et al. (2012) version, despite the latter having no explicit depen-
+dence on neutrino mass. This poor performance is especially strik-
+ing for the highest neutrino masses. While there are some obvious
+systematic errors in the mean prediction of the Bird et al. (2012)
+version, it is interesting that the variance between the predictions
+for the different cosmologies is better than for the other two mod-
+els around k ∼ 0.3hMpc−1 and also that the variance is not signiﬁ-
+cantly worse than for the other models at smaller scales.
+It is probable that this can be explained by the different tech-
+niques used to include massive neutrinos in cosmological simula-
+tions. The three main techniques, in order of complexity, are:
+• Linear neutrinos: are treated entirely via linear theory (e.g.,
+Agarwal & Feldman 2011). Their energy density is included in the
+evolution of the background, and their contribution to the gravi-
+tational potential is included and affects the simulation particles,
+but there is no back-reaction on the neutrinos from the simulation
+particles.
+• Semi-linear neutrinos: have linear equations of motion for the
+neutrinos evolved either on a grid (Brandbyge & Hannestad 2009)
+or by solving the Boltzmann equation linearized with respect to the
+neutrino overdensity (Ali-Ha¨ımoud & Bird 2013) while the simu-
+lation is run. While these equations are linear, they are sourced by
+the non-linear gravitational potential that arises from the simula-
+tion particles so they do not evolve as in linear theory. Simulation
+particles know about the neutrino grid via their contribution to the
+gravitational potential.
+• Particle neutrinos: neutrinos are explicitly included as a sep-
+arate particle species in the simulation, with different initial con-
+ditions compared to CDM and with initial thermal velocities (e.g.,
+Viel et al. 2010).
+While the ﬁnal technique seems the most comprehensive there are
+pitfalls that must be avoided: one must decide on when to inject
+the neutrino particles in to the simulation, too early and the neutri-
+nos are too hot and make circuits of the simulation volume, too late
+and non-linear evolution in the neutrino density is missed. More re-
+cently hybrid techniques have been developed to address this (e.g.,
+Bird et al. 2018).
+It has been shown that simulations using the three different
+techniques give very similar results for the eventual non-linear mat-
+MNRAS 000, 1–17 (2020)
+
+--- Page 20 ---
+20 A. J. Mead et al.
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+This paper
+z = 0.0
+P(k) / Pemu(k)
+ 0
+ 0.2
+ 0.4
+ 0.6
+ 0.8
+ 1
+mν / eV
+z = 0.5 z = 1.0 z = 2.0
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+HALOFIT in CAMB
+P(k) / Pemu(k)
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+Takahashi et al. (2012)
+P(k) / Pemu(k)
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+ 0.01  0.1  1  10
+Bird et al. (2012)
+P(k) / Pemu(k)
+k / h Mpc-1
+ 0.01  0.1  1  10
+k / h Mpc-1
+ 0.01  0.1  1  10
+k / h Mpc-1
+ 0.01  0.1  1  10
+k / h Mpc-1
+Figure B1. Performance of different versions of HALOFIT compared to the massive-neutrino node cosmologies of MIRA TITAN. Each line is a different
+cosmological model and these are colour-coded according to the neutrino mass. We show three versions of HALOFIT: the bottom row shows the original Bird
+et al. (2012) version, which itself is a correction to the original of Smith et al. (2003); the third row shows the original of Takahashi et al. (2012) which has no
+explicit dependence on neutrino mass; the second row shows an unpublished version of the Bird et al. (2012) neutrino HALOFIT, which is the default in CAMB;
+the top row shows HMCODE-2020 for comparison. We note that the unpublished HALOFIT that contains explicit neutrino-mass dependence performs worse,
+especially for high neutrino masses, compared to the Takahashi et al. (2012) version with no explicit neutrino mass dependence.
+ter power spectrum for low neutrino masses (mν <∼ 0.3eV). This
+makes sense, since these neutrinos are the hottest and their evolu-
+tion closely follows linear theory, even at late times, and they also
+contribute less to the energy budget of the cosmos due to their low
+mass (recall that Ων ∝ mν ). However, at high masses the results
+diverge. The MIRA TITAN simulations of Lawrence et al. (2017)
+use the linear neutrinos and the simulations to which the Bird et al.
+(2012) HALOFIT model was ﬁtted use particle neutrinos. In this pa-
+per, we are not in a position to comment on which of these options
+is better, but we suggest that differences between these simulation
+techniques are probably responsible for the fact that the Bird et al.
+(2012) additions seem to degrade the performance of Takahashi
+et al. (2012) for massive neutrino cosmologies when comparing
+to MIRA TITAN. Note carefully that HMCODE-2020 reproduces the
+results of the MIRA TITAN emulator well, even at high neutrino
+masses. If it turned out that the MIRA TITAN neutrino simulation
+technique was inaccurate at high neutrino masses, then so would
+be HMCODE-2020.
+APPENDIX C: EARLY DARK ENERGY
+Time-varying dark energy is often parametrized via the equation of
+state
+w(a) = w0 + (1 − a)wa , (C1)
+where w0 is the value today and w0 + wa is the value at early times.
+In a standard ΛCDM model the dark energy density decays very
+quickly as a function of redshift, becoming completely negligible
+at early times. In contrast, cosmologies where w0 + wa ≃ 0 can
+have relatively high dark energy densities at early times, since the
+dark energy density essentially tracks the matter density. These cos-
+mologies can even have appreciable dark energy densities around
+recombination, and are therefore known as ‘early dark energy’ cos-
+mologies. In Fig. C1 we show the performance of HMCODE-2020
+against the MIRA TITAN node cosmologies where the cosmologies
+have been colour coded according to the value of w0 + wa, these
+are the same results as in Fig. 2 apart from the colour change. We
+see a strong correlation between the error made by HMCODE-2020
+and the early-time behaviour of the dark energy equation of state,
+with the largest errors made for cosmologies with the early-time
+equation of state close to zero. This could conceivably be because
+these cosmologies have the least standard structure formation path-
+way, given that dark energy is present at the universe even when
+MNRAS 000, 1–17 (2020)
+
+--- Page 21 ---
+Improved non-linear power spectra 21
+ 0.85
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 1.15
+ 0.01  0.1  1  10
+This paper
+z = 0.0
+P(k) / Pemu(k)
+k / h Mpc-1
+-2.5
+-2
+-1.5
+-1
+-0.5
+ 0
+w0 + wa
+ 0.01  0.1  1  10
+z = 0.5
+k / h Mpc-1
+ 0.01  0.1  1  10
+z = 1.0
+k / h Mpc-1
+ 0.01  0.1  1  10
+z = 2.0
+k / h Mpc-1
+Figure C1. The performance of the new version of HMCODE presented in this paper compared against the MIRA TITAN node cosmologies, colour coded
+according to w0 + wa = w(a → 0). The results presented here are the same as in Fig. 2 but with a different colour bar. It is clear that the error in HMCODE
+for k > 0.5hMpc−1 is a strong function of the early-time value of the dark energy equation of state. Cosmologies with w0 + wa values close to zero can be
+considered ‘early dark energy’ models, where the cosmological Ωw(a → 0) can still be considerable.
+the ﬁrst haloes are forming. This is in contrast to say a model with
+w0 = −1.3 and wa = 0, because in this case, even though the equa-
+tion of state is ‘strange’ the dark energy only has an impact upon
+structure formation at very late times (with this becoming ever later
+as w0 becomes more negative). It has been known since Navarro
+et al. (1997) that there is a strong correlation between the internal
+properties of haloes and their formation times. We suspect that the
+errors made by HMCODE-2020 reﬂect that the halo concentrations
+in these cosmologies are not being captured by our combination of
+the Bullock et al. (2001) relation with the Dolag et al. (2004) dark-
+energy correction. However, Fig. C1 shows that the error rarely ex-
+ceeds 10 per cent for k > 1hMpc−1 and only certain early-dark
+energy cosmologies seem to be badly affected.
+APPENDIX D: EMULATOR COMPARISON
+In Fig. D1 we show a comparison between the non-linear power
+spectrum predicted by HMCODE-2020 and that from emulators at
+z = 0: COSMIC EMU (1 per cent accurate; Lawrence et al. 2010),
+FRANKEN EMU (5 per cent accurate; Heitmann et al. 2014), MIRA
+TITAN (4 per cent accurate; Lawrence et al. 2017), HALOFIT (1
+per cent accurate; Smith & Angulo 2019), EUCLID (version 2; 1
+per cent accurate; Knabenhans et al. 2020) and BACCO (3 per cent
+accurate; Angulo et al. 2020). In the main body of this paper we
+compared to power from the node cosmologies of FRANKEN EMU
+and MIRA TITAN, which we took to be essentially perfect, but here
+we compare to 100 (uniform) random cosmologies drawn from the
+quoted cosmology range of each emulator (see Table D1). Note
+that this means that 100 cosmologies are different in each panel,
+because each emulator covers a different range of cosmological-
+parameter space. We therefore need to consider the accuracy of
+each emulator together with our quoted 2.5 per cent for HMCODE-
+2020. We include the new version of HALOFIT in this ‘emulator’
+comparison because, within its parameter space, it calculates the
+non-linear power by interpolating and/or extrapolating N-body data
+in a similar way to the other emulators (although they all use dif-
+ferent techniques). However, for the HALOFIT comparison we set
+the running of the spectral index to zero; if we do not we see a
+large scatter between the predictions, presumably because none of
+the halo-model ingredients have been calibrated for cosmologies
+with running spectral indices. This indicates that improving the
+halo model for cosmologies with running spectral indices may be a
+fruitful direction for further research.
+From the Fig. D1 we see good agreement between HMCODE-
+2020 and the emulators in all cases, and the agreement is within the
+accuracy range of each emulator if we assume that the errors add
+with that of HMCODE-2020 in quadrature. The exception is with
+the HALOFIT emulator, where we see that HMCODE-2020 system-
+atically overpredicts the power by a few per cent for k ∼ 5hMpc−1;
+this overprediction is not present in the other comparisons. From
+the comparisons with MIRA TITAN, EUCLID, and BACCO we note
+a systematic feature of HMCODE-2020 to slightly under-predict
+the power for k ∼ 0.08hMpc−1 and then slightly overpredict for
+k ∼ 0.2hMpc−1. We suspect that this may be due to our relatively
+schematic treatment of these ‘perturbative’ scales, and we note that
+this systematic bias vanishes at higher z. The larger deviations seen
+in the MIRA TITAN and BACCO panels for k ∼ 1hMpc−1 are all cos-
+mologies with high neutrino fractions. The larger deviations seen in
+the MIRA TITAN panel for k ∼ 10hMpc−1 are all cosmologies with
+dark energy equations of state that lead to signiﬁcant early dark en-
+ergy. We note that compared to the EUCLID emulator our power is
+systematically slightly low for k ∼ 1hMpc−1, but it is systemati-
+cally slightly high around the same scales when compared to MIRA
+TITAN, which indicates that there may be differences between the
+power produced by the different simulation techniques at this scale.
+Note that Fig. D1 should not necessarily be used to compare
+the performance of the emulators themselves, as each covers a dif-
+ferent sub-space of cosmological parameters (see Table D1). Some
+parameter combinations make predictions more difﬁcult, and HM-
+CODE may be systematically biased in some regions of parameter
+space. For example, the parameter space of MIRA TITAN covers
+high-mass neutrinos and dark energy models with high-z equations
+of state that are close to zero. The near-perfect agreement at large
+scales with HALOFIT arises because this model defaults to a pertur-
+bative treatment of power at these scales, and this uses exactly the
+same linear spectrum as the HMCODE calculation. The agreement
+at large scales with EUCLID and BACCO is a result of these emu-
+lators emulating a ‘correction function’ to the linear power spec-
+trum, whereas the other techniques emulate the non-linear power
+directly. For BACCO, this correction factor asymptotes to unity at
+large scales, so the agreement is perfect with HMCODE-2020 be-
+cause each model is then simply linear theory. The ∼ 0.5 per cent
+high bias compared to EUCLID arises from the correction factor not
+asymptoting perfectly to unity, even at large scales. In Knabenhans
+et al. (2020) this difference (which also exists between the different
+versions of the EUCLID emulator) is attributed to simulation vol-
+ume.
+MNRAS 000, 1–17 (2020)
+
+--- Page 22 ---
+22 A. J. Mead et al.
+Table D1. Cosmological parameter ranges covered by those power-spectrum emulators discussed in this Appendix. The table is split into parameters for:
+standard matter density (top), neutrinos, power spectrum normalisation, power spectrum shape, h, and dark energy (bottom). Note that Ωcold = Ωm − Ων =
+Ωc + Ωb and is different from Ωc, which is the CDM density parameter. Only MIRA TITAN, EUCLID and BACCO consider massive neutrinos. Only HALOFIT
+considers the running of the spectral index nrun.COSMIC EMU and FRANKEN EMU do not consider time-varying dark energy. All emulators assume a ﬂat
+universe, so Ωw = 1 − Ωm always. With these considerations, the values of the ‘missing’ cosmological parameters, marked with a -, can always be calculated
+from the given parameters, while those parameters marked with a * are not considered by an emulator (ﬁxed to 0 in all cases except h for COSMIC EMU, which
+is ﬁxed via the well-measured angular extent of the CMB acoustic scale).
+Parameter COSMIC EMU FRANKEN EMU MIRA TITAN HALOFIT EUCLID BACCO min max min max min max min max min max min max
+Ωm - - - 0.21 0.4 0.24 0.4 -
+ωm 0.12 0.155 0.12 0.155 0.12 0.155 - - -
+Ωb - - - - 0.04 0.06 0.04 0.06
+ωb 0.0215 0.0235 0.0215 0.0235 0.0215 0.0235 0.02 0.024 - -
+Ωc - - - - - -
+ωc - - - 0.1 0.13 - -
+Ωcold = Ωm − Ων - - - - - 0.23 0.4
+ων * * 0 0.01 * - -
+mν / eV * * - * 0 0.15 0 0.4
+σ8 0.61 0.9 0.616 0.9 0.7 0.9 - - -
+σ8,cold - - - - - 0.73 0.90
+As/10−9 - - - 1.72 2.58 1.7 2.5 -
+ns 0.85 1.05 0.85 1.05 0.85 1.05 0.85 1.05 0.92 1 0.92 1.01
+nrun * * * −0.2 0.2 * *
+h * 0.55 0.85 0.55 0.85 - 0.61 0.73 0.6 0.8
+w0 −1.3 −0.7 −1.3 −0.7 −1.3 −0.7 −1.05 −0.95 −1.3 −0.7 −1.15 −0.85
+wa * * −1.73 1.28 −0.4 0.4 −0.7 0.5 −0.3 0.3
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+PHMcode(k) / Pemu(k)
+Cosmic Emu: Lawrence et al. (2010) Franken Emu: Heitmann et al. (2014) Mira Titan: Lawrence et al. (2017)
+ 0.9
+ 0.95
+ 1
+ 1.05
+ 1.1
+ 0.1  1  10
+PHMcode(k) / Pemu(k)
+k / h Mpc-1
+NGenHALOFIT: Smith & Angulo (2019)
+ 0.1  1  10
+k / h Mpc-1
+Euclid: Knabenhans et al. (2020)
+ 0.1  1  10
+k / h Mpc-1
+BACCO: Angulo et al. (2020)
+Figure D1. Performance of HMCODE-2020 compared to emulator predictions for 100 (different) random cosmological models drawn from the parameter
+space of each emulator at z = 0. The black line shows the mean prediction across cosmologies, while the coloured bands show percentiles, with the inner-most
+band containing the central 20 per cent and then stepping out in 20 percent steps to reach 100 percent for the outer-most band. Vertical dashed lines show the
+maximum k emulated, for power beyond this wavenumber we extend the emulator prediction as a power law (we would not expect this to be accurate). Dashed
+horizontal lines show the expected error if we assume that the 2.5 per cent HMCODE-2020 error and that of the emulator can be added in quadrature.
+MNRAS 000, 1–17 (2020)
