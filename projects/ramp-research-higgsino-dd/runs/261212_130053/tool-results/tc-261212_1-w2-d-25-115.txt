@@ -1,0 +1,1250 @@
+
+
+--- PAGE 1 ---
+The Open Journal of Astrophysics
+Preprint typeset using LATEX style openjournal v. 09/06/15
+AI-ASSISTED SUPER-RESOLUTION COSMOLOGICAL SIMULATIONS V: COSMOLOGY-AWARE
+SUPER-RESOLUTION
+Xiaowen Zhang1, Patrick Lachance1, Rupert A. C. Croft1, Tiziana Di Matteo1, Francisco Villaescusa-Navarro2,3
+1 McWilliams Center for Cosmology, Department of Physics, Carnegie Mellon University, Pittsburgh, PA 15213, USA
+2 Center for Computational Astrophysics, Flatiron Institute, New York, NY 10010, USA
+3 Department of Astrophysical Sciences, Princeton University, Princeton, NJ 08544, USA
+Correspondence: xiaowen4@andrew.cmu.edu
+Version October 5, 2026
+ABSTRACT
+We present a cosmology-aware generative model for super-resolution (SR) of cosmological 𝑁-body sim-
+ulations in particle phase space. The model jointly generates displacements and velocities, conditioning a
+generative adversarial network (GAN) based generator and discriminator on evolved low-resolution (LR) fields
+and five ΛCDM parameters (Ω𝑚, Ω𝑏, ℎ, 𝑛𝑠, 𝜎8). We train a single model on 100 matched low-high resolution
+pairs from the Quijote Latin-hypercube suite at 𝑧= 0, mapping 5123 to 10243 particles in 1 ℎ−1 Gpc boxes.
+On ten cosmologies excluded from SR training, the model reproduces the broad matter distribution and the
+cosmological variation of clustering and halo abundances.
+Over 0.1 < 𝑘< 3 ℎMpc−1, the mean of the
+per-cosmology maximum absolute power-spectrum errors is 3.6%, while FoF halo abundances agree with HR
+to within 15% in the analyzed mass bins below 1014.8 ℎ−1𝑀⊙. Satellite abundances and occupations retain
+larger, mass-dependent discrepancies. Corrections measured at one near-fiducial cosmology reduce a shared
+component of these systematic errors when applied to the other nine test cosmologies. A power spectrum based
+inference test also shows that calibration reduces the mean shifts in all parameters. These results extend our
+SR model across cosmologies and provide 6D phase space realizations for subsequent studies of non-linear
+structure and field-level cosmological inference.
+1. INTRODUCTION
+Cosmological 𝑁-body simulations are a primary tool for
+forward-modeling the matter and halo distributions measured
+by galaxy surveys. Stage-IV surveys, including the Dark En-
+ergy Spectroscopic Instrument (DESI; DESI Collaboration
+et al. 2016), the Euclid space telescope (Laureijs et al. 2011),
+and the Vera C. Rubin Observatory Legacy Survey of Space
+and Time (LSST; Ivezić et al. 2019), require accurate predic-
+tions over large cosmological volumes and into the nonlinear
+regime. Resolving these small scales in a full 𝑁-body run
+requires particle counts that scale as the inverse cube of the
+resolution element, so producing the thousands to millions of
+independent realizations needed for covariance estimation and
+for simulation-based inference (Hahn et al. 2023; Villaescusa-
+Navarro et al. 2020) is computationally expensive. Modern
+simulation campaigns address these demands through differ-
+ent choices of volume, resolution, and physical modeling,
+from the high-resolution hydrodynamic zoom-in simulations
+of FIRE (Hopkins et al. 2014), to the large-volume hydro-
+dynamic simulation ASTRID (Bird et al. 2022; Zhou et al.
+2026), and the gravity-only AbacusSummit suite designed for
+large-scale structure studies (Maksimova et al. 2021). GPU-
+accelerated gravity-only runs such as Farpoint (Frontiere et al.
+2022), together with the recent Euclid Flagship simulation
+(Euclid Collaboration et al. 2025), have extended these cal-
+culations to trillions of particles. Approximate solvers such
+as COLA and FastPM reduce the cost of particle evolution
+through approximations to the gravitational dynamics (Tassev
+et al. 2013; Feng et al. 2016), while emulators provide rapid
+predictions for selected summary statistics (e.g. Nishimichi
+et al. 2019; Angulo et al. 2021). Field and particle outputs are
+needed for constructing mock catalogs, measuring additional
+statistics, and applying survey selection effects. These require-
+ments motivate machine learning approaches that enhance the
+output of inexpensive, low-resolution (LR) runs.
+In recent years machine learning has become a versatile
+tool across cosmology (for reviews see Dvorkin et al. 2022;
+Huertas-Company & Lanusse 2023). Neural networks have
+been trained to predict non-linear structure directly from linear
+initial conditions (He et al. 2019) and to model halo popula-
+tions (Berger & Stein 2019; Bernardini et al. 2020).
+The
+growth of large simulated training sets such as CAMELS
+(Villaescusa-Navarro et al. 2021) has further enabled studies
+of the joint dependence of structure formation on cosmology
+and astrophysics. A closely related line of work builds field-
+level emulators: Kodi Ramanah et al. (2020) emulate high-
+resolution (HR) density fields from LR together with HR initial
+conditions from the Quijote suite, and Jamieson et al. (2023)
+map the Zel’dovich approximation to evolved 𝑁-body dis-
+placements and velocities across the Quijote Latin-hypercube
+cosmologies.
+The latter approach incorporates cosmologi-
+cal dependence through style parameters, with an extension
+to redshift-dependent evolution presented in Jamieson et al.
+(2025).
+Restoring small-scale information that is absent from a
+coarse input, or super-resolution (SR), generally admits mul-
+tiple HR realizations consistent with the LR field. When the
+additional small-scale initial modes are unspecified, this mo-
+arXiv:2610.06710v1  [astro-ph.CO]  5 Oct 2026
+
+
+--- PAGE 2 ---
+2
+tivates learning the conditional distribution of HR realizations
+given the LR input. Generative adversarial networks (GANs;
+Goodfellow et al. 2014) provide one approach to this problem
+and have been applied to image SR (Ledig et al. 2016; Wang
+et al. 2019). In cosmology they have been used to synthesize
+2D cosmic-web images (Rodríguez et al. 2018) and 3D mat-
+ter density fields (Perraudin et al. 2019), and, more recently,
+to emulate mass maps and large-scale structure maps across
+cosmologies (Perraudin et al. 2020; Bhambra et al. 2025). De-
+noising diffusion models (Sohl-Dickstein et al. 2015; Ho et al.
+2020) provide another generative approach, with applications
+to super-resolving 2D (Schanz et al. 2024) and 3D (Rouhiainen
+et al. 2024) density fields.
+The series of papers to which this work belongs has pro-
+gressively extended a GAN-based SR framework that oper-
+ates directly on 𝑁-body particles, providing outputs that can
+be used for halo identification, merger-tree construction, and
+statistical analysis. Li et al. (2021) introduced a Wasserstein-
+GAN model for super-resolving particle displacement fields
+at fixed cosmology (Paper I). Ni et al. (2021) extended the
+framework to the full six-dimensional phase space, compris-
+ing displacement and velocity, and validated substructure, ve-
+locity, and higher-order clustering statistics (Paper II). Zhang
+et al. (2024) used a StyleGAN2-adapted architecture (Karras
+et al. 2019) in which the cosmic scale factor 𝑎is injected as
+a style parameter, enabling SR across redshifts and tests of
+temporal consistency through halo merger trees (Paper III).
+Zhang et al. (2025) added a complementary deterministic em-
+ulator conditioned on the HR initial condition (HRIC), using
+an SR realization and the HRIC to predict the corresponding
+HR outcome (Paper IV); the same two-stage model was also
+applied to cosmological hydrodynamics (Hafezianzadeh et al.
+2025). The same SR framework has also been applied to sim-
+ulations with initial power spectra modified to represent fuzzy
+dark matter (Sipp et al. 2023).
+This paper extends the particle-based SR framework to
+cosmology-aware generation.
+We train across the Quijote
+Latin-hypercube (LH) suite (Villaescusa-Navarro et al. 2020),
+in which the five ΛCDM parameters (Ω𝑚, Ω𝑏, ℎ, 𝑛𝑠, 𝜎8) are
+varied simultaneously over a broad volume of parameter space.
+We employ these parameters as style inputs alongside the scale
+factor, extending the style vector from sstyle = 𝑎in Paper III to
+sstyle = (𝑎, Ω𝑚, Ω𝑏, ℎ, 𝑛𝑠, 𝜎8). The StyleGAN2 weight mod-
+ulation layer in each convolutional block naturally absorbs
+additional style components, allowing a single model to learn
+the LR to HR mapping across the sampled cosmologies (Sec-
+tion 2).
+The training and evaluation presented here are at
+𝑧= 0, with 𝑎= 1. The field-level emulators of Jamieson
+et al. (2023, 2025) learn evolution from linear displacement
+fields, with cosmological information entering through the ini-
+tial fields and explicit conditioning parameters. Our generator
+learns a stochastic LR-to-HR map conditioned on evolved LR
+phase-space fields and the five cosmological parameters listed
+above. Related work has also conditioned particle SR on sev-
+eral cosmological parameters: Fremstad et al. (2026) train a
+GAN that super-resolves the displacement field as a function of
+(Ω𝑘, Ω𝑚, 𝜎8, ℎ) and redshift, with velocities estimated from
+the time dependence of the generated displacements.
+Our
+model jointly generates displacements and velocities, and we
+assess the resulting particle realizations through matter clus-
+tering and halo-population statistics.
+We train the resulting model on 100 LR–HR simulation pairs
+sampled from the Quijote LH suite: 1 ℎ−1 Gpc boxes pairing
+5123 LR against 10243 HR particles. The pairs are drawn
+from 100 distinct LH cosmologies, each with its own random
+seed at 𝑧= 0. Because the LH set varies all five parameters
+simultaneously, the training data sample their joint effects on
+structure formation. For evaluation we hold out ten further LH
+cosmologies, disjoint from the SR training set, comprising a
+near-fiducial reference and nine additional cosmologies within
+the Quijote parameter ranges.
+We validate the model using the matter power spectrum,
+halo mass function, subhalo mass function, and mean satellite
+occupation. The analysis measures the uncalibrated SR errors
+and tests the transfer of corrections from the reference cos-
+mology to the other nine test cosmologies. We also quantify
+the parameter-level impact of the power-spectrum residuals by
+passing matched HR and SR spectra through the same neural
+posterior estimator trained on HR spectra. This comparison
+measures the parameter shifts associated with substituting SR
+predictions for HR inputs.
+The paper is structured as follows.
+Section 2 describes
+the dataset, model architecture, loss function, and training
+procedure.
+Section 3 presents validation results across all
+ten test cosmologies, including the calibration and posterior-
+estimator tests.
+In Section 4 we discuss our findings and
+summarize our results.
+2. METHOD
+Figure 1 summarizes our cosmology-conditioned SR model
+and its adversarial training. The generator produces SR par-
+ticle displacements and velocities from LR fields, while the
+discriminator evaluates the generated and HR fields using the
+same LR context and cosmological conditioning.
+2.1. Dataset
+The training and test data are drawn from the public Quijote
+simulation suite1 (Villaescusa-Navarro et al. 2020), a collec-
+tion of cosmological 𝑁-body simulations designed for stud-
+ies of cosmological information and machine-learning appli-
+cations.
+The simulations were run with the TreePM code
+Gadget-III, an updated version of Gadget-II (Springel 2005).
+Each box is 1 ℎ−1 Gpc on a side. Initial conditions were gener-
+ated at 𝑧= 127 using linear matter power spectra and transfer
+functions from CAMB (Lewis et al. 2000) and second-order
+Lagrangian perturbation theory (2LPT; Crocce et al. 2006).
+We draw both the training and the test data from the Quijote
+Latin-hypercube (LH) set, in which the five ΛCDM parameters
+are varied simultaneously over the ranges:
+Ω𝑚∈[0.10, 0.50],
+Ω𝑏∈[0.03, 0.07],
+ℎ∈[0.50, 0.90],
+𝑛𝑠∈[0.80, 1.20],
+𝜎8 ∈[0.60, 1.00],
+(1)
+with the neutrino mass and dark-energy equation of state held
+fixed at 𝑀𝜈= 0 and 𝑤= −1. We pair the standard LH simula-
+tions, containing 5123 particles, with the corresponding high-
+resolution LH simulations, containing 10243 particles. We
+refer to these as the low-resolution (LR) and high-resolution
+(HR) samples, respectively. This gives a fixed SR factor of
+2 along each spatial axis, or 8 in particle count.
+The LR
+and HR simulations with the same LH identifier share the
+1 https://quijote-simulations.readthedocs.io
+
+
+--- PAGE 3 ---
+3
+Fig. 1.— Cosmology-conditioned SR architecture and adversarial training. (a) The generator architecture, conditioned on the style parameter; training operates
+on chunks. (b) The candidate SR or HR field is concatenated with the common upsampled LR context and derived channels. The same style-conditioned
+discriminator evaluates both inputs and supplies the critic scores for the Wasserstein distance objectives.
+initial random seed and the phases of the modes resolved by
+both simulations; the HR initial conditions contain additional
+short-wavelength modes. Different LH cosmologies use inde-
+pendent initial random seeds.
+The training set comprises 100 LR–HR pairs from 100 dis-
+tinct LH cosmologies at 𝑧= 0. These form a subset of the
+full LH design in Eq. (1). For evaluation, we use 10 further
+LH cosmologies that are excluded from SR training: a near-
+fiducial reference and nine additional points. We label the
+latter by their dominant parameter offset relative to the refer-
+ence: Ω±
+𝑚, Ω±
+𝑏, 𝜎±
+8 , 𝑛±
+𝑠, and ℎ−. In every test cosmology, all
+five parameters differ from the reference; the labels identify
+the individual test cases.
+Each snapshot is represented by a six-channel field on the
+regular Lagrangian grid: three components of the displace-
+ment s and three components of the velocity v.
+If q is a
+particle’s Lagrangian grid coordinate, its Eulerian position is
+x = q+s(q), with positions wrapped periodically onto the sim-
+ulation box. At training time, the fields are divided into cubical
+chunks with side lengths of 72 LR grid cells and 144 HR grid
+cells. LR chunks are padded by 3 cells on each face, and HR
+targets by 4 cells, using periodic boundaries. Data augmen-
+tation is applied at load time through axis-aligned reflections,
+permutations of the spatial axes, and periodic translations of
+the crop window by up to half the chunk side length.
+2.2. Model architecture
+The model follows the StyleGAN2-adapted generator and
+discriminator framework of Paper III (Zhang et al. 2024; Kar-
+ras et al. 2019). We extend the style input to include the five
+cosmological parameters in Eq. (1). The generator maps the
+LR displacement and velocity fields to an SR field with the
+same six-channel representation as the HR target. The dis-
+criminator receives the LR context together with the candidate
+HR-resolution field and derived features, as described below.
+2.2.1. Style-conditioned generator
+The generator 𝐺uses the H-block design of our earlier
+SR models (Li et al. 2021; Ni et al. 2021; Zhang et al.
+2024), combining trilinear upsampling, style-modulated con-
+volutions, stochastic noise injection, and skip connections.
+The total spatial upsampling factor in this work is 2, achieved
+by a single H-block that doubles the grid resolution along each
+spatial axis, as shown in Figure 1(a). Explicit cosmological
+parameter conditioning enters through the style vector
+sstyle =  𝑎, Ω𝑚, Ω𝑏, ℎ, 𝑛𝑠, 𝜎8
+,
+(2)
+which is passed to a learned linear mapping at each modulated
+convolution. All training and evaluation in this work use 𝑧= 0,
+so 𝑎= 1 throughout.
+The convolutions use StyleGAN2 weight modulation and
+demodulation (Karras et al. 2019). For input channel 𝑖, output
+
+
+--- PAGE 4 ---
+4
+channel 𝑗, and kernel position 𝑘, the mapped style supplies a
+channel scale 𝑚𝑖:
+𝑤′
+𝑖𝑗𝑘= 𝑚𝑖(sstyle) 𝑤𝑖𝑗𝑘,
+𝑤′′
+𝑖𝑗𝑘=
+𝑤′
+𝑖𝑗𝑘
+√︃Í
+𝑖,𝑘(𝑤′
+𝑖𝑗𝑘)2 + 𝜖
+,
+(3)
+where 𝜖is a small positive constant. Demodulation normalizes
+the modulated weights separately for each output channel,
+allowing the convolutional filters to depend on the supplied
+cosmology while controlling their overall scale.
+Gaussian
+noise fields, multiplied by learned channel amplitudes, are
+added to the intermediate features to allow stochastic variation
+at fixed LR input and cosmology.
+2.2.2. Discriminator
+The discriminator 𝐷uses style-conditioned residual convo-
+lutional blocks following Paper III (Zhang et al. 2024). Each
+block combines a convolutional branch with a skip connection
+and downsamples the spatial features by a factor of 2. The
+style vector in Eq. (2) is supplied to the modulated layers, con-
+ditioning the critic on the input cosmology (Mirza & Osindero
+2014).
+The discriminator input combines the six upsampled LR
+displacement and velocity channels, the six channels of the
+SR output or HR target, and Eulerian-density features derived
+from the displacement field through Cloud-in-Cell (CIC) mass
+assignment (Figure 1(b)). The LR channels provide the spa-
+tial context against which the candidate HR-resolution field is
+evaluated.
+2.3. Loss function
+The LR simulations do not specify the additional short-
+wavelength modes present in the HR simulations. We there-
+fore model SR as a conditional stochastic mapping, with noise
+inputs allowing different outputs for the same LR realization
+and cosmology. We train with an adversarial objective and use
+the paired HR field as a real sample for the discriminator. A
+per-voxel reconstruction loss is not included in the optimiza-
+tion objective. This differs from the deterministic emulation
+task of Paper IV (Zhang et al. 2025), which also supplies the
+high-resolution initial conditions to identify the target realiza-
+tion.
+Let ℓand 𝑥denote the paired LR and HR fields in the
+numerical representation used for training, and let 𝜼denote
+the collection of Gaussian noise inputs. The generated field is
+ˆ𝑥= 𝐺(ℓ, sstyle, 𝜼).
+(4)
+We write c = (ℓ, sstyle) for the fixed conditioning information
+and 𝐷(𝑥; c) for the critic score after assembling the candi-
+date field, LR context, and derived features described in Sec-
+tion 2.2.2.
+We minimize the Wasserstein-GAN losses (Arjovsky et al.
+2017) with a gradient penalty (Gulrajani et al. 2017):
+L𝐷= E[𝐷( ˆ𝑥; c) −𝐷(𝑥; c)]
++ 𝜆GP E
+
+(∥∇˜𝑥𝐷( ˜𝑥; c)∥2 −1)2
+,
+(5)
+L𝐺= −E[𝐷( ˆ𝑥; c)] .
+(6)
+The expectations are over paired training samples, the gener-
+ator noise, and, for the penalty, an independent interpolation
+coefficient 𝑡∼U[0, 1]. We construct ˜𝑥= 𝑡𝑥+ (1 −𝑡) ˆ𝑥while
+holding c fixed. The gradient is taken with respect to this
+interpolated six-channel field; the derived discriminator fea-
+tures are recomputed from ˜𝑥before evaluating the critic. We
+set 𝜆GP = 10.
+We evaluate the gradient penalty once every 16 discrimina-
+tor updates, multiplying its coefficient by 16 on those updates,
+using the lazy regularization strategy of Karras et al. (2019).
+This compensates for the lower evaluation frequency in the
+regularizer’s average coefficient.
+The paired mean-squared
+error is recorded as a diagnostic and does not contribute gra-
+dients to either network during adversarial training.
+2.4. Optimization and training procedure
+We optimize both networks with Adam (Kingma & Ba
+2015), using 𝛽1 = 0 and 𝛽2 = 0.99.
+The learning rates
+are 𝜂𝐺= 10−5 for the generator and 𝜂𝐷= 2 × 10−5 for the
+discriminator. Training uses one LR–HR chunk pair per GPU
+in each batch, which is the largest batch size we can fit on our
+GPU.
+3. RESULTS
+We evaluate the cosmology-aware super-resolution model
+described in Section 2 on the 10 Quijote test cosmologies
+introduced in Section 2.1. We compare the projected parti-
+cle distributions, matter power spectra, and halo and subhalo
+statistics, and examine the effect of SR–HR differences on
+cosmological parameter inference.
+3.1. Visual Comparison Across Cosmologies
+Figure 2 compares the LR, SR, and HR particle distributions
+rendered with gaepsi22 across the test cosmologies. Within
+each column, the LR and HR simulations share the initial-
+condition phases of their common modes, and the SR field
+is generated from the corresponding LR input. The aligned
+projections therefore allow the SR and HR morphology to be
+compared within the same large-scale realization.
+At the 250 ℎ−1Mpc level, the SR and HR maps are visually
+indistinguishable in every column. The SR maps reproduce
+the prominent nodes, the connected filaments, and the void
+regions seen in the HR projections. The LR inputs trace the
+main structures with a coarser particle sampling: their nodes
+are diffuse, the thinnest filaments are washed out, and the
+small-scale texture inside collapsed regions is absent. The SR
+model restores all of these features starting from the coarse
+LR field.
+The 100 ℎ−1Mpc and 50 ℎ−1Mpc panels show the compar-
+ison in more detail. Particle discreteness becomes more ap-
+parent in the LR maps, particularly along filaments and in
+underdense regions: the LR input reduces to isolated bright
+particles, filaments are broken into dotted chains, and the La-
+grangian particle lattice is visible. The SR output reveals finer
+structure along the filaments and around the dense regions,
+with a morphology similar to the HR maps.
+Across the columns, the SR–HR correspondence is visible
+in regions with different filament configurations and concen-
+trations of dense structures.
+Differences between columns
+reflect both the jointly varying cosmological parameters and
+the independent initial realizations.
+The quantitative com-
+parisons of the matter power spectrum and halo statistics in
+Sections 3.2 and 3.3 assess the statistical agreement across
+these test cosmologies.
+2 https://github.com/rainwoodman/gaepsi2
+
+
+--- PAGE 5 ---
+5
+Fig. 2.— Projected particle distributions at 𝑧= 0 for the 10 Quijote LH test cosmologies. The three groups of rows show fields of view with side lengths of
+250 ℎ−1Mpc, 100 ℎ−1Mpc, and 50 ℎ−1Mpc, each projected through a slab of thickness 10 ℎ−1Mpc. All three fields of view are centered on the geometric center
+of the simulation box, with the same projection center used for LR, SR, and HR. Within each group, the rows show the LR input (top), SR output (middle), and
+HR target (bottom). The 5123 and 10243 particle counts refer to the full simulation boxes. LR particles are assigned eight times the rendering weight of HR
+particles to account for the difference in particle number. The columns show the near-fiducial reference (fid), followed by the nine test cases labeled Ω−
+𝑚, Ω+
+𝑚,
+Ω−
+𝑏, Ω+
+𝑏, 𝜎−
+8 , 𝜎+
+8 , 𝑛−
+𝑠, 𝑛+
+𝑠, and ℎ−. The labels identify the dominant parameter offset; all five parameters differ from the reference in each non-reference case.
+Different columns use independent initial random seeds. Colored borders identify the cosmologies and match the line colors in the statistical comparisons.
+3.2. Matter Power Spectrum
+We compute the matter power spectrum 𝑃(𝑘) with
+nbodykit (Hand et al. 2018). For each realization, we assign
+the particles in the 1 ℎ−1Gpc box to a mesh with 𝑁mesh = 1024
+cells per side using Cloud-in-Cell (CIC) mass assignment. We
+Fourier-transform the density contrast and average the power
+in spherical shells in |𝒌|. CIC window compensation and in-
+terlacing are disabled. The mesh spans wavenumbers from the
+fundamental mode, 𝑘f = 2𝜋/𝐿≃6.3 × 10−3 ℎMpc−1, to its
+Nyquist wavenumber, 𝑘mesh
+Nyq = 𝜋𝑁mesh/𝐿≃3.2 ℎMpc−1. All
+HR targets and SR outputs are evaluated using the same mesh,
+mass-assignment scheme, and 𝑘-binning.
+Figure 3 compares the cosmological response, the direct SR-
+to-HR accuracy at each cosmology, and the residual error after
+removing the model bias measured at the fiducial cosmology.
+For a test cosmology 𝜽, we define
+R𝑋|𝑌(𝑘; 𝜽) ≡
+√︄
+𝑃𝑋(𝑘; 𝜽)
+𝑃𝑌(𝑘; 𝜽fid) ,
+(7)
+where 𝑋,𝑌∈{SR, HR} specify the test and reference spectra,
+respectively.
+The top panel shows RSR|SR as solid curves, RSR|HR as
+
+
+--- PAGE 6 ---
+6
+Fig. 3.— Matter power-spectrum comparison across the nine non-fiducial Quijote test cosmologies, with each color denoting one cosmology. Top: square
+roots of the power-spectrum ratios relative to the fiducial reference. Solid curves show
+√︁
+𝑃SR(𝑘;𝜽)/𝑃SR(𝑘;𝜽fid), dotted curves show
+√︁
+𝑃HR(𝑘;𝜽)/𝑃HR(𝑘;𝜽fid),
+and dashed curves show
+√︁
+𝑃SR(𝑘;𝜽)/𝑃HR(𝑘;𝜽fid). Middle: direct SR-to-HR accuracy, shown as the amplitude ratio 𝐴=
+√︁
+𝑃SR/𝑃HR at each cosmology; the
+black curve denotes the fiducial reference. Bottom: the SR-to-HR power-spectrum ratio after removing the scale-dependent model bias measured at the fiducial
+cosmology, 𝑄= (𝑃SR/𝑃HR)/(𝑃SR,fid/𝑃HR,fid) (Equation 11). Departures from unity measure the residual error after this correction. Horizontal gray dashed
+lines mark unity. The blue and red vertical dotted lines mark the LR and HR particle-grid Nyquist wavenumbers, respectively.
+
+
+--- PAGE 7 ---
+7
+dashed curves, and RHR|HR as dotted curves.
+The solid
+and dotted curves are the internally normalized SR and HR
+responses.
+A multiplicative SR-to-HR bias 𝑏(𝑘) common
+to the reference and test cosmologies cancels from RSR|SR.
+The agreement between the solid and dotted curves shows
+that the SR spectra follow the changes in the corresponding
+HR spectra across the test set, including their scale depen-
+dence.
+The dashed curves also retain the fiducial SR-to-
+HR offset: at each 𝑘, their ratio to the solid curves equals
+√︁
+𝑃SR(𝑘; 𝜽fid)/𝑃HR(𝑘; 𝜽fid). Because different test cosmolo-
+gies use independent initial seeds, the displayed changes in-
+clude both cosmological and realization differences.
+The middle panel measures the direct SR-to-HR accuracy
+at each cosmology, before any bias correction, through the
+amplitude ratio
+𝐴(𝑘; 𝜽) ≡
+√︄
+𝑃SR(𝑘; 𝜽)
+𝑃HR(𝑘; 𝜽) .
+(8)
+The black curve denotes the fiducial reference, and the col-
+ored curves denote the nine non-fiducial cosmologies. The
+deviations from unity are small but scale dependent.
+The
+spectra agree closely on large scales and show a common ex-
+cess of SR power at intermediate wavenumbers, followed by a
+larger spread among the test cases at high 𝑘. We express the
+fractional error in power as
+𝜖abs(𝑘; 𝜽) ≡𝐴2(𝑘; 𝜽) −1,
+(9)
+which gives 𝜖abs ≃2(𝐴−1) for small amplitude differences.
+At the fiducial cosmology, the maximum of |𝜖abs| is 3.1% over
+0.1 < 𝑘< 3 ℎMpc−1, with a mean signed error of +0.9%.
+Across all ten cosmologies, including the fiducial case, the
+mean of the per-cosmology maximum absolute power errors
+over this interval is 3.6%.
+To separate the model bias measured at the fiducial cosmol-
+ogy from the remaining differences across the test cosmolo-
+gies, we define the scale-dependent fiducial bias as
+𝑏fid(𝑘) ≡𝑃SR(𝑘; 𝜽fid)
+𝑃HR(𝑘; 𝜽fid) .
+(10)
+We apply the same correction factor 1/𝑏fid(𝑘) to each SR
+spectrum. The bottom panel compares the corrected spectrum
+with its corresponding HR target through the calibrated power-
+spectrum ratio
+𝑄(𝑘; 𝜽) ≡
+𝑃SR(𝑘; 𝜽)/𝑃HR(𝑘; 𝜽)
+𝑃SR(𝑘; 𝜽fid)/𝑃HR(𝑘; 𝜽fid)
+=
+1
+𝑏fid(𝑘)
+𝑃SR(𝑘; 𝜽)
+𝑃HR(𝑘; 𝜽) .
+(11)
+This removes the fiducial model bias from the direct SR-to-
+HR comparison. If that bias is shared by the reference and
+test cosmologies, it cancels exactly and 𝑄= 1. Departures
+from unity measure the residual error after the fiducial cor-
+rection and thus test how well a calibration determined at one
+cosmology transfers to the other test cases.
+The fractional residual in power is
+𝜖corr(𝑘; 𝜽) ≡𝑄(𝑘; 𝜽) −1.
+(12)
+The bottom-panel curves stay within about 2% of unity across
+the nine non-fiducial cosmologies.
+The fiducial correction
+accounts for the common intermediate-scale offset, while the
+remaining differences vary across the test cases.
+The agreement persists through the LR particle Nyquist fre-
+quency, 𝑘LR
+Nyq ≃1.6 ℎMpc−1, and into the interval between the
+LR and HR particle Nyquist frequencies. In this regime, the
+LR field no longer contains independently resolved Fourier
+modes, and the SR model generates the unresolved small-
+scale structure from the resolved LR field, the stochastic input,
+and the cosmological conditioning. The agreement with HR
+in this regime shows that the generated particle distribution
+reproduces the small-scale power and carries the correct cos-
+mological dependence.
+Together, these results show that the cosmology-conditioned
+SR model reproduces the measured matter power spectra to
+within a few per cent at the tested cosmologies. The internally
+normalized SR spectra also follow the corresponding HR vari-
+ations. The fiducial-calibrated ratios quantify the remaining
+SR-to-HR error across the test set. This agreement is obtained
+without an explicit power-spectrum term in the training loss
+(Section 2.3).
+3.3. Halo and Subhalo Statistics
+The matter power spectrum measures the clustering of the
+density field, while halo and subhalo statistics test the abun-
+dance of collapsed structures and their substructure formed
+by nonlinear gravitational evolution. Because the SR model
+outputs the full particle phase space, its predictions can be
+processed with the same halo-finding pipeline as the HR sim-
+ulations (Ni et al. 2021).
+Particles separated by less than 𝑏= 0.2 times the mean inter-
+particle separation are connected into friends-of-friends (FoF)
+groups (Davis et al. 1985). Within each FoF group, SubFind
+identifies locally overdense structures and iteratively removes
+gravitationally unbound particles (Springel et al. 2001). We
+use the total FoF group mass for the halo mass function and the
+bound SubFind mass for the subhalo statistics below. Satellite
+subhalos are defined as bound substructures distinct from the
+central subhalo of their FoF host. Centrals are excluded from
+both the subhalo mass function and satellite occupation. We
+retain only objects containing at least 100 particles. Within
+each cosmology, the matched SR and HR fields have the same
+particle mass and are analyzed with the same FoF/SubFind
+pipeline and parameters. At a fixed particle number threshold,
+the corresponding mass threshold varies across cosmologies
+through the particle mass.
+Each cosmology is represented by a single matched SR–
+HR pair. Their shared initial-condition phases cancel sample
+variance in the paired comparisons. The shaded regions in
+the figures show Poisson counting uncertainties, 𝜎𝑁=
+√
+𝑁,
+propagated to the ratios in the Gaussian limit.
+As in the power spectrum comparison, the three panels sep-
+arate the cosmological response, direct SR-to-HR accuracy,
+and residual error after removing the model bias measured
+at the fiducial cosmology. For a statistic 𝑆in a given mass
+bin, the top panels show 𝑆𝑋(𝜽)/𝑆𝑌(𝜽fid): solid curves have
+𝑋= 𝑌= SR, dotted curves have 𝑋= 𝑌= HR, and dashed
+curves have 𝑋= SR and 𝑌= HR. All ratios in this section are
+formed directly from the measured statistic, without square
+roots. The middle panels show the direct SR-to-HR ratio
+𝐵𝑆(𝜽) ≡𝑆SR(𝜽)
+𝑆HR(𝜽) ,
+(13)
+and the bottom panels show the ratio after the fiducial bias
+
+
+--- PAGE 8 ---
+8
+correction,
+𝑄𝑆(𝜽) ≡
+𝐵𝑆(𝜽)
+𝐵𝑆(𝜽fid)
+= 𝑆SR(𝜽)/𝑆SR(𝜽fid)
+𝑆HR(𝜽)/𝑆HR(𝜽fid) .
+(14)
+The calibration is determined separately for each statistic as
+a function of its mass variable and applied to all nine non-
+fiducial cosmologies. A bias shared by the reference and test
+cosmologies cancels, giving 𝑄𝑆= 1. Departures from unity
+measure the residual error after this correction. In the middle
+panels, the black curve denotes the near-fiducial reference and
+the colored curves denote the nine non-fiducial cosmologies.
+3.3.1. Halo mass function
+We define the FoF halo mass function as
+Φ𝑋(𝑀; 𝜽) ≡d𝑛𝑋(𝑀; 𝜽)
+d log10 𝑀FoF
+,
+(15)
+where 𝑛𝑋is the comoving number density and 𝑋∈{SR, HR}.
+The mass bins widen toward the high-mass end, where halos
+are less abundant.
+The solid and dotted curves in the top panel of Figure 4 agree
+closely over much of the plotted mass range. The SR model
+reproduces the changes in halo abundance relative to the fidu-
+cial reference, including the enhanced high mass abundances
+in the cases labeled 𝜎+
+8 and Ω+
+𝑚and the suppressed abundances
+in the cases labeled 𝜎−
+8 and Ω−
+𝑚. The largest contrasts occur in
+the high-mass tail, where the SR curves reproduce the broad
+ordering and mass dependence of the HR ratios.
+The middle panel shows 𝐵HMF. At low and intermediate
+halo masses the SR and HR mass functions agree to within
+15% for 𝑀FoF < 1014.8 ℎ−1𝑀⊙in all ten cosmologies, and to
+within 7% at the fiducial cosmology. A mild excess of SR
+halos develops toward the cluster-mass regime, with the ratio
+generally increasing above unity as the halo mass increases,
+consistent in direction with the small-scale power excess of
+Section 3.2 and possibly assisted by FoF bridging at 𝑏= 0.2.
+In the highest mass bins the number of objects becomes small
+and the Poisson uncertainties broaden rapidly, producing the
+larger scatter among cosmologies seen in the panel.
+The bottom panel shows 𝑄HMF. Removing the fiducial bias
+accounts for the common upward trend with halo mass, and
+the corrected ratios remain close to unity over most of the
+plotted range. The larger departures occur in the highest-mass
+bins, where the uncertainty bands also broaden.
+3.3.2. Subhalo mass function
+We define the subhalo mass function as
+Φsub,𝑋(𝑀sub; 𝜽) ≡d𝑛sat,𝑋(𝑀sub; 𝜽)
+d log10 𝑀sub
+,
+𝑋∈{SR, HR}, (16)
+where 𝑛sat,𝑋is the comoving number density of satellite sub-
+halos.
+In the top panel of Figure 5, the SR model reproduces the
+ordering and overall mass dependence of the HR ratios across
+the test cosmologies. Differences become more pronounced
+toward the high mass end of the satellite population.
+The middle panel shows 𝐵sub, with a systematic dependence
+on subhalo mass. At the low-mass end, the fiducial SR abun-
+dance is approximately 20% below HR at 𝑀sub ∼1013 ℎ−1𝑀⊙.
+The ratio crosses unity near 1013.4 ℎ−1𝑀⊙and generally ex-
+ceeds unity at higher mass. At 1014–1014.5 ℎ−1𝑀⊙, many of
+the SR to HR ratios lie around 1.2–1.5, and the differences
+among cosmologies and the uncertainty bands also grow. The
+low-mass deficit sits close to the resolution threshold, where
+the bound SubFind mass is most sensitive to the unbinding
+step.
+The bottom panel shows 𝑄sub. The fiducial calibration re-
+moves much of the common mass-dependent tilt, bringing the
+responses closer to unity and revealing the remaining differ-
+ences across cosmologies. These residuals at the low-mass
+end and above ∼1014.5 ℎ−1𝑀⊙become more dispersed. The
+subhalo mass function is therefore less accurately reproduced
+than the FoF halo mass function: the broad cosmological
+response is captured, but the absolute abundance retains a sys-
+tematic dependence on subhalo mass and a smaller cosmology-
+dependent residual after calibration.
+3.3.3. Mean occupation number
+The mean occupation number is the average number of re-
+solved satellite subhalos in an FoF host of mass 𝑀ℎ:
+N𝑋(𝑀ℎ; 𝜽) ≡⟨𝑁sat | 𝑀ℎ⟩𝑋
+=
+1
+𝑁host,𝑋(𝑀ℎ)
+∑︁
+𝑖∈bin(𝑀ℎ)
+𝑁sat,𝑖,
+𝑋∈{SR, HR}
+(17)
+where the sum runs over the 𝑁host,𝑋(𝑀ℎ) hosts in the mass bin
+centered on 𝑀ℎ. Unlike the global subhalo mass function, this
+statistic conditions the satellite abundance on host mass, and
+therefore tests the internal substructure of group and cluster
+mass halos directly.
+The top panel of Figure 6 shows substantial variation in
+mean occupation across the test cosmologies, particularly in
+the lower host-mass bins. The internally normalized SR ratios
+follow the broad HR trends, with more visible differences
+toward the high-mass end.
+The middle panel shows 𝐵occ.
+In lower mass bins, the
+ratios lie within approximately 10% of unity up to 𝑀ℎ∼
+1014.2 ℎ−1𝑀⊙. The ratios then decline with increasing host
+mass. At 𝑀ℎ∼1015 ℎ−1𝑀⊙the SR mean occupation num-
+ber is only about 30–50% of the HR value, and the fraction
+decreases further in the most massive bins. The near fiducial
+and other nine test cases show the same trend, so the deficit
+is a property of the architecture, not an artifact introduced by
+the cosmology conditioning. Similar satellite deficits were
+reported for the SR baseline in Paper IV (Zhang et al. 2025),
+which discussed the finite spatial resolution of the discrimina-
+tor’s Eulerian density input as a possible contributor.
+The bottom panel shows 𝑄occ. Below 𝑀ℎ∼1014.2 ℎ−1𝑀⊙
+the corrected ratios stay within 11% of unity. Above that the
+calibration removes the dominant suppression, moving the ra-
+tios from 0.2–0.5 to 0.63–1.35 centered near unity, with resid-
+uals at the tens-of-percent level for several cosmologies. Thus
+the calibration substantially improves the occupation compar-
+ison while retaining measurable differences among the test
+cases.
+Together, these results show good agreement in FoF halo
+abundances, and for satellite level statistics, they carry a
+known, architecture-level deficit that is largely cosmology-
+independent, and the single-simulation calibration restores
+their cosmological response throughout the hypercube. The
+calibration demonstrates that a substantial part of the occupa-
+tion deficit is shared across the test cosmologies. Accurately
+reproducing the uncalibrated satellite abundances and occu-
+pations in massive hosts remains a priority for further model
+
+
+--- PAGE 9 ---
+9
+Fig. 4.— FoF halo mass-function ratios at 𝑧= 0 across the Quijote test cosmologies. Top: the abundance at each non-fiducial cosmology relative to the fiducial
+result. Solid curves show ΦSR(𝜽)/ΦSR(𝜽fid), dashed curves show ΦSR(𝜽)/ΦHR(𝜽fid), and dotted curves show ΦHR(𝜽)/ΦHR(𝜽fid), where Φ = d𝑛/d log10 𝑀FoF.
+Middle: direct SR-to-HR accuracy for all ten cosmologies, shown as 𝐵HMF; the black curve denotes the fiducial result. Bottom: 𝑄HMF, the SR-to-HR ratio after
+removing the mass-dependent model bias measured at the fiducial cosmology. Shaded regions show the propagated 1𝜎Poisson uncertainties.
+
+
+--- PAGE 10 ---
+10
+Fig. 5.— Satellite subhalo mass-function ratios at 𝑧= 0 across the Quijote test cosmologies; centrals are excluded.
+Top:
+solid curves show
+Φsub,SR(𝜽)/Φsub,SR(𝜽fid), dashed curves show Φsub,SR(𝜽)/Φsub,HR(𝜽fid), and dotted curves show Φsub,HR(𝜽)/Φsub,HR(𝜽fid), where Φsub = d𝑛sat/d log10 𝑀sub.
+Middle: direct SR-to-HR accuracy for all ten cosmologies, shown as 𝐵sub; the black curve denotes the fiducial result. Bottom: 𝑄sub, the ratio after removing the
+subhalo-mass-dependent model bias measured at the fiducial cosmology. Shaded regions show the propagated 1𝜎Poisson uncertainties.
+
+
+--- PAGE 11 ---
+11
+Fig. 6.— Mean occupation ratios at 𝑧= 0 across the Quijote test cosmologies.
+Top:
+solid curves show NSR(𝜽)/NSR(𝜽fid), dashed curves show
+NSR(𝜽)/NHR(𝜽fid), and dotted curves show NHR(𝜽)/NHR(𝜽fid), where N(𝑀ℎ) = ⟨𝑁sat | 𝑀ℎ⟩and 𝑀ℎ= 𝑀FoF.
+Middle: direct SR-to-HR accuracy
+for all ten cosmologies, shown as 𝐵occ; the black curve denotes the fiducial result. Bottom: 𝑄occ, the ratio after removing the host mass dependent model bias
+measured at the fiducial cosmology. Shaded regions show the propagated 1𝜎Poisson uncertainties.
+
+
+--- PAGE 12 ---
+12
+development.
+3.4. Cosmological parameter inference
+The comparisons above ask whether individual SR statistics
+match HR. We now assess the effect of the remaining power
+spectrum differences on cosmological parameter inference.
+If an SR spectrum replaces its matched HR spectrum as the
+input to the same posterior estimator, how much do the inferred
+parameters shift?
+We construct a neural posterior estimator (NPE; Papamakar-
+ios & Murray 2016) using the publicly released real-space
+matter power spectra from the Quijote HR Latin-hypercube
+suite (Villaescusa-Navarro et al. 2020). From the full suite of
+2,000 cosmologies, we exclude the 100 cosmologies used to
+train the SR model and the 10 used to test it, leaving 1,890
+cosmologies for NPE fitting.
+The estimator maps a power
+spectrum data vector over 𝑘min ≤𝑘≤2 ℎMpc−1 at 𝑧= 0
+to an approximate joint posterior for 𝜽= (Ω𝑚, Ω𝑏, ℎ, 𝑛𝑠, 𝜎8),
+with a uniform prior over the ranges in Eq. (1). We adopt
+𝑘max = 2 ℎMpc−1, which lies below the Nyquist wavenumber
+of the 10243 measurement mesh (𝑘mesh
+Nyq ≃3.2 ℎMpc−1), while
+extending beyond the LR particle-grid Nyquist wavenumber
+(𝑘LR
+Nyq ≃1.6 ℎMpc−1) so that the test includes scales generated
+by the SR model. SR spectra are not used to fit the posterior
+estimator.
+The SR generator is stochastic by design (Section 2.3),
+and the preceding comparisons assess its particle realizations
+through summary statistics. Here, 𝑃(𝑘) provides a common
+benchmark that relates the measured SR–HR differences to
+cosmological parameter sensitivity.
+The generated particle
+realizations also support other statistics, whose inference per-
+formance can be assessed separately.
+For each matched pair 𝑖and parameter 𝑗, we define the
+normalized posterior-mean shift as
+Δ𝑋
+𝑖𝑗≡
+ˆ𝜃𝑋
+𝑖𝑗−ˆ𝜃HR
+𝑖𝑗
+𝜎HR
+𝑖𝑗
+,
+𝑋∈{SR, cal},
+(18)
+where ˆ𝜃𝑋
+𝑖𝑗is the marginal posterior mean obtained from in-
+put 𝑋, and 𝜎HR
+𝑖𝑗
+is the corresponding HR posterior standard
+deviation. The label cal denotes the fiducial-calibrated SR
+spectrum defined below. The estimator is kept fixed for all
+inputs, so Δ𝑋
+𝑖𝑗measures its response to replacing the HR spec-
+trum. The shared initial phases of each matched pair reduce
+the realization variance in this comparison.
+We assess marginal posterior calibration using simulation-
+based calibration (SBC; Talts et al. 2018). The upper panels of
+Figure 7 show normalized posterior ranks of the true param-
+eters for 100 HR test cosmologies held out from NPE fitting.
+Uniform ranks are expected for calibrated posteriors under the
+assumed prior predictive distribution. We also summarize the
+standardized residuals
+𝑧𝑖𝑗≡
+𝜃true
+𝑖𝑗
+−ˆ𝜃HR
+𝑖𝑗
+𝜎HR
+𝑖𝑗
+.
+(19)
+The rank histograms show an excess near the extremes for
+Ω𝑚, Ω𝑏, ℎ, and 𝑛𝑠, indicating departures from ideal marginal
+calibration. The reported standard deviations of 𝑧are 1.16,
+1.23, 1.29, 1.27, and 0.95 for (Ω𝑚, Ω𝑏, ℎ, 𝑛𝑠, 𝜎8), respectively.
+We retain the HR posterior standard deviation as the common
+unit for the paired shifts. The blue dashed lines in the lower
+panels mark Δ 𝑗= ±sd(𝑧𝑗) as an additional reference for the
+residual dispersion measured in the HR test sample.
+The lower panels of Figure 7 show the signed shifts for the
+ten matched pairs. To summarize their magnitudes, we use
+the root-mean-square (RMS) normalized shift,
+𝐷𝑋
+𝑗≡
+
+1
+𝑁pair
+𝑁pair
+∑︁
+𝑖=1
+(Δ𝑋
+𝑖𝑗)2
+
+1/2
+.
+(20)
+For raw SR spectra, the RMS shifts are 2.1, 1.7, and 2.7 in
+Ω𝑚, 𝑛𝑠, and 𝜎8, respectively. For Ω𝑏and ℎ, the RMS shifts
+are approximately 0.1. Their small shifts indicate weak sensi-
+tivity of the inferred means to the SR–HR differences in this
+comparison. The 𝜎8 shifts are positive in all ten cosmologies,
+whereas the Ω𝑚and 𝑛𝑠shifts vary in sign.
+To test how much of the parameter displacement is associ-
+ated with the model bias measured at the fiducial reference, we
+apply the same power-spectrum correction as in Section 3.2:
+𝑃cal(𝑘; 𝜽) = 𝑃SR(𝑘; 𝜽)
+𝑏fid(𝑘) ,
+(21)
+where 𝑏fid(𝑘) is the SR-to-HR power ratio defined in Eq. (10).
+We then feed the corrected spectra to the same estimator. This
+reduces the RMS shift in 𝜎8 from 2.7 to 0.7, and that in Ω𝑚
+from 2.1 to 1.7, while the RMS shift in 𝑛𝑠remains approx-
+imately 1.7. The correction therefore removes a substantial
+component of the positive 𝜎8 shift. The remaining Ω𝑚and
+𝑛𝑠shifts measure the parameter impact of spectral differences
+left after the fiducial correction.
+The fiducial reference, LH 1128, is itself used to deter-
+mine 𝑏fid(𝑘), so its corrected spectrum matches the HR ref-
+erence by construction. The other nine pairs test the transfer
+of this correction to different cosmologies. These results use
+𝑘max = 2 ℎMpc−1, which extends into the nonlinear regime
+and beyond the Nyquist wavenumber of the particle-grid of the
+LR, 𝑘LR
+Nyq ≃1.6 ℎMpc−1 (Section 3.2). The comparison thus
+probes parameter sensitivity to the small-scale clustering mea-
+sured in the SR realizations. A single fiducial power-spectrum
+calibration brings the 𝜎8 estimates substantially closer to the
+HR reference across the tested cosmologies, while residual
+shifts in Ω𝑚and 𝑛𝑠remain at this choice of 𝑘max.
+4. DISCUSSION AND CONCLUSION
+The results demonstrate that a single particle-based SR
+model can reproduce the measured matter clustering and broad
+changes in halo abundance at cosmologies excluded from the
+training set. The generator combines the LR phase space fields
+with explicit conditioning on (Ω𝑚, Ω𝑏, ℎ, 𝑛𝑠, 𝜎8) and jointly
+produces particle displacements and velocities. This extends
+the use of the SR framework across cosmologies, with the
+same trained model supplying particle realizations for several
+statistical analyses. The long term objective is simulation-
+based inference (SBI) using full spatial information learned
+directly from reconstructed fields. The LR simulation pro-
+vides the large-scale realization and its non-linear evolution,
+while the SR model learns to add smaller scale structures to
+that realization.
+Cosmological conditioning is also used in field-level emu-
+lators that map linear inputs to non-linear structure (Jamieson
+et al. 2023, 2025), and in recent particle SR models (Frem-
+stad et al. 2026).
+The present work examines a stochastic
+mapping from evolved LR particle fields, conditioned on all
+
+
+--- PAGE 13 ---
+13
+Fig. 7.— Response of an HR-trained posterior estimator to SR modes up to 𝑘max = 2 ℎMpc−1. Upper panels: marginal simulation-based calibration using 100
+HR test cosmologies. Histograms show normalized posterior ranks of the true parameters, with the uniform expectation (dashed) and an approximate point-wise
+binomial ±1𝜎range (gray). Each panel reports the standard deviation of the normalized residual 𝑧defined in Eq. (19). Lower panels: signed posterior-mean
+shifts ( ˆ𝜃𝑋−ˆ𝜃HR)/𝜎HR for the ten matched pairs, using raw SR spectra (filled symbols) and fiducial-calibrated SR spectra (open symbols). Gray numbers give
+the true parameter values. The gray bands mark Δ = ±1, and the blue dashed lines mark Δ = ±sd(𝑧) from the HR test sample. The two rows labeled “all, SR”
+and “all, calibrated” show the mean signed shift, Δ𝑋
+𝑗= 𝑁−1
+pair
+Í
+𝑖Δ𝑋
+𝑖𝑗(symbols), and the standard deviation of Δ𝑋
+𝑖𝑗(error bars) over the 𝑁pair = 9 non-fiducial
+cosmologies. LH 1128 is the fiducial calibration case: its calibrated shift is zero by construction.
+
+
+--- PAGE 14 ---
+14
+five parameters of the Quijote simulation’s LH set, through
+both clustering and halo population statistics.
+These com-
+parisons test the combined mapping from the LR fields and
+cosmological inputs. The different levels of agreement among
+the statistics provide insight into what the model produces.
+The visual comparisons and power spectra show that the SR
+realizations recover the broad morphology and measured two-
+point statistics of the HR fields. This agreement is obtained
+without an explicit power spectrum term in the training loss.
+FoF halo abundances also follow the HR trends, while satel-
+lite abundance and occupations exhibit larger and more mass
+dependent errors. Identifying bound structures tests the re-
+organization of particles predicted by our SR model within
+dense environments in addition to the clustering measured
+by 𝑃(𝑘). The satellite results therefore provide information
+about the generated fields that is complementary to the power
+spectrum and host-halo abundances.
+The suppression of satellite occupation in massive hosts has
+a similar host mass dependence across the tested cosmologies.
+A related deficit was found in the SR baseline examined in
+Paper IV (Zhang et al. 2025), where the division into parti-
+cle chunks was investigated as a limitation. This suggests that
+varying the spatial context of the training chunks, which would
+require GPUs with more memory, is a concrete next step. Such
+comparisons would establish whether better resolving struc-
+tures inside massive hosts improves their satellite populations.
+Another possible solution is to involve a halo-finding step dur-
+ing training; one could use reinforcement learning to send this
+non-differentiable feedback to the SR model.
+The improvement after fiducial calibration indicates that
+a substantial part of the SR to HR discrepancy is shared
+across the tested cosmologies. For each statistic, we derive
+a scale- or mass-dependent correction from the SR-to-HR ra-
+tio at the near-fiducial cosmology and apply it to the other
+nine test cosmologies.
+This reduces the power spectrum
+offset and improves the agreement of FoF halo abundances
+and satellite occupation in massive hosts. For example, near
+𝑘≃0.4 ℎMpc−1, an SR power excess of approximately 2–4%
+is reduced to fractional residuals of order 1% after calibration.
+Larger residuals remain in the satellite statistics, indicating
+that the effectiveness of the calibration depends on both the
+statistic and the scale or mass considered. These corrections
+are applied to the measured statistics only, leaving the actual
+generated particle field unchanged. This motivates improve-
+ments to the model’s understanding of the structure within the
+actual massive hosts. Such improvements are needed to fulfill
+our goal of field-level SBI, where cosmological parameters
+are inferred from information learned directly from the 3D
+field, without using summary statistics. In this setting, the
+spatial distribution of particles in small-scale structures can
+contribute more information beyond the traditional summary
+statistics tested here.
+The NPE comparison connects spectral accuracy to parame-
+ter estimation. Although the SR and HR spectra differ by only
+a few percent over the tested range, replacing an HR spectrum
+with its SR counterpart can move the inferred parameters by
+several HR posterior standard deviations. The impact of a
+spectral residual depends on its scale dependence and on the
+direction in which the spectrum changes with the cosmological
+parameters. A small but coherent difference across bins can
+consequently produce a substantial parameter displacement.
+After applying calibration to the power spectrum, the reduc-
+tion of parameter shift shows that a substantial part of this
+effect is captured by our reference power spectrum correction.
+The remaining shifts in Ω𝑚and 𝑛𝑠show that the accuracy
+relevant to inference depends on the parameter and on the
+scales included in the analysis. The motivation for full parti-
+cle SR is to make the spatial information in those realizations
+available for inference, including those non-linear structures
+beyond that described by 𝑃(𝑘). Neural compression provides
+one possible way of combining such features with posterior
+estimation (Charnock et al. 2018; Lemos et al. 2024). An
+estimator trained on SR fields across parameter space could
+then be evaluated on independent HR fields.
+The stochastic generator also offers a way of producing en-
+sembles of small-scale realizations. Repeated noise draws at
+fixed LR input would measure the model’s conditional scatter,
+which can be used to construct the distribution and covari-
+ance of the generated statistics. The particle outputs make it
+possible to carry out such checks. All training and evaluation
+presented in this paper use simulations only at 𝑧= 0. Com-
+bining the present cosmological conditioning with the time-
+dependent approach of Paper III would allow joint tests across
+cosmology and redshift. A different time-conditioning method
+might be needed as the response of cosmologies and time is
+inherently different, such as a sinusoidal (Fourier) embedding
+of the time variable, which is commonly used in diffusion and
+flow-matching models (e.g. Ho et al. 2020). For galaxy survey
+applications, the generated matter and halo fields would ad-
+ditionally enter a model for the galaxy population and survey
+selection, as in forward modeling approaches such as SimBIG
+(Hahn et al. 2023).
+We have extended the AI-assisted particle SR framework to
+include explicit conditioning on five cosmological parameters.
+A single model is trained on 100 public Quijote LR–HR pairs
+at 𝑧= 0 and evaluated on ten cosmologies excluded from SR
+training. It maps 5123 LR particles to 10243 SR particles in
+a 1 ℎ−1 Gpc box, increasing the particle count by a factor of
+eight while jointly generating displacements and velocities.
+The key findings are:
+1. The SR particle projections reproduce the large-scale
+structures of filaments, dense structures, and voids seen
+in the matched HR fields across the displayed cosmolo-
+gies, with visually authentic differences in the detailed
+structure of individual dense regions.
+2. The matter power spectra agree at the few percent level
+over 0.1 < 𝑘< 3 ℎMpc−1, and follow the scale-
+dependent changes in the HR spectra across the test
+set. The mean of the per-cosmology maximum absolute
+power errors is 3.6% over this interval. The comparison
+extends beyond the LR particle-grid Nyquist wavenum-
+ber of 𝑘LR
+Nyq ≃1.6 ℎMpc−1.
+3. FoF halo abundances agree to within 15% in the ana-
+lyzed mass bins below 1014.8 ℎ−1𝑀⊙. Subhalo abun-
+dances have larger mass-dependent errors, and satel-
+lite occupation is increasingly suppressed in massive
+hosts. The fiducial corrections account for a substantial
+shared component of these statistical errors, with resid-
+ual satellite discrepancies remaining at the level of tens
+of percent.
+4. At 𝑘max = 2 ℎMpc−1, the fixed NPE benchmark detects
+parameter shifts from the raw SR spectra and a clear
+reduction of the 𝜎8 shifts after fiducial calibration. The
+
+
+--- PAGE 15 ---
+15
+RMS normalized shift in 𝜎8 decreases from 2.7 to 0.7,
+while residual RMS shifts of approximately 1.7 remain
+in Ω𝑚, using the definition in Eq. (20).
+These results show that a cosmology-aware super-resolution
+model can reproduce matter clustering and halo abundance
+across the tested cosmologies, and quantify the remaining
+errors in satellite statistics and parameter inference. Extending
+the model jointly across cosmology and redshift, improving
+its substructure predictions, and employing other advanced
+methods such as diffusion and flow matching are the next
+steps.
+DATA AVAILABILITY
+The model framework is based on map2map https:
+//github.com/eelregit/map2map.
+This PyTorch-based
+framework is a general-purpose tool for transforming field
+data. The trained model weights and the pipeline to gener-
+ate the fields will be available at (https://github.com/
+xwzhang98/CosmoSR). Training and test sets data generated
+in this work will be shared on reasonable request to the corre-
+sponding author.
+ACKNOWLEDGEMENTS
+This work was supported by the Keystone Astronomy
+and AI (KAAI) program, funded by the Simons Foundation
+through its Targeted Grants to Institutes program (SFI-MPS-
+T-Institutes-00021638). We are grateful for discussions with
+participants of the KAAI program, including Matthew Ho,
+Barnabás Póczos, Anshul Kumar, and Yixi Zhang. We also
+acknowledge funding from the Block Center for Technology
+and Society at Carnegie Mellon University.
+TDM and RACC acknowledge funding from NASA
+ATP 80NSSC18K101 and NASA ATP NNX17AK56G.
+TDM additionally acknowledges funding from NASA ATP
+80NSSC20K0519, NSF PHY-2020295, and NASA Theory
+grant 80NSSC22K072.
+The computational results presented have been achieved us-
+ing Vera at the Pittsburgh Supercomputing Center (PSC).
+We also acknowledge the code packages used in this
+work. The model framework is based on map2map (https:
+//github.com/eelregit/map2map). Visualization is per-
+formed with the open-source code gaepsi2 (https://
+github.com/rainwoodman/gaepsi2).
+Data and catalog
+analysis is performed with the open-source software PyTorch
+(Paszke et al. 2019) and nbodykit (Hand et al. 2018). Chat-
+GPT (OpenAI) and Claude (Anthropic) were used to help
+format certain captions and figures and to polish the language;
+all text generated by these tools was carefully reviewed, edited,
+and verified for accuracy by the authors, who assume full re-
+sponsibility for the outcome.
+REFERENCES
+Angulo R. E., Zennaro M., Contreras S., Aricò G., Pellejero-Ibañez M.,
+Stücker J., 2021, MNRAS, 507, 5869
+Arjovsky M., Chintala S., Bottou L., 2017, preprint (arXiv:1701.07875)
+Berger P., Stein G., 2019, MNRAS, 482, 2861
+Bernardini M., Mayer L., Reed D., Feldmann R., 2020, MNRAS, 496, 5116
+Bhambra P., Joachimi B., Lahav O., Piras D., 2025, MNRAS, 536, 3138
+Bird S., Ni Y., Di Matteo T., Croft R., Feng Y., Chen N., 2022, MNRAS,
+512, 3703
+Charnock T., Lavaux G., Wandelt B. D., 2018, Phys. Rev. D, 97, 083004
+Crocce M., Pueblas S., Scoccimarro R., 2006, MNRAS, 373, 369
+DESI Collaboration et al., 2016, preprint (arXiv:1611.00036)
+Davis M., Efstathiou G., Frenk C. S., White S. D. M., 1985, ApJ, 292, 371
+Dvorkin C., et al., 2022, preprint (arXiv:2203.08056)
+Euclid Collaboration et al., 2025, A&A, 697, A5
+Feng Y., Chu M.-Y., Seljak U., McDonald P., 2016, MNRAS, 463, 2273
+Fremstad D., Adamek J., Mota D. F., 2026, preprint (arXiv:2605.09004)
+Frontiere N., et al., 2022, ApJS, 259, 15
+Goodfellow I. J., Pouget-Abadie J., Mirza M., Xu B., Warde-Farley D., Ozair
+S., Courville A., Bengio Y., 2014, preprint (arXiv:1406.2661)
+Gulrajani I., Ahmed F., Arjovsky M., Dumoulin V., Courville A. C., 2017, in
+Advances in Neural Information Processing Systems (NeurIPS).
+(arXiv:1704.00028)
+Hafezianzadeh F., Zhang X., Ni Y., Croft R. A. C., DiMatteo T., Qezlou M.,
+Bird S., 2025, ApJ, 995, 42
+Hahn C., et al., 2023, Proc. Natl. Acad. Sci., 120, e2218810120
+Hand N., Feng Y., Beutler F., Li Y., Modi C., Seljak U., Slepian Z., 2018, AJ,
+156, 160
+He S., Li Y., Feng Y., Ho S., Ravanbakhsh S., Chen W., Póczos B., 2019,
+Proc. Natl. Acad. Sci., 116, 13825
+Ho J., Jain A., Abbeel P., 2020, preprint (arXiv:2006.11239)
+Hopkins P. F., Kereš D., Oñorbe J., Faucher-Giguère C.-A., Quataert E.,
+Murray N., Bullock J. S., 2014, MNRAS, 445, 581
+Huertas-Company M., Lanusse F., 2023, PASA, 40, e001
+Ivezić Ž., Kahn S. M., Tyson J. A., et al., 2019, ApJ, 873, 111
+Jamieson D., Li Y., Alves de Oliveira R., Villaescusa-Navarro F., Ho S.,
+Spergel D. N., 2023, ApJ, 952, 145
+Jamieson D., Li Y., Villaescusa-Navarro F., Ho S., Spergel D. N., 2025,
+JCAP, 2025, 072
+Karras T., Laine S., Aittala M., Hellsten J., Lehtinen J., Aila T., 2019,
+preprint (arXiv:1912.04958)
+Kingma D. P., Ba J., 2015, in International Conference on Learning
+Representations (ICLR). (arXiv:1412.6980)
+Kodi Ramanah D., Charnock T., Villaescusa-Navarro F., Wandelt B. D.,
+2020, MNRAS, 495, 4227
+Laureijs R., et al., 2011, preprint (arXiv:1110.3193)
+Ledig C., et al., 2016, preprint (arXiv:1609.04802)
+Lemos P., et al., 2024, Phys. Rev. D, 109, 083536
+Lewis A., Challinor A., Lasenby A., 2000, ApJ, 538, 473
+Li Y., Ni Y., Croft R. A. C., Di Matteo T., Bird S., Feng Y., 2021, Proc. Natl.
+Acad. Sci., 118, e2022038118
+Maksimova N. A., Garrison L. H., Eisenstein D. J., Hadzhiyska B., Bose S.,
+Satterthwaite T. P., 2021, MNRAS, 508, 4017
+Mirza M., Osindero S., 2014, preprint (arXiv:1411.1784)
+Ni Y., Li Y., Lachance P., Croft R. A. C., Di Matteo T., Bird S., Feng Y.,
+2021, MNRAS, 507, 1021
+Nishimichi T., et al., 2019, ApJ, 884, 29
+Papamakarios G., Murray I., 2016, in Advances in Neural Information
+Processing Systems. (arXiv:1605.06376),
+https://proceedings.neurips.cc/paper/2016/hash/
+6aca97005c68f1206823815f66102863-Abstract.html
+Paszke A., et al., 2019, preprint (arXiv:1912.01703)
+Perraudin N., Srivastava A., Lucchi A., Kacprzak T., Hofmann T., Réfrégier
+A., 2019, Computational Astrophysics and Cosmology, 6, 5
+Perraudin N., Marcon S., Lucchi A., Kacprzak T., 2020, preprint
+(arXiv:2004.08139)
+Rodríguez A. C., Kacprzak T., Lucchi A., Amara A., Sgier R., Fluri J.,
+Hofmann T., Réfrégier A., 2018, Comput. Astrophys. Cosmol., 5, 4
+Rouhiainen A., Münchmeyer M., Shiu G., Gira M., Lee K., 2024, Phys. Rev.
+D, 109, 123536
+Schanz A., List F., Hahn O., 2024, The Open Journal of Astrophysics, 7
+Sipp M., LaChance P., Croft R., Ni Y., Di Matteo T., 2023, MNRAS, 525,
+1807
+Sohl-Dickstein J., Weiss E. A., Maheswaranathan N., Ganguli S., 2015,
+preprint (arXiv:1503.03585)
+Springel V., 2005, MNRAS, 364, 1105
+Springel V., White S. D. M., Tormen G., Kauffmann G., 2001, MNRAS,
+328, 726
+Talts S., Betancourt M., Simpson D., Vehtari A., Gelman A., 2018, preprint
+(arXiv:1804.06788)
+Tassev S., Zaldarriaga M., Eisenstein D. J., 2013, JCAP, 2013, 036
+Villaescusa-Navarro F., et al., 2020, ApJS, 250, 2
+Villaescusa-Navarro F., et al., 2021, ApJ, 915, 71
+Wang Z., Chen J., Hoi S. C. H., 2019, preprint (arXiv:1902.06068)
+
+
+--- PAGE 16 ---
+16
+Zhang X., Lachance P., Ni Y., Li Y., Croft R. A. C., Di Matteo T., Bird S.,
+Feng Y., 2024, MNRAS, 528, 281
+Zhang X., Lachance P., Dasgupta A., Croft R. A. C., Di Matteo T., Ni Y.,
+Bird S., Li Y., 2025, The Open Journal of Astrophysics, 8
+Zhou Y., et al., 2026, ApJ, 999, 41
+This paper was built using the Open Journal of Astrophysics
+LATEX template. The OJA is a journal which provides fast and
+easy peer review for new papers in the astro-ph section of the
+arXiv, making the reviewing process simpler for authors and
+referees alike. Learn more at http://astro.theoj.org.
