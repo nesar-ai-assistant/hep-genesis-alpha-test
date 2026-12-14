@@ -43,18 +43,18 @@ def main():
 
     if not (BASE / ".git").exists():
         print("[sync] initializing repo")
-        sh(["git", "init"])
-        sh(["git", "remote", "add", "origin", REPO_URL])
-        sh(["git", "branch", "-M", "main"])
+        sh(["git", "init"], cwd=BASE)
+        sh(["git", "remote", "add", "origin", REPO_URL], cwd=BASE)
+        sh(["git", "branch", "-M", "main"], cwd=BASE)
     # ensure remote exists & is ours
-    r = sh(["git", "remote", "get-url", "origin"], capture=True)
+    r = sh(["git", "remote", "get-url", "origin"], cwd=BASE, capture=True)
     if REPO_URL not in r.stdout:
         raise SystemExit("origin remote is not the expected repo — aborting")
 
     # stage everything per .gitignore, letting git apply the rules
     print("[sync] staging (git add -A)")
-    sh(["git", "add", "-A"])
-    staged = sh(["git", "diff", "--cached", "--name-only"], capture=True).stdout.strip().splitlines()
+    sh(["git", "add", "-A"], cwd=BASE)
+    staged = sh(["git", "diff", "--cached", "--name-only"], cwd=BASE, capture=True).stdout.strip().splitlines()
     if not staged:
         print("[sync] nothing to sync")
         return
@@ -76,8 +76,8 @@ def main():
         print("[sync] dry run — stopping before commit")
         return
     msg = f"testing update {__import__('datetime').date.today().isoformat()}"
-    sh(["git", "commit", "-m", msg, "--quiet"])
-    sh(["git", "push", "-u", "origin", "main"])
+    sh(["git", "commit", "-m", msg, "--quiet"], cwd=BASE)
+    sh(["git", "push", "-u", "origin", "main"], cwd=BASE)
     print(f"[sync] pushed {len(staged)} files -> {REPO_URL}")
 
 
