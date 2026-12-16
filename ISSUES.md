@@ -1016,3 +1016,29 @@ Clean run — no flags.
 
 Clean run — no flags.
 
+
+## 2026-12-16-auto-research-deep — 3 pass / 3 flagged
+
+### R1a-cluster-profiles — Research deep 1a: Cluster thermodynamic profiles and hydrostatic bias
+
+- rc=124, duration=3000.0s, note: harness timeout
+
+- transcript: runs/2026-12-16-auto-research-deep/cases/R1a-cluster-profiles.out
+
+### R2a-h0-s8-tensions — Research deep 2a: H0 and S8 tensions across CMB, weak lensing and SNe
+
+- rc=1, duration=85.8s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-16-auto-research-deep/cases/R2a-h0-s8-tensions.out
+
+### R2b-h0-s8-tensions-followup — Research deep 2b follow-up: H0 and S8 tensions across CMB, weak lensing and SNe
+
+- rc=1, duration=5.4s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-16-auto-research-deep/cases/R2b-h0-s8-tensions-followup.out
+
+
+## 2026-12-16-research — 3 pass / 0 flagged
+
+Clean run — no flags.
+
