@@ -1051,3 +1051,30 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-16-combo/cases/C1-multi-server-research.out
 
+
+## 2026-12-17-auto-research-deep — 2 pass / 4 flagged
+
+### R1a-h0-s8-tensions — Research deep 1a: H0 and S8 tensions across CMB, weak lensing and SNe
+
+- rc=1, duration=49.9s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-17-auto-research-deep/cases/R1a-h0-s8-tensions.out
+
+### R1b-h0-s8-tensions-followup — Research deep 1b follow-up: H0 and S8 tensions across CMB, weak lensing and SNe
+
+- rc=1, duration=46.8s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-17-auto-research-deep/cases/R1b-h0-s8-tensions-followup.out
+
+### R2a-desi-dark-energy — Research deep 2a: DESI BAO + SNe evidence for evolving dark energy
+
+- rc=1, duration=47.4s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-17-auto-research-deep/cases/R2a-desi-dark-energy.out
+
+### R2b-desi-dark-energy-followup — Research deep 2b follow-up: DESI BAO + SNe evidence for evolving dark energy
+
+- rc=1, duration=46.7s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-17-auto-research-deep/cases/R2b-desi-dark-energy-followup.out
+
