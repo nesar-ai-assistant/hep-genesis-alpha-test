@@ -1078,3 +1078,18 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-17-auto-research-deep/cases/R2b-desi-dark-energy-followup.out
 
+
+## 2026-12-17-research — 1 pass / 2 flagged
+
+### R1-h0-s8-tensions — Research (deep): H0 and S8 tensions across CMB, weak lensing and SNe
+
+- rc=1, duration=50.3s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-17-research/cases/R1-h0-s8-tensions.out
+
+### R2-h0-s8-tensions-followup — Research follow-up (deepening pass): H0 and S8 tensions across CMB, weak lensing and SNe
+
+- rc=1, duration=46.4s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-17-research/cases/R2-h0-s8-tensions-followup.out
+
