@@ -1042,3 +1042,12 @@ Clean run — no flags.
 
 Clean run — no flags.
 
+
+## 2026-12-16-combo — 2 pass / 1 flagged
+
+### C1-multi-server-research — Research with 4 servers: Cluster thermodynamic profiles and hydrostatic bias
+
+- rc=1, duration=61.2s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-16-combo/cases/C1-multi-server-research.out
+
