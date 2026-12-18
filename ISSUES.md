@@ -1093,3 +1093,12 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-17-research/cases/R2-h0-s8-tensions-followup.out
 
+
+## 2026-12-17-combo — 2 pass / 1 flagged
+
+### C1-multi-server-research — Research with 4 servers: H0 and S8 tensions across CMB, weak lensing and SNe
+
+- rc=1, duration=81.2s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-17-combo/cases/C1-multi-server-research.out
+
