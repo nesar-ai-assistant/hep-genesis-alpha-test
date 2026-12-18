@@ -1102,3 +1102,18 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-17-combo/cases/C1-multi-server-research.out
 
+
+## 2026-12-18-research — 1 pass / 2 flagged
+
+### R1-desi-dark-energy — Research (deep): DESI BAO + SNe evidence for evolving dark energy
+
+- rc=1, duration=51.5s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-18-research/cases/R1-desi-dark-energy.out
+
+### R2-desi-dark-energy-followup — Research follow-up (deepening pass): DESI BAO + SNe evidence for evolving dark energy
+
+- rc=1, duration=47.9s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-18-research/cases/R2-desi-dark-energy-followup.out
+
