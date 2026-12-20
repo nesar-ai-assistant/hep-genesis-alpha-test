@@ -1150,3 +1150,18 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-19-combo/cases/C1-multi-server-research.out
 
+
+## 2026-12-20-research — 1 pass / 2 flagged
+
+### R1-wl-s8 — Research (deep): Cosmic shear S8 across DES, KiDS, HSC
+
+- rc=1, duration=53.2s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-20-research/cases/R1-wl-s8.out
+
+### R2-wl-s8-followup — Research follow-up (deepening pass): Cosmic shear S8 across DES, KiDS, HSC
+
+- rc=1, duration=47.9s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-20-research/cases/R2-wl-s8-followup.out
+
