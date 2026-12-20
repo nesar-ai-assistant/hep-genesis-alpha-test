@@ -1141,3 +1141,12 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-19-research/cases/R2-sn-cosmology-samples-followup.out
 
+
+## 2026-12-19-combo — 2 pass / 1 flagged
+
+### C1-multi-server-research — Research with 4 servers: Pantheon+ vs DES-SN5YR vs Union3 cosmology
+
+- rc=1, duration=65.7s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-19-combo/cases/C1-multi-server-research.out
+
