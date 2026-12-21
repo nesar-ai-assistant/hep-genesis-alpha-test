@@ -1201,3 +1201,18 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-21-auto-research-deep/cases/R2b-primordial-bbn-followup.out
 
+
+## 2026-12-21-research — 1 pass / 2 flagged
+
+### R1-cluster-counts — Research (deep): SZ and X-ray cluster counts vs LCDM
+
+- rc=1, duration=54.2s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-21-research/cases/R1-cluster-counts.out
+
+### R2-cluster-counts-followup — Research follow-up (deepening pass): SZ and X-ray cluster counts vs LCDM
+
+- rc=1, duration=49.1s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-21-research/cases/R2-cluster-counts-followup.out
+
