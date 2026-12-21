@@ -1174,3 +1174,30 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-20-combo/cases/C1-multi-server-research.out
 
+
+## 2026-12-21-auto-research-deep — 2 pass / 4 flagged
+
+### R1a-cluster-counts — Research deep 1a: SZ and X-ray cluster counts vs LCDM
+
+- rc=1, duration=58.8s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-21-auto-research-deep/cases/R1a-cluster-counts.out
+
+### R1b-cluster-counts-followup — Research deep 1b follow-up: SZ and X-ray cluster counts vs LCDM
+
+- rc=1, duration=51.1s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-21-auto-research-deep/cases/R1b-cluster-counts-followup.out
+
+### R2a-primordial-bbn — Research deep 2a: Primordial BBN yields across Neff, eta, tau_n
+
+- rc=1, duration=49.7s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-21-auto-research-deep/cases/R2a-primordial-bbn.out
+
+### R2b-primordial-bbn-followup — Research deep 2b follow-up: Primordial BBN yields across Neff, eta, tau_n
+
+- rc=1, duration=47.2s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-21-auto-research-deep/cases/R2b-primordial-bbn-followup.out
+
