@@ -1165,3 +1165,12 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-20-research/cases/R2-wl-s8-followup.out
 
+
+## 2026-12-20-combo — 2 pass / 1 flagged
+
+### C1-multi-server-research — Research with 4 servers: Cosmic shear S8 across DES, KiDS, HSC
+
+- rc=1, duration=65.1s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-20-combo/cases/C1-multi-server-research.out
+
