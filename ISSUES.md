@@ -1216,3 +1216,12 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-21-research/cases/R2-cluster-counts-followup.out
 
+
+## 2026-12-21-combo — 2 pass / 1 flagged
+
+### C1-multi-server-research — Research with 4 servers: SZ and X-ray cluster counts vs LCDM
+
+- rc=1, duration=67.8s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-21-combo/cases/C1-multi-server-research.out
+
