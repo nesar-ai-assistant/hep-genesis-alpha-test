@@ -1267,3 +1267,18 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-22-research/cases/R2-primordial-bbn-followup.out
 
+
+## 2026-12-22-gpt5-auto-research-deep — 4 pass / 2 flagged
+
+### R2a-gaia-cmd — Research deep 2a: Gaia colour-magnitude diagram and stellar populations
+
+- rc=0, duration=1917.2s, note: traceback present (run may have continued)
+
+- transcript: runs/2026-12-22-gpt5-auto-research-deep/cases/R2a-gaia-cmd.out
+
+### R2b-gaia-cmd-followup — Research deep 2b follow-up: Gaia colour-magnitude diagram and stellar populations
+
+- rc=0, duration=1485.1s, note: traceback present (run may have continued)
+
+- transcript: runs/2026-12-22-gpt5-auto-research-deep/cases/R2b-gaia-cmd-followup.out
+
