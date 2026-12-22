@@ -1,0 +1,3953 @@
+--- Page 1 ---
+Astronomy & Astrophysics manuscript no. apsis1 ©ESO 2022
+2022-06-14
+Gaia Data Release 3: Astrophysical parameters inference system
+(Apsis) I - methods and content overview
+O.L. Creevey
+ 1, R. Sordo
+ 2, F. Pailler
+ 3, Y. Frémat
+ 4, U. Heiter
+ 5, F. Thévenin1, R. Andrae
+ 6,
+M. Fouesneau
+ 6, A. Lobel
+ 4, C.A.L. Bailer-Jones6, D. Garabato
+ 7, I. Bellas-Velidis8, E. Brugaletta
+ 9,
+A. Lorca10, C. Ordenovic1, P.A. Palicio
+ 1, L.M. Sarro
+ 11, L. Delchambre
+ 12, R. Drimmel
+ 13, J. Rybizki
+ 6,
+G. Torralba Elipe
+ 7, A.J. Korn
+ 5, A. Recio-Blanco
+ 1, M.S. Schultheis
+ 1, F. De Angeli
+ 14, P. Montegriﬀo
+ 15,
+A. Abreu Aramburu16, S. Accart3, M.A. Álvarez
+ 7, J. Bakker17, N. Brouillet
+ 18, A. Burlacu19, R. Carballo
+ 20,
+L. Casamiquela
+ 18, 21, A. Chiavassa
+ 1, G. Contursi
+ 1, W.J. Cooper
+ 22, 13, C. Dafonte
+ 7, A. Dapergolas8, P. de
+Laverny
+ 1, T.E. Dharmawardena
+ 6, B. Edvardsson24 Y. Le Fustec19, P. García-Lario
+ 25, M. García-Torres
+ 26,
+A. Gomez
+ 7, I. González-Santamaría
+ 7, D. Hatzidimitriou
+ 27, 8, A. Jean-Antoine Piccolo
+ 3, M. Kontizas
+ 27,
+G. Kordopatis
+ 1, A.C. Lanzafame
+ 9, 28, Y. Lebreton
+ 29, 30, E.L. Licata
+ 13, H.E.P. Lindstrøm13, 31, 32,
+E. Livanou
+ 27, A. Magdaleno Romeo19, M. Manteiga
+ 33, F. Marocco
+ 34, D.J. Marshall
+ 35, N. Mary36,
+C. Nicolas3, L. Pallas-Quintela
+ 7, C. Panem3, B. Pichon
+ 1, E. Poggio
+ 1, 13, F. Riclet3, C. Robin36,
+R. Santoveña
+ 7, A. Silvelo
+ 7, I. Slezak1, R.L. Smart
+ 13, C. Soubiran
+ 18, M. Süveges
+ 37, A. Ulla
+ 38,
+E. Utrilla10, A. Vallenari
+ 2, H. Zhao
+ 1, J. Zorec39, D. Barrado40, A. Bijaoui1, J.-C. Bouret41, R. Blomme4, I. Brott42,
+S. Cassisi43, 44, O. Kochukhov5, C. Martayan45, 4, D. Shulyak46, 47, and J. Silvester5
+(Aﬃliations can be found after the references)
+Version: 2022-06-14 01:00
+ABSTRACT
+Gaia Data Release 3 contains a wealth of new data products for the community. Astrophysical parameters are a major component of this release.
+They were produced by the Astrophysical parameters inference system (Apsis) within the Gaia Data Processing and Analysis Consortium. The
+aim of this paper is to describe the overall content of the astrophysical parameters in Gaia DR3 and how they were produced. In Apsis we use
+the mean BP/RP and mean RVS spectra along with astrometry and photometry, and we derive the following parameters: source classiﬁcation and
+probabilities for 1.6 billion objects, interstellar medium characterisation and distances for up to 470 million sources, including a 2D total Galactic
+extinction map, 6 million redshifts of quasar candidates and 1.4 million redshifts of galaxy candidates, along with an analysis of 50 million outlier
+sources through an unsupervised classiﬁcation. The astrophysical parameters also include many stellar spectroscopic and evolutionary parameters
+for up to 470 million sources. These comprise Teﬀ, log g, and [M/H] (470 million using BP/RP, 6 million using RVS), radius (470 million), mass
+(140 million), age (120 million), chemical abundances (up to 5 million), diﬀuse interstellar band analysis (0.5 million), activity indices (2 million),
+Hα equivalent widths (200 million), and further classiﬁcation of spectral types (220 million) and emission-line stars (50 thousand). This paper is
+part of a series of three papers: this Paper I focusses on describing the global content of the parameters in Gaia DR3. The accompanying papers
+II and III focus on the validation and use of the stellar and non-stellar products, respectively. This catalogue is the most extensive homogeneous
+database of astrophysical parameters to date, and it is based uniquely on Gaia data. It will only be superseded in Gaia Data Release 4. This
+catalogue will therefore remain a key reference over the next four years, providing astrophysical parameters independent of other ground- and
+space-based data.
+Key words. methods: data analysis; catalogs; stars: fundamental parameters; ISM: general; Galaxy: stellar content; galaxies: fundamental pa-
+rameters
+1. Introduction
+Physical characterisation of astrophysical objects is a key input
+for understanding the structure and evolution of astrophysical
+systems. By physical characterisation we mean intrinsic prop-
+erties for a stellar object such as its eﬀective temperature Teﬀ,
+age, and chemical element composition, as well as other inferred
+properties such as redshifts of distant sources and object classi-
+ﬁcation. All of these parameters, collectively, we refer to as as-
+trophysical parameters (APs). In the context of Gaia (Gaia Col-
+laboration et al. 2016; Gaia Collaboration et al. 2018; Vallenari
+2022), APs are complementary to multi-dimensional position
+and velocity information for achieving a better understanding of
+the dynamical evolution of the Milky Way. Characterisation of
+a signiﬁcant sample of our Galaxy’s stars also allows studies of
+individual stellar populations, stellar systems including planets,
+and a better understanding of the structure and properties of stars
+themselves. Gaia also observes objects both within our own so-
+lar system as well as beyond the Milky Way, and characterising
+these objects in a homogeneous way promises to open new win-
+dows (Bailer-Jones 2022; Tanga 2022; Ducourant 2022).
+The Gaia Data Processing and Analysis Consortium (Gaia-
+DPAC) is tasked with the analysis of Gaia data to provide a
+catalogue of astrometric, photometric, and spectroscopic data to
+the public. The role of the Coordination Unit 8 (CU8), "Astro-
+physical Parameters", is to provide a catalogue of derived APs
+to the community based on the mean astrometric, photometric
+and spectroscopic data. The Astrophysical Parameters Inference
+Article number, page 1 of 35
+arXiv:2206.05864v1  [astro-ph.GA]  13 Jun 2022
+
+--- Page 2 ---
+A&A proofs: manuscript no. apsis1
+System (Apsis) is the pipeline that was designed and is executed
+at the Data Processing Center CNES (DPCC), Toulouse, France,
+which produces APs for all sources in the Gaia catalogue. These
+APs are not only destined for Gaia releases, but they are also
+used internally in DPAC systems, e.g. for determining the radial
+velocity (RV) template in the RV data reduction and analysis
+(Sartoretti et al. 2018).
+The CU8 Apsis pipeline was ﬁrst described in Bailer-Jones,
+C. A. L. et al. (2013) before the launch of Gaia. Apsis com-
+prises 13 modules that use diﬀerent input data and/or models to
+produce APs for sub-stellar objects, stars, galaxies, and quasars.
+In Gaia Data Release 2, only two of the thirteen modules pro-
+cessed data to produce ﬁve stellar parameters (Teﬀ, extinction
+AG, colour-excess E(GBP − GRP), radius R, luminosity L) based
+on parallaxes and integrated photometry (Andrae et al. 2018).
+Now, in Gaia Data Release 3, all of the 13 Apsis modules pro-
+cessed data and have contributed to the catalogue to provide 43
+primary APs along with auxiliary parameters that appear in a
+total of 538 archive ﬁelds.
+APs produced by CU8 appear in ten tables of the Gaia
+archive, with a subset of these also appearing in gaia_source.
+These data comprise both individual parameters (in four tables)
+and multi-dimensional data (in six tables). The individual pa-
+rameters are properties such as atmospheric properties, evolu-
+tionary parameters, chemical element abundances, and extinc-
+tion parameters for stars, along with class probabilities and red-
+shifts of distant sources. The multi-dimensional data comprise a
+self-organised map of outliers, with prototype spectra, a 2D to-
+tal galactic extinction map at four healpix levels as well as an
+optimal-level map, and Markov Chain Monte Carlo samples for
+two of the Apsis modules.
+This paper is the ﬁrst in a series of three papers. The goal
+of the present paper is to describe the production and content of
+the CU8 data products available in the Gaia DR3 archive. More
+details on the validation and use of the stellar and non-stellar
+products can be found in the accompanying papers II (Fouesneau
+2022) and III (Delchambre 2022) respectively. More complete
+descriptions of speciﬁc products and methods can be found in
+the following papers: Delchambre (2018); Andrae (2022); Lan-
+zafame (2022) and Recio-Blanco (2022b), and the oﬃcial online
+documentation1. The AP content of Gaia DR3 represents one of
+the most extensive homogeneous databases of APs to date for
+exploitation in many domains of astrophysics, see e.g. Bailer-
+Jones (2022); Creevey (2022); Drimmel (2022); Recio-Blanco
+(2022a); Schultheis (2022).
+This paper is structured as follows: Sections 2, 3, and 4 de-
+scribe the input data, provide an overview of the methods used
+in Apsis, and describe the stellar models, respectively. Section
+5 describes the general content and scope of the 10 Gaia DR3
+archive tables with CU8 parameters and contains useful refer-
+ence tables for guidance, while Section 6 describes all of the APs
+from CU8 grouped by astrophysical category. An overview of
+the validation process is described in Section 7, while readers are
+referred to the accompanying papers II (Fouesneau 2022) and III
+(Delchambre 2022) for detailed validation of the Apsis results.
+In Section 8 we describe the main caveats and known issues,
+and we conclude in Section 9. The appendix contains additional
+information on the empirical methods that were employed, use
+of the multi-dimensional tables, selection function information,
+and some tools that have been made available to the community
+to aid in the exploitation of these products.
+1 https://gea.esac.esa.int/archive/documentation/GDR3
+2. Input data
+The results from Apsis in Gaia DR3 are based solely on Gaia
+input data, and these are described in this section. Figure 1 il-
+lustrates the input data that are used by the diﬀerent modules in
+Apsis.
+2.1. Input astrometry and photometry
+We used the proper motions and parallaxes from Gaia in the pro-
+cessing of some of the Apsis modules. As some stellar-based
+modules are sensitive to the parallax zero-point, we implemented
+the systematic correction to the parallaxes as proposed by Linde-
+gren et al. (2021), who reports biases that vary with magnitude,
+colour, and ecliptic latitude.
+Some of the Apsis modules use integrated photometry in the
+G, GBP and/or GRP bands, using the zero-points provided di-
+rectly by the Coordination Unit 5 (CU5) in Gaia eDR3 (Riello
+et al. 2021). They also recommended to correct some of the
+Gaia eDR3 photometry, and this was implemented in our pro-
+cessing. This same correction to the eDR3 photometry has been
+ﬁxed in Gaia DR3 (Gaia Collaboration et al. 2021a). Figure 2
+shows the distribution in G magnitude of all of the individual
+products from CU8 from the four 1D tables.
+2.2. RVS spectra
+Some of the products from CU8 are based on the RVS spectra
+that are processed by Coordination Unit 6 (CU6, Seabroke &
+et al. (2022)). The CU6 pipeline provides wavelength-calibrated
+epoch spectra using standard spectroscopic techniques. The
+mean spectrum can therefore be obtained by a simple stacking
+of the spectra. CU8 processed these mean spectra as provided
+by CU6. A fraction of these spectra result from a deblending
+process of overlapping sources. All spectra were corrected for
+the stars’ radial velocities. They were cosmic-ray-clipped, nor-
+malized at the local (pseudo-)continuum (Teﬀ ≥ 3 500 K), and re-
+sampled from 846 to 870 nm with a spacing of 0.01 nm. The me-
+dian resolving power R = λ/∆λ = 11 500 (Cropper et al. 2018).
+Fig. 3 shows examples of input spectra (black) of diﬀerent Teﬀ
+and identiﬁes the main spectroscopic features. Some ﬁts to mod-
+els are also shown in orange. These ﬁgures are further described
+in Secs. 3 and 6. A more detailed description of the RVS data
+and its treatment is provided by Seabroke & et al. (2022).
+While over 37 million combined spectra were available to
+CU8, the median signal-to-noise-ratio (SNR) is ∼ 6.5. The Ap-
+sis modules processing RVS data then applied their own SNR
+thresholds and quality checks before processing. Therefore, in
+practice, there were only about 10 million spectra processed,
+while after applying the module speciﬁc post-processing ﬁlters
+∼6.3 million of these led to published astrophysical parameters.
+The G magnitude range covered by the remaining data varies
+from 2 to 15.2 mag.
+2.3. BP and RP spectra
+Most of the Apsis modules produce APs based on the mean blue
+and red prism spectra (BP and RP), which are available for all
+of the sources in Gaia DR3. Examples of these prism spectra
+are shown in Fig. 4 for stars with diﬀerent Teﬀ and extinction
+(A0). These mean low resolution spectra (20 ≤ R ≤ 60 for BP,
+30 ≤ R ≤ 50 for RP, see Fig. 18 of Montegriﬀo et al. 2022) al-
+low one to extract the atmospheric parameters (Teﬀ, log g, AG,
+[M/H]), but also contain enough resolution to explore speciﬁc
+Article number, page 2 of 35
+
+--- Page 3 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Fig. 1. Apsis workﬂow showing the input data (colour-code) used by the 13 modules producing APs in Gaia DR3 along with the dependencies
+among these modules (arrows). The input BP/RP spectra in Apsis are in the form of sampled spectra, produced by SMSgen, see Fig. 5.
+features such as the Hα line for emission-line stars and extra-
+galactic objects. The RP spectra of very cool stars also show
+molecular absorption bands from TiO and VO (e.g. Reiners et al.
+2007). The BP and RP spectra are processed by CU5 and then
+adapted within the Apsis pipeline in the form of sampled spectra,
+as explained below.
+2.3.1. Production of data by CU5
+The production of internally calibrated mean BP/RP spectra by
+CU5 is described in detail in Carrasco et al. (2021) and De An-
+geli et al. (2022). We emphasise that these mean BP/RP spectra
+are averaged over time, i.e. any intrinsic variability of sources
+is lost. One should be aware of this point when using APs from
+Apsis for stars with important variability. Due to varying geom-
+etry over the ﬁeld of view, occasional sub-optimal centering of
+the window on the observed target and variations of the instru-
+ment response and optics across the focal plane and in time, the
+epoch spectra of all transits of a given source cannot be simply
+stacked2. Instead, they need to be carefully calibrated, resulting
+in each epoch spectrum having its own pixel sampling. The com-
+bined mean spectrum is a continuous mathematical function that
+can be evaluated at any pixel position. For this, CU5 adopts a lin-
+ear basis representation in terms of Gauss-Hermite polynomials.
+The resulting expansion coeﬃcients and their covariance matrix
+are the fundamental CU5 data products and are the input to the
+Apsis pipeline.
+2 Other normal ageing eﬀects impacting all observations are the con-
+tamination level, the radiation damage, the changes in small-scale ef-
+fects such as hot/cold columns, the changes in CCD and ﬁlter response.
+2.3.2. Sampled Mean Spectrum Generator (SMSgen)
+The modules in the Apsis pipeline use the internally calibrated
+mean BP/RP spectra in the format of sampled spectra (integrated
+ﬂux vs. pixel). Computing these sampled spectra from the CU5
+coeﬃcients is the task of the Sampled Mean Spectrum Gener-
+ator (hereafter SMSgen). To this end, SMSgen takes the CU5
+deﬁnition of the basis functions and integrates the spectral ﬂux
+densities for a ﬁxed wavelength grid. This wavelength grid de-
+ﬁnes 120 pixels for each BP and RP spectrum that cover the
+range of non-zero transmission in each spectrum as shown in
+Fig. 53. Here, we use the most recent EDR3 passbands4. The
+wavelength sampling is approximately uniform in pixel space
+but non-uniform in wavelengths. SMSgen then numerically in-
+tegrates the ﬂux densities in order to obtain integrated ﬂuxes in
+each pixel. Note that BP/RP spectra can exhibit non-zero ﬂux in
+pixels which have no transmission due to the LSF smearing ef-
+fect of the BP/RP prisms, although this is negligible in practice.
+Apsis modules using BP/RP spectra anyway discard several pix-
+els at the edges that typically have very low ﬂux and very low
+SNR.
+The sampling process of the CU5 basis functions as well as
+the ﬂux integration are strictly linear operations. Consequently,
+SMSgen can easily propagate the CU5 uncertainty estimates on
+the coeﬃcients into uncertainties of the sampled BP/RP spec-
+trum. However, Apsis modules currently ignore any correlations
+between pixels, so SMSgen only provides standard deviations
+for the ﬂux uncertainties of each pixel. This approximation en-
+3 The sampling scheme is available at https://www.cosmos.esa.
+int/web/gaia/dr3-aps-wavelength-sampling.
+4 https://www.cosmos.esa.int/web/gaia/edr3-passbands
+Article number, page 3 of 35
+
+--- Page 4 ---
+A&A proofs: manuscript no. apsis1
+5 10 15 20
+G [mag]
+101
+103
+105
+107
+count
+Gaia DR3
+DSC
+GSP-Phot
+GSP-Spec
+ESP-ELS
+ESP-HS
+ESP-CS
+ESP-UCD
+FLAME
+MSC
+OA
+FLAME spec
+5 10 15 20
+G [mag]
+101
+103
+105
+107
+count
+Gaia DR3
+QSO candidate
+Galaxy candidate
+QSOC
+UGC
+Fig. 2. G-magnitude distribution of the sources pro-
+cessed by CU8. Top: The distribution of sources
+that appear in the astrophysical_parameters and
+astrophysical_parameters_supp tables grouped
+by module, illustrated by the diﬀerent colours. The
+astrophysical_parameters_supp contains results from GSP-
+Phot, GSP-Spec and FLAME only, and only those from FLAME
+are indicated in this top panel by the dashed lines, because the
+distributions in both tables are identical for GSP-Phot and GSP-Spec.
+Lower: The sources with a CU8 result in the qso_candidate or
+galaxy_candidate tables (blue/orange) and the sources in those
+tables with a redshift from QSOC (green) or UGC (red).
+sures lower computational cost, which is a limiting factor during
+CU8 operations. Unfortunately, as illustrated in Fig. 6, notable
+long-range correlations between pixels do exist in BP and RP
+spectra (see Babusiaux et al. 2022). Ignoring these correlations
+therefore causes several Apsis modules to systematically un-
+derestimate the uncertainties in their parameters, although most
+modules have inﬂated their uncertainties to account for this ef-
+fect.
+3. Parameter estimation methods
+The Apsis chain produces all of the data from CU8 for
+Gaia DR3. Apsis is composed of 14 modules, 13 of which pro-
+duce data for the release. All of the modules are described in-
+dividually and in more technical detail in Section 3 of Chap-
+ter 11 Astrophysical Parameters in the online documentation for
+Gaia DR3. The ﬁrst module providing the BP/RP spectra in the
+CU8 format (SMSgen) is summarised above in Sect. 2.3.2. Here,
+we provide a brief overview of the other modules in order for the
+reader to have a basic understanding of the underlying methods,
+along with the dependencies among modules and dependencies
+on models and training data. Both Figure 1 and Table 1 provide
+an overview of these details, which together, describe the diﬀer-
+ent categories of parameters, the object type, the CU8 and non-
+CU8 input data, the dependencies, the models and training data
+that are used, the approximate number of sources in Gaia DR3
+and their G magnitude range for which a result can be found, see
+also Fig. 2 for the distribution of G magnitude. In addition, Fig. 7
+shows a HR diagram illustrating the parameter spaces in which
+the diﬀerent stellar-based modules are applied. The background
+HR diagram is a representative random sample of 10 million Teﬀ
+and MG from Apsis.
+3.1. Discrete Source Classiﬁer
+The Discrete Source Classiﬁer, DSC (Section 11.3.2 of the on-
+line documentation, Delchambre 2022, Bailer-Jones 2021), clas-
+siﬁes sources probabilistically into ﬁve classes – quasar, galaxy,
+star, white dwarf, physical binary star – although it is primarily
+intended to identify extragalactic sources. DSC comprises three
+classiﬁers: (1) Specmod, an ExtraTrees method using the BP/RP
+spectrum; (2) Allosmod (Bailer-Jones et al. 2019), a Gaussian
+Mixture Model using several photometric and astrometric fea-
+tures; (3) Combmod, which combines the probabilities from
+the other two classiﬁers. The classes are deﬁned empirically.
+DSC incorporates a global class prior that reﬂects the intrinsic
+rareness of extragalactic objects. All classiﬁers produce poste-
+rior class probabilities.
+3.2. Outlier Analysis
+The Outlier Analysis module, OA (Section 11.3.12 of the online
+documentation), aims to complement the overall classiﬁcation
+performed by the DSC module by processing those sources with
+the lowest combined classiﬁcation probabilities from DSC. In
+order to analyse outliers, OA performs an unsupervised classiﬁ-
+cation (clustering) by means of Self-Organizing Maps (SOM,
+Kohonen 2001), grouping similar objects according to their
+BP/RP spectra. Each group of similar objects is referred to as a
+neuron. In addition, OA characterises each neuron by reporting
+statistics of various parameters within them, such as magnitudes,
+galactic latitudes, parallaxes, and number of transits.
+3.3. Unresolved Galaxy Classiﬁer
+The Unresolved Galaxy Classiﬁer, UGC (Section 11.3.13 of the
+online documentation, Delchambre 2022, Bailer-Jones 2022),
+aims to estimate the redshift of unresolved galaxies observed by
+Gaia. The module processes every source that has a combined
+probability greater than or equal to 0.25 of being a galaxy ac-
+cording to DSC, i.e. classprob_dsc_combmod_galaxy ≥ 0.25,
+and which has a magnitude within the range 13 ≤ G ≤ 21 (af-
+ter postprocessing there are no results with G < 15). UGC pre-
+dicts the redshift of the source by applying a supervised machine
+learning model based on Support Vector Machines (SVM, Cortes
+& Vapnik 1995) to its sampled BP/RP spectrum. The module is
+trained on a set of Gaia spectra of galaxies with redshifts pro-
+vided by an external catalogue (see Sect. A.2) and predicts red-
+shifts in the range 0.0 ≤ z ≤ 0.6.
+Article number, page 4 of 35
+
+--- Page 5 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Fig. 3. Examples of the observed RVS spectra (black curve) analysed by various modules of the Apsis pipeline. The eﬀective temperatures
+estimated by GSP-Spec (upper panels) and by ESP-HS (lower panels) are given in blue, while the best ﬁtting synthetic spectrum is shown
+in orange. Upper left panel: adopting the APs by GSP-Spec (orange spectrum), ESP-CS derives an activity index from the residuals (gray lines:
+residuals vertically shifted by +0.2) summed up around the calcium triplet line cores (shaded green area). Upper right panel: synthetic and observed
+(shifted by –0.1 for readability) spectrum corresponding to the GSP-Spec APs. The spectrum is then used to derive chemical abundances. Lower
+panels: determination of APs of stars hotter than 7 500 K, by analysing the RVS and BP/RP data and assuming a solar chemical composition using
+ESP-HS. We overplot the λ862 nm Diﬀuse Interstellar Band (DIB) which is also measured by GSP-Spec.
+3.4. QSO Classiﬁer
+The QSO Classiﬁer, QSOC (Section 11.3.14 of the online
+documentation, Delchambre 2022, Bailer-Jones 2022), aims to
+determine the redshift of the sources that are classiﬁed as
+quasars by the DSC module, though it uses a loose cut of
+classprob_dsc_combmod_quasar ≥ 0.01 in order to be as com-
+plete as possible. The method is based on a chi-square approach
+whereby the cross-correlation function between a rest-frame
+quasar template and an observed BP/RP spectrum is evaluated
+at a range of trial redshifts. The module predicts redshifts in the
+range 0.0826 < z < 6.1295 and also provides an uncertainty and
+quality measurements from which ﬂags are derived.
+3.5. General Stellar Parametrizer from Photometry
+The General Stellar Parametrizer from Photometry, GSP-Phot
+(Section 11.3.3 of the online documentation, Andrae 2022; Liu
+et al. 2012; Bailer-Jones 2011), estimates eﬀective temperature
+Teﬀ, logarithm of surface gravity log g, metallicity [M/H], abso-
+lute magnitude MG, radius R, distance r, line-of-sight extinctions
+A0, AG, ABP and ARP, as well as the reddening E(GBP − GRP)
+by forward-modelling the BP/RP spectra, apparent G magnitude
+and parallax using a a Markov Chain Monte Carlo (MCMC)
+method. To this end, GSP-Phot employs PARSEC 1.2S Colibri
+S37 models (Tang et al. 2014; Chen et al. 2015; Pastorelli et al.
+2020, and references therein) in a forward-model interpolation
+in order to obtain self-consistent temperatures, surface gravities,
+metallicities, radii and absolute magnitudes. For full details, we
+refer readers to Andrae (2022). GSP-Phot results come from four
+stellar synthetic spectra “libraries” using diﬀerent grids of atmo-
+spheric models (MARCS, PHOENIX, A stars, OB stars, see Ta-
+ble 1) that cover diﬀerent temperature ranges. A “best” library
+is recommended according to which library achieves the highest
+mean log-posterior value averaged over the MCMC samples.
+3.6. General Stellar Parametrizer from Spectroscopy
+The General Stellar Parametrizer from spectroscopy, GSP-Spec
+(Section 11.3.4 of the online documentation, Recio-Blanco
+2022b) estimates, from combined RVS spectra of single stars,
+stellar atmospheric parameters (Teﬀ, log g, [M/H], [α/Fe]), indi-
+vidual chemical abundances ([N/Fe], [Mg/Fe], [Si/Fe], [S/Fe],
+[Ca/Fe], [Ti/Fe], [Cr/Fe], [Fe/M], [FeII/M], [Ni/Fe], [Zr/Fe],
+[Ce/Fe], [Nd/Fe]), Diﬀuse Interstellar Band (DIB) parameters,
+and a CN under/over-abundance proxy with auxiliary param-
+eters. No additional information (astrometric, photometric or
+Article number, page 5 of 35
+
+--- Page 6 ---
+A&A proofs: manuscript no. apsis1
+Fig. 4. Example BP/RP model spectra (left) and real spectra (right). All BP/RP spectra have been rescaled to an apparent magnitude of G = 15 in
+order to make their ﬂux levels comparable. Panels (a) and (c) show the variation with Teﬀ, panels (b) and (d) the variation with A0. Panels (a) and
+(b) show synthetic BP/RP spectra based on MARCS models (see Sect. 4.1). Panels (c) and (d) show BP/RP spectra obtained by Gaia where the
+APs were produced by the GSP-Phot module in the Apsis pipeline. BP spectra approximately cover the wavelength range from 325 nm to 680 nm
+and RP spectra from 610 nm to 1050 nm, see Fig. 5.
+Fig. 5. CU8 sampling scheme for BP/RP spectra. Vertical grey lines show the wavelengths of 121 pixel edges deﬁning 120 pixels for BP (top
+panel) and RP (bottom panel). The blue and red lines show the BP and RP transmission curves from Gaia Early DR3, respectively.
+BP/RP data) is considered, allowing a purely spectroscopic
+treatment. GSP-Spec uses speciﬁc synthetic spectra grids com-
+puted from MARCS models, see Sect. 4.1, and two diﬀerent al-
+gorithms, Matisse-Gauguin and ANN, which are described in
+Recio-Blanco et al. (2016), see also Recio-Blanco et al. (2006)
+for the Matisse algorithm. Both algorithms are applied for atmo-
+spheric parameter estimates. Individual abundances and DIB pa-
+rameters are estimated only from the Matisse-Gauguin algorithm
+using the approaches described in Recio-Blanco et al. (2016) and
+Zhao et al. (2021), respectively.
+3.7. Extended Stellar Parametrizer for Emission-Line Stars
+The Extended Stellar Parametrizer for Emission-Line Stars,
+ESP-ELS (Section 11.3.7 of the online documentation), identi-
+ﬁes the BP/RP spectra of emission-line stars brighter than mag-
+nitude G = 17.65. It then proposes a class label chosen among
+the following: Be, Herbig Ae/Be, Wolf Rayet (WC or WN),
+T Tauri, active M dwarf (dMe) stars, and planetary nebulae
+(PN). Figure 8 shows typical BP/RP spectra of some of these
+classes. The module uses three random forest classiﬁers (RFC,
+Sect. A.4), and a measure of the pseudo-equivalent width (pEW)
+of the Hα line. A ﬁrst classiﬁer (ELSRFC1) trained on synthetic
+BP/RP spectra is used to get a ﬁrst coarse temperature estimate
+and assigns to each target one of the following spectral type tags:
+Article number, page 6 of 35
+
+--- Page 7 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Fig. 6. Random example (source_id=5336426878835464960) of cor-
+relation matrices of pixel ﬂux uncertainties for BP (left panel) and RP
+(right panel) for the CU8 sampling scheme shown in Fig. 5.
+Fig. 7. HR diagram showing the parameter spaces covered by the dif-
+ferent stellar modules in Apsis. The solid and dashed-dotted lines rep-
+resent the modules that derive spectroscopic parameters. GSP-Phot and
+GSP-Spec are the general stellar parametrizers that use BP/RP and RVS
+data, respectively. The esp modules work in speciﬁc stellar regimes: the
+ultra-cool dwarfs (ESP-UCD), cool stars (ESP-CS), hot stars (ESP-HS)
+and emission-line stars (ESP-ELS). ESP-HS, ESP-ELS and GSP-Phot
+provide results on stars up to 50 000 K (not shown). The green dashed-
+dotted line shows the regime of MSC which analyses the BP/RP spec-
+trum as a combination of two components of an unresolved binary. The
+dashed line shows the parameter space of FLAME that derives evolu-
+tionary parameters only. The grey data are the stellar parameters from
+GSP-Phot.
+O, B, A, F, G, K, M, CSTAR (candidate carbon star, see also
+Creevey 2022). Only non-“CSTAR” targets that received a spec-
+tral type tag are further processed by the module. The second
+RFC (ELSRFC2) identiﬁes the spectra of PN and of Wolf Rayet
+WC and WN stars. All the targets that are not identiﬁed as PN,
+WC, or WN are further processed. If signiﬁcant Hα emission is
+suspected based on the pEW value, a third RFC (ELSRFC3) is
+applied to the data in order to identify Be, Herbig Ae/Be, T Tauri,
+and dMe stars. In this process, the astrophysical parameters de-
+rived by GSP-Phot are used to help disentangle the candidate
+members of the four classes.
+Fig. 8. BP (blue) and RP (red) spectra typical of planetary nebula (PN),
+Wolf-Rayet (WC, WN) stars, and Be stars. The wavelength position
+of the strongest features is noted, while the Hα line is represented by
+the vertical broken line. The wavelength domains considered for ELS
+classiﬁcation are shown with colour shades, see Sects. 6.1.3 and A.4.
+3.8. Extended Stellar Parametrizer for Hot Stars
+The Extended Stellar Parametrizer for Hot Stars, ESP-HS ( Sec-
+tion 11.3.8 of the online documentation), derives Teﬀ, log g, A0,
+AG, E(GBP − GRP), and v sin i (broadening) of stars with Teﬀ be-
+tween 7 500 K and 50 000 K, based on either BP/RP+RVS spec-
+tra, or BP/RP alone, by assuming solar composition for stars
+with G ≤ 17.65. The target selection is based on receiving an
+A, B or O spectral type tag derived by ESP-ELS (see Sect. 3.7).
+The BP/RP spectra (over the range 340 to 800 nm) are compared
+to synthetic spectra processed by SMSgen and rebinned into 40
+wavelength bins, and ﬁt in a multi-step χ2-minimisation. The
+ﬂux uncertainties were multiplied by a factor of ﬁve to account
+for the amplitude of the systematic diﬀerences found between
+the observations and the simulations based on synthetic spectra.
+Note that gravitational darkening due to rapid rotation in hot
+stars is expected to aﬀect the parameter determination based on
+BP/RP and/or RVS spectra (e.g. Frémat et al. 2005). It is however
+beyond the scope of the automatic pipeline to take these eﬀects
+into account.
+3.9. Extended Stellar Parametrizer for Cool Stars
+The Extended Stellar Parametrizer for Cool Stars, ESP-CS (Sec-
+tion 11.3.9 of the online documentation), computes a chromo-
+spheric activity index from the analysis of the Ca ii IRT (calcium
+infrared triplet) in the RVS spectra. The activity index is derived
+by comparing the observed RVS spectrum with a purely photo-
+spheric model (assuming radiative equilibrium) with Teﬀ, log g,
+and [M/H] from either GSP-Spec or GSP-Phot, and from vbroad
+when available from CU6 (provided in gaia_source), see Fig. 3
+top left panel. An excess equivalent width factor in the core of
+the Ca ii IRT lines, computed on the observed-to-template ratio
+spectrum in a ±∆λ = 0.15 nm interval around the core of each of
+the triplet lines, is taken as an index of the stellar chromospheric
+activity or, in more extreme cases, of the mass accretion rate in
+pre-main sequence stars.
+Article number, page 7 of 35
+
+--- Page 8 ---
+A&A proofs: manuscript no. apsis1
+3.10. Extended Stellar Parametrizer for Ultra Cool Dwarfs
+The Extended Stellar Parametrizer for Ultra Cool Dwarfs, ESP-
+UCD (Section 11.3.10 of the online documentation), provides
+Teﬀ of Gaia sources cooler than 2500 K. This is an arbitrary deﬁ-
+nition that includes stellar objects and brown dwarfs. In practice,
+Teﬀ predictions up to 2700 K have been included in the catalogue
+in order to accommodate uncertainties. As UCDs are detected at
+very short distances, typically less than 200 pc, extinction should
+be very small and therefore we ignored this parameter for these
+objects in Gaia DR3. The ESP-UCD module consists of a Gaus-
+sian Process regression module that takes RP spectra as input
+and assigns Teﬀ estimates. The RP spectra used as input to the
+ESP-UCD module were reconstructed from the continuous rep-
+resentation using a truncation procedure described in Carrasco
+et al. (2021). We use a=3 where a is the threshold coeﬃcient in
+Equation 27 of Carrasco et al. (2021).
+3.11. Final Luminosity Age Mass Estimator
+The Final Luminosity Age Mass Estimator, FLAME (Sec-
+tion 11.3.6 of the online documentation, Creevey & Lebreton
+(2022)), aims to produce the stellar mass and evolutionary pa-
+rameters for each Gaia source that has been analysed by GSP-
+Phot and/or GSP-Spec, that is, FLAME produces two results
+for some sources. The FLAME parameters comprise the radius
+R, luminosity L, and gravitational redshift rvGR, along with the
+mass M, age τ, and evolutionary stage ϵ. FLAME uses as input
+data Teﬀ, log g, and [M/H] from GSP-Phot “best library” and,
+when available, these same parameters from GSP-Spec Matisse-
+Gauguin, along with a distance estimate, G-band photometry
+(Sect. 2), and extinction from GSP-Phot. A bolometric correc-
+tion is evaluated on a grid of models, see Sect. 4.3. To infer M,
+τ, and ϵ, the BaSTI5 (Hidalgo et al. 2018) solar-metallicity stel-
+lar evolution models are employed, which consider a mass range
+from 0.5 – 10 M⊙ and evolution stage from Zero-Age-Main-
+Sequence (ZAMS) until the tip of the red giant branch Monte-
+griﬀo et al. (2022).
+3.12. Multiple Star Classiﬁer
+The Multiple Star Classiﬁer, MSC, (Section 11.3.5 of the on-
+line documentation) infers stellar parameters by assuming the
+BP/RP is a composite spectrum of an unresolved coeval binary
+system and that the two components have a ﬂux ratio in the
+BP/RP spectrum between 1 and 5. The primary is deﬁned as the
+brighter source in the BP+RP spectrum total ﬂux. MSC uses an
+empirical BP/RP model (Sect. A.5) within an MCMC method
+to sample the posterior over its parameter space: Teﬀ and log g
+of its primary and secondary components, as well as a common
+metallicity, extinction, and distance. MSC produces results for
+all sources with BP/RP spectra, a parallax, and G ≤ 18.25.
+3.13. Total Galactic Extinction
+The Total Galactic Extinction module, TGE, (Section 11.3.11,
+Delchambre 2022), uses a subset of giants with extinction esti-
+mates provided by GSP-Phot as extinction tracers, to construct
+all-sky maps at various resolutions of the total foreground extinc-
+tion from the Milky Way. The maps specify the median extinc-
+tion A0 of the tracers per HEALPix, where A0 is the extinction
+parameter of the adopted extinction curve of Fitzpatrick (1999),
+5 http://basti-iac.oa-abruzzo.inaf.it
+Fig. 9. Examples of BP/RP simulations of diﬀerent type of sources. All
+sources have been simulated at G=15. Red and black lines show spectra
+from MARCS library, having Teﬀ = 3500 and 6000 K. In blue an OB
+spectrum with Teﬀ =30000 K, in purple a WDA spectrum having Teﬀ
+=15000 K and log g =8.0. In orange and green, an SDSS QSO and an
+SDSS Galaxy, having redshift z=2.3 and 0.06 respectively (randomly
+selected).
+see Sect. 4.2 for details. Sky coverage is 97.2% at HEALPix
+level 6 (0.84 square degrees per HEALPix), with missing extinc-
+tion estimates for some HEALPixes at galactic latitude |b|< 5◦.
+Sky coverage is less at higher resolution, due to the limited num-
+ber of tracers per HEALPix.
+4. Models and training data
+The Apsis modules require models and training data to infer
+APs. In this section we describe these auxiliary data.
+4.1. Synthetic spectra
+For the estimation of stellar APs, extensive synthetic spectral li-
+braries based on atmospheric models have been computed for the
+G, GBP and GRP ﬁlter ranges and the BP/RP and RVS wavelength
+ranges. These libraries were used to simulate Gaia-observed
+spectra through the Gaia instrument models, with noise and ex-
+tinction added (see Section 4.6 and Montegriﬀo et al. 2022).
+4.1.1. Synthetic ﬂuxes for BP/RP
+Stellar ﬂuxes have been simulated using standard 1D stellar-
+atmosphere codes, covering all spectral types of normal stars.
+Several grids have been produced by diﬀerent code families,
+each diﬀerent in physics and assumptions, with large overlaps
+in the parameter space. The providers of these libraries were
+free to compute models following their own expertise and pref-
+erences while paying attention to the challenges of the respective
+stellar types (e.g. dust formation, molecular absorption, treat-
+ment of convection, chemical peculiarities, departures from local
+thermodynamic equilibrium (LTE), stellar winds). For example,
+models for OB-type stars take into account non-LTE eﬀects both
+in the computation of the model and of the spectrum. For the
+MARCS models (Gustafsson et al. 2008), the chemical abun-
+dances compared to the Sun have been varied over several or-
+ders of magnitude by enhancing or reducing all metals (atomic
+mass A > 4) with α-elements roughly following the Galactic
+trend changing linearly from [α/Fe] = 0.0 at [Fe/H] = 0.0 (solar)
+Article number, page 8 of 35
+
+--- Page 9 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Table 1. Input data, models, training data, data products, and dependencies of the Apsis algorithms.
+module category object input data inference model number G
+type non-Apsis Apsis models empirical (millions)
+DSC probabilities, SEB XP, ϖ, ExtraTrees/ 1 591 < 21
+classiﬁcation pm, G Gauss.Mix
+OA classiﬁcation O XP (DSC) SOM 56 < 21
+UGC galaxy redshift E XP (DSC) SVM 2 < 21
+QSOC quasar redshift E XP (DSC) 6 < 21
+GSP-Phot spectroscopic, SI XP, ϖ, G MARCS/PHOENIX 470 < 19
+interstellar, evolution GBP,GRP OB/A/PARSEC
+GSP-Spec spectroscopic, SI RVS MARCS 6 < 16
+abundances, DIB
+MSC spectroscopic, BI XP ExtraTrees 350 < 18.3
+interstellar (GSP-Phot)
+ESP-ELS probabilities, S XP GSP-Phot Random 0.01 < 17.65
+classiﬁcation, Forest
+Hα pEW 235
+ESP-HS spectroscopic S XP, RVS ESP-ELS A/OB 2 < 17.6
+ESP-CS spectroscopic S RVS (GSP-Spec) MARCS 2 < 15
+ESP-UCD spectroscopic S RP,ϖ, G Gauss.Proc. 0.1 < 21
+FLAME evolution S ϖ, G GSP-Phot MARCS/BaSTI 280 < 18.3
+GSP-Spec MARCS/BaSTI 5 < 13
+TGE map I GSP-Phot – < 19
+Notes. The following notation is used: XP = BP/RP spectra (through sampled mean spectra), RVS = RVS spectra; ϖ = parallax, pm = proper
+motions, G = Gaia photometry which implies G, GBP, and/or GRP. Object Type is S, B, E, I, O for star, binary, extragalactic, interstellar, and outlier,
+respectively. Under Apsis Input Data, values in "()" mean that APs are used to initialise the analysis or as selection criteria only.
+Table 2. CU8 synthetic stellar libraries list of BP/RP spectra. Minimum grid spacing is listed in parentheses.
+LIBRARY NAME N models Teﬀ [K] log g [dex] [Fe/H] [dex] provider/contact
+A (LL models) 2332 6000 − 16000 (250) 2.5 − 4.5 (0.25) −1.5 − +0.5 (0.5) O. Kochukhov/D. Shulyak
+MARCS 27951 2800 − 8000 (25) −0.5 − 5.0 (0.5) −5 − +1 (0.25) B. Edvardsson
+PHOENIX 4651 3000 − 10000 (100) −0.5 − 5.5 (0.5) −2.5 − +0.5 (0.5) I. Brott/P. Hauschildt
+OB 2162 15000 − 55000 (1000) 1.75 − 4.75 (0.25) 0.0 − 0.6 (0.1) Y. Frémat
+BTSettl 2084 400 − 3000 −0.5 − 5.5 −4.0 − +0.5 F. Allard† /L. Sarro
+(HotSpot 31957 3000 − 7000 3 − 5 -0.5 − +1.0 A. Lanzafame)
+(WD 186 6000 − 90000 7 − 9 +0.0 D. Koester)
+Notes. (†) France Allard (1963-2020)
+to [α/Fe] = 0.4 below [Fe/H] = −1.0. Some diﬀerences in the as-
+sumed solar reference composition exist between individual li-
+braries, reﬂecting choices of modellers at the time of computa-
+tion. Cool stars (Teﬀ < 4500 K) with prominent molecular bands
+react sensitively to diﬀerent assumptions concerning the chem-
+ical mixture. The assumed composition should thus be consid-
+ered when comparing results derived using diﬀerent libraries at
+this low Teﬀ.
+Spacing between grid points also varies, both between and
+within libraries, and can be as low as 25 K in ∆Teﬀ for the
+MARCS models (see Table 2). GSP-Phot relies on linear inter-
+polation between grid points (for computational cost reasons).
+Since the spectral ﬂux does not change linearly with changes in
+the parameters, see e.g. Zwitter et al. (2004), ﬁner grids will re-
+sult in better performance than coarser ones.
+An overview of the parameter space, number of models and
+stellar model providers is given in Table 2, and some examples
+of synthetic spectra are shown in Fig. 9 for diﬀerent objects.
+While several libraries cover the physical parameter space of
+horizontal-branch stars, only the ESP-HS module provides APs
+for these (Sect. 6.2.3). Libraries ‘HotSpot’ and ‘WD’ were ﬁ-
+nally not used for the production of the data in DR3.
+The computation of each of the libraries requires basic in-
+formation such as input stellar parameters, key individual abun-
+dances, mass fractions of H, He and metals etc. For the MARCS,
+PHOENIX, A and OB libraries, these parameter ﬁles can be re-
+trieved from the Gaia DR3 auxiliary data web pages6.
+4.1.2. Synthetic spectra for RVS
+For the parametrisation of the infrared RVS spectra within the
+GSP-Spec module, large grids of synthetic spectra were com-
+puted. These spectra were calculated from MARCS atmospheric
+models for FGKM-type stars using the TURBOSPECTRUM
+code (Plez 2012) and speciﬁc atomic and molecular line lists
+(Contursi et al. 2021). The covered parameter space of these
+grids is: 2600 to 8000 K for Teﬀ, −0.5 to 5.5 for log g (g in
+cm/s2) and −5.0 to 1.0 dex for the mean metallicity, with varying
+α-element enrichment with respect to iron, as explained above.
+Individual chemical-abundance variations were also considered
+to derive abundances of N, Mg, Si, S, Ca, Ti, Cr, Fe, Ni, Zr, Ce,
+Nd. The adopted solar abundances are those of Grevesse et al.
+(2007). The computation of these grids of synthetic spectra is
+discussed in Recio-Blanco (2022b).
+For the other modules using RVS data (i.e. ESP-CS and ESP-
+HS), the same model atmosphere grids used to prepare the syn-
+thetic BP/RP spectra (Table 2) were adopted to compute the ﬂux
+6 https://www.cosmos.esa.int/web/gaia/
+dr3-astrophysical-parameter-inference
+Article number, page 9 of 35
+
+--- Page 10 ---
+A&A proofs: manuscript no. apsis1
+in the 846 - 870 nm wavelength domain. The library used by
+ESP-HS was prepared assuming a Solar chemical composition
+for Teﬀ > 7000 K, while for ESP-CS the MARCS models were
+considered for Teﬀ ranging from 3000 to 7000 K, log g from 3
+to 5 dex, and [Fe/H] from −0.5 to +0.75.
+4.2. Extinction
+Observed spectra are attenuated by the amount of interstellar
+dust present in the line-of-sight between the observer and the
+source. In this sense, extinction can be considered an astrophys-
+ical parameter of a given source, and can be inferred from the
+spectra. To estimate this parameter from the algorithms we use
+simulations of the BP/RP spectra that cover a wide range of ex-
+tinction values.
+For Apsis simulations, we adopted the wavelength depen-
+dent extinction law by Fitzpatrick (1999), see Section 11.2.3 in
+the online documentation. We use the parameter A0, which is the
+monochromatic extinction at λ0 = 541.4 nm7. A0 and AV are of-
+ten confused in literature, the latter being the actual extinction
+computed in the V band, and as such intrinsically dependent on
+the spectral shape of the emitting source. This dependence is of-
+ten, justiﬁably, neglected in the Johnson V band, but it is partic-
+ularly evident in the very wide Gaia bands and therefore should
+not be neglected.
+Simulations are provided covering a semi-regular grid of 56
+values of A0, from 0 to 10 magnitudes, while the parameter R is
+kept ﬁxed at 3.1 (see Fitzpatrick 1999, their Table 3). For each
+spectrum and for each A0 the extinction in a given band (AG, ABP,
+ARP) is computed by comparing the un-reddened and the attenu-
+ated ﬂux in the given Gaia passband. The values of extinction in
+these bands, and in addition in the V-band, for diﬀerent APs and
+A0 values are made available to the community in the parameter
+ﬁles (Sect. 4.1) on the Gaia DR3 auxiliary data web pages8.
+4.3. Bolometric corrections
+In order to derive the bolometric luminosity of stars, speciﬁcally
+in the FLAME module, we complemented the observed pho-
+tometric G magnitude with a bolometric correction, BCG. The
+BCG was derived from the MARCS synthetic stellar spectra as a
+function of Teﬀ, log g, [Fe/H] and [α/Fe]. For this data release,
+we assumed [α/Fe] = 0.0 when calculating the correction for all
+stars because [α/Fe] is only estimated for a small fraction of the
+sources. A tool is made available to the community to calculate
+the BCG as a function of Teﬀ, log g, [M/H], and [α/Fe] and can
+be found on the Gaia DR3 tools webpages9.
+We extended the Teﬀ range to intermediate-temperature stars
+by using the A star models. Their BCG values show a slight oﬀ-
+set relative to the MARCS grid (due at least in part to diﬀerent
+opacities used in the two sets of models). We therefore added an
+oﬀset in magnitude units to achieve continuity at 8 000 K. The
+adopted value for the bolometric correction for the Sun is BCG⊙
+= +0.08 mag, where Mbol⊙ = 4.7410 which yields an absolute
+7 The wavelength can be derived from Table 3 in Fitzpatrick (1999),
+which gives A(λ)/E(B − V) as a function of wavelength. λ0 is the wave-
+length λ for which A(λ)/E(B − V)/3.1 is equal to 1
+8 https://www.cosmos.esa.int/web/gaia/
+dr3-astrophysical-parameter-inference
+9 https://www.cosmos.esa.int/web/gaia/
+dr3-bolometric-correction-tool
+10 The IAU 2015 Resolution B2 can be found here: https://www.
+iau.org/static/resolutions/IAU2015_English.pdf
+magnitude of the Sun MG,⊙ = 4.66 mag. We estimate an external
+accuracy on this zeropoint of ±0.015 mag from comparison with
+known solar analogues (MG = 4.63 − 4.69 mag), stellar models
+(MG = 0.465 mag) and colour transformations using Riello et al.
+(2021) (V − G = 0.148 ± 0.003 mag where MV = 4.817 mag).
+To complement this analysis on the solar reference magni-
+tudes, we estimate the solar colours in Creevey (2022) using
+a set of solar analogues although we note that these colours
+were not used in Apsis processing: (GBP − GRP)⊙ = 0.818 ±
+0.029 mag, (GBP − G)⊙ = 0.324 ± 0.016 mag, and (G − GRP)⊙ =
+0.494 ± 0.020 mag.
+4.4. Stellar evolution models
+Stellar evolution models are used in two of the Apsis modules,
+GSP-Phot and FLAME. For GSP-Phot the published APs are
+astrophysically self-consistent within the PARSEC 1.2S Colibri
+S37 models (Tang et al. 2014; Chen et al. 2015; Pastorelli et al.
+2020, and references therein). Imposing these isochrones en-
+sures that GSP-Phot can simultaneously ﬁt the observed appar-
+ent magnitude (using the absolute magnitude) and the amplitude
+of low-resolution BP/RP spectra (using the radius, see Andrae
+2022). Moreover, the isochrones ensure that only astrophysically
+reasonable parameter combinations are possible.
+For FLAME the mass, age and evolutionary stage are based
+on the use of the BASTI stellar models (Hidalgo et al. 2018).
+In FLAME these models cover the zero-age main sequence un-
+til the tip of the red-giant branch, corresponding to evolution-
+ary indices of between 100 and 1300 (main sequence < 390;
+turn-oﬀ = 390; sub-giant: 420 to 490, and giant > 490), and
+masses between 0.5 and 10 M⊙. We furthermore imposed a
+solar-metallicity prior, see Sect. 6.4.1 for discussion on this as-
+sumption.
+4.5. Empirical training
+One of the drawbacks of training machine learning algorithms
+on synthetic data is that good results require (a) adequate source
+models from which to generate the synthetic data, (b) suﬃcient
+coverage of the parameter space by the source models, and (c)
+a good match between the synthetic data (Gaia simulations) and
+the real Gaia data of the corresponding objects. For ﬁve Apsis
+modules, speciﬁcally DSC, MSC, UGC, ESP-UCD, and ESP-
+ELS, one or more of these conditions could not be achieved, so
+for these we use empirical training. This involves training the al-
+gorithm on real Gaia data, with classes or astrophysical param-
+eters for the training data obtained from external sources. Typ-
+ically this involves cross-matching Gaia to external catalogues,
+such as the Sloan Digital Sky Survey (SDSS), and using class
+labels or APs obtained by others, e.g. from higher resolution
+spectra. Details of the empirical training used by the ﬁve Apsis
+modules are given in appendix A.
+4.6. Simulations with MIOG
+The Mean Instrument Object Generator (hereafter MIOG) sim-
+ulates low-resolution BP/RP spectra from given model spectral
+energy distributions (SEDs). This was developed by CU5 and
+is only available internal to DPAC systems. MIOG implements
+the instrument model and the dispersion law, as derived by CU5
+as part of the external calibration process (Montegriﬀo et al.
+2022). This external calibration relies on the ﬂux calibration of
+Article number, page 10 of 35
+
+--- Page 11 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+the Spectro-Photometric Standard Stars by Pancino et al. (2012);
+Altavilla et al. (2015); Marinoni et al. (2016).
+All synthetic libraries described in Sect. 4.1 were simulated
+with MIOG. An example of the simulated spectra for stars of dif-
+ferent Teﬀ and A0 is shown on the left panels of Fig. 4. The cor-
+responding real observed spectra are shown on the right panels.
+In Fig 9, simulated stellar spectra at diﬀerent temperatures (and
+from diﬀerent libraries) are shown, together with extra-galactic
+sources spectra and a white dwarf spectrum.
+CU5 have provided a simpliﬁed version of this tool to the
+community, GaiaXPy11 that simulates the low-resolution spectra
+from model SEDs, which is fully compatible with the internal
+DPAC MIOG simulator (Montegriﬀo et al. 2022).
+5. Catalogue description
+The astrophysical parameters produced by CU8 fall under the
+following categories: (a) classiﬁcation products comprising class
+probabilities and class labels of objects and emission-line stars,
+and stellar spectral types, (b) interstellar medium characterisa-
+tion and distances, including 2D total Galactic extinction maps,
+(c) stellar spectroscopic and evolutionary properties, including
+binary star characterisation, (d) redshifts of extragalactic ob-
+jects, (e) outlier analysis products, and (f) auxiliary data. Most of
+these products are individual parameters produced on a source-
+by-source basis. Multi-dimensional (MD) products are also pro-
+duced, such as the two 2D total Galactic extinction maps, two
+dedicated outlier tables, and Markov Chain Monte Carlo sam-
+ples from GSP-Phot and MSC containing stellar and interstellar
+medium parameters and distances. All of these data products are
+found in one of ten tables in the Gaia DR3 archive, with a subset
+of these also copied to the main archive table (gaia_source), see
+Sect. 5.2.
+5.1. Operations
+The operations run to produce data for DR3 took a total of ∼92
+days of continuous processing time (1 021 219 CPU hours). This
+had been preceded by several month-long testing and validation
+runs, and allowed for suﬃcient post-operation validation time.
+With a strict delivery date for production and validation of these
+data of June 2021, which would ensure Gaia DR3 in the ﬁrst
+half of 2022, we had to impose processing limitations in some
+of the modules that produce stellar parameters. This was done ei-
+ther on an observed G magnitude basis or RVS SNR basis. The
+processing limits that were imposed are the following, for GSP-
+Phot: G ≤ 19, FLAME: G ≤ 18.25, MSC: G ≤ 18.25, ESP-ELS:
+G ≤ 17.65, ESP-HS: G ≤ 17.65, ESP-CS: G ≤ 16.62, and for
+ESP-UCD, in addition to all sources with G ≤< 17.65, we also
+processed a pre-deﬁned list of around 50 million sources with
+G > 17.65. These limits in magnitude ensured roughly the same
+number of objects in each magnitude bin (∼130 million) and en-
+abled the schedule to be optimized. For GSP-Spec we imposed
+a minimum SNR = 20 in the RVS spectra. This information is
+also provided in Table 1.
+For UGC, QSOC, and OA no limit was necessary because
+they process relatively few sources. DSC also had no limitations
+imposed because it was designed to run fast in order to process
+all 2 billion12 sources in Gaia. The TGE module is very quick as
+it works on a HEALPix basis, but as it processes sources from
+GSP-Phot, no sources with G > 19 were included. In Fig. 10
+11 https://gaia-dpci.github.io/GaiaXPy-website/
+12 The word billion implies 1 000 million.
+we show the distribution in observed colour - magnitude [(GBP −
+GRP), G] space for the 12 modules producing data on individual
+sources.
+5.2. CU8 data tables in Gaia DR3
+The names and dimensions of the tables with CU8 parame-
+ters are summarised in Table 3. The ﬁrst four tables contain
+APs for which processing was done on a source-by-source ba-
+sis, such as Teﬀ or redshifts. Most of the stellar parameters,
+classiﬁcations, individual extinction measurements, and aux-
+iliary data are found in the astrophysical_parameters and
+astrophysical_parameters_supp tables, which contain only
+CU8 products. The former table contains one main result from
+each of the Apsis modules, while the latter table provides
+supplementary results in the form of speciﬁc libraries (GSP-
+Phot), methods (GSP-Spec), or input source types (FLAME).
+Some of the parameters from DSC and GSP-Phot from the
+astrophysical_parameters are copied to gaia_source for con-
+venience to the user.
+The galaxy_candidates and qso_candidates tables focus
+on extragalactic objects and consolidate results from diﬀerent
+CUs. In these tables, CU8 was responsible for the galaxy and
+QSO redshifts produced by UGC and QSOC, respectively, along
+with the extragalactic class probabilities and labels from DSC.
+To supplement the AP estimates from GSP-Phot and MSC,
+a sample of the MCMC is also provided as a datalink product.
+These tables, mcmc_samples_gsp_phot and mcmc_samples_msc,
+contain in addition to the sampled APs, the log posterior and log
+likelihood, so that the user can re-analyse the samples for their
+own use case, see Section 11.3.3 in the online documentation for
+details. In Appendix B we provide information on retrieving the
+MCMC data.
+The primary result from the OA analysis is a self-
+organising map of 30 × 30 neurons with a statistical descrip-
+tion of each neuron, called oa_neuron_information. Addition-
+ally a template spectrum for each neuron is provided in the
+oa_neuron_xp_spectra table. For the sources identiﬁed as out-
+liers the astrophysical_parameters table contains the neuron
+membership information. Examples of how to exploit these data
+are given in Appendix C.
+Finally, the results from TGE are given in the
+total_galactic_extinction_map table in the form of a
+two-dimensional total Galactic extinction map at 4 HEALPix
+levels. The additional total_galactic_extinction_map_opt
+table contains a HEALPix level 9 map but based on the optimal
+HEALPix level.
+To help the user navigate to the appropriate table in the
+archive, we provide in Table 4 an overview of the contents
+of each table but organised by the six astrophysical parame-
+ter categories mentioned above. For example, if one is inter-
+ested in classiﬁcations, Table 4 provides the link to three rel-
+evant tables: astrophysical_parameters, galaxy_candidates,
+and qso_candidates. In the last column we give an overview
+of what type of content is found in each of those tables
+for that category. As another example, if one is interested
+in monochromatic extinction or extinction in the G band,
+then one should query the astrophysical_parameters and
+astrophysical_parameters_supp tables.
+Article number, page 11 of 35
+
+--- Page 12 ---
+A&A proofs: manuscript no. apsis1
+−5 0 5 10
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+G [mag]
+DSC
+−5 0 5 10
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+QSOC
+−5 0 5 10
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+UGC
+−5 0 5 10
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+G [mag]
+GSP-Phot
+−5 0 5 10
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+GSP-Spec
+−5 0 5 10
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+ESP-ELS
+−5 0 5 10
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+G [mag]
+ESP-HS
+−5 0 5 10
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+ESP-CS
+−5 0 5 10
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+ESP-UCD
+−5 0 5 10
+BP-RP [mag]
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+G [mag]
+FLAME
+−5 0 5 10
+BP-RP [mag]
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+MSC
+−5 0 5 10
+BP-RP [mag]
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+22.5
+OA
+100
+101
+102
+103
+104
+105
+106
+count
+Fig. 10. Distribution in colour-magnitude space of the sources with products from CU8 in Gaia DR3, separated by module. The colours represent
+the results per module, and the colour-code is density of sources. The distribution shown in gray in all panels indicates the whole Gaia DR3 sample
+for reference. These products are found in the astrophysical_parameters, astrophysical_parameters_supp, galaxy_candidates and
+qso_candidates tables.
+Article number, page 12 of 35
+
+--- Page 13 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+5.3. Parameters and ﬁelds
+In the ten archive tables (excluding gaia_source), there are a
+total of 538 ﬁelds produced by CU8 (excluding solution_id
+and source_id)13. Each ﬁeld has a ﬁeld name associated with
+it, along with a data type, unit, and a simple and detailed de-
+scription. Some of these ﬁeld names are related. For exam-
+ple, for the chromospheric activity index there are three related
+activityindex ﬁelds, its value, uncertainty and information per-
+taining to the input data. For the stellar mass there is an upper and
+lower conﬁdence level associated with the median value (three
+ﬁelds). Also, the mass was derived using two diﬀerent sets of
+input data, to give a total of six mass ﬁelds. There are also some
+parameters that are produced by more than one Apsis module,
+such as class probabilities (classprob), Teﬀ (teff), and [M/H]
+(mh). We refer to activityindex, mass, classprob, . . . as the
+ﬁeldname root or parameter. To make it easier for the user to
+understand the AP content of Gaia DR3 and to understand how
+each of these 538 ﬁelds has been derived, the ﬁeldname also in-
+cludes the name of the Apsis module which was responsible for
+deriving that parameter. We have adopted a general approach to
+naming the individual parameter ﬁelds and these mostly take the
+form of
+parameter_module_variant_detail14
+Here, parameter is one of the 43 main parameters (not count-
+ing auxiliary data products) listed in Table 5. Next, module is
+the name of the Apsis module that derived the AP, see Sect. 3.
+Then, variant describes a variant of the method, models, or in-
+put data used to derive the AP. This part may be blank if only
+one method was used, or if the parameter value comes from
+the “best” of several methods. Finally, detail may be blank
+if the ﬁeld contains the value of the AP, otherwise it takes
+on values such as upper, lower or uncertainty, where upper
+and lower imply upper and lower conﬁdence interval (generally
+68%, but see data model descriptions), or an emission-line star
+type in case of a class probability ﬁeld, such as ttauristar.
+As an example, teff_gspphot_marcs_upper is the upper con-
+ﬁdence level of the Teﬀ value estimated by the module GSP-
+Phot using the MARCS library of synthetic stellar spectra;
+classprob_dsc_combmod_quasar is the class probability value of
+being a quasar from the module DSC using the combmod method;
+or sife_gspspec_nlines is the number of lines used to estimate
+the [Si/Fe] abundance from GSP-Spec.
+Table 5 describes all of the unique parameters associated
+with the six categories (classiﬁcation, interstellar and distances,
+stellar-spectroscopic/evolutionary, extragalactic, outlier, auxil-
+iary). The description of the unique parameter is given in the ﬁrst
+column, and the ﬁeld-name root (parameter) used in the archive
+ﬁeld name is given in the second column. The third and fourth
+columns give the number of variants associated with a unique
+parameter and the total number of related ﬁelds, respectively.
+Using the above example, for mass these numbers are 2 and 6,
+respectively. As another example, for classprob there are four
+variants (three from DSC and one from ESP-ELS) for a total of
+13 This count includes two ﬁelds that are reproduced
+in three tables (classprob_dsc_combmod_quasar,
+classprob_dsc_combmod_galaxy in
+astrophysical_parameters, galaxy_candidates,
+qso_candidates) and three ﬁelds that are reproduced in two tables
+(classlabel_dsc, classlabel_dsc_joint, classlabel_oa in
+galaxy_candidates, qso_candidates).
+14 Some exceptions are: equivalent width ﬁelds from GSP-Spec, Teﬀ
+and log g from MSC, classlabel_espels_flag
+Table 3. Tables in the Gaia DR3 archive with parameters from CU8.
+The last six are multi-dimensional data tables. The number of sources
+is approximate to the nearest million.
+table name number of number
+CU8 ﬁelds of sources
+[millions]
+astrophysical_parameters 224 1 590
+astrophysical_parameters_supp 173 470
+galaxy_candidates 8 2
+qso_candidates 11 6
+gaia_source 29 1 800
+dimensions
+oa_neuron_information 77 30x30
+oa_neuron_xp_spectra 6 87x900
+total_galactic_extinction_map 9 4xHP
+total_galactic_extinction_map_opt 6 1xHP9
+mcmc_samples_gsp_phot 14 100x480M
+mcmc_samples_msc 10 100x480M
+Notes. HP = 3 145 728 (= HP9), 786 432, 196 608, and 49 152 for
+HEALPix level 9, 8, 7, and 6, respectively. gaia_source contains
+a subset of parameters from the astrophysical_parameters table.
+The mcmc_samples_gsp_phot contains 2000 samples for sources with
+G < 9 and for a random 1% of all other sources.
+24 related ﬁelds15, so these numbers are 4 and 24, respectively,
+in the table. The ﬁnal column gives the maximum number of
+sources for which this parameter is available.
+In the next section we describe each of the
+parameter_module_variant_detail ﬁelds grouped by cat-
+egory.
+6. Catalogue results
+We describe all of the APs and other data products pro-
+duced by CU8 and available in the Gaia DR3 archive in
+this section ordered according to their category: classiﬁcation
+(Sect. 6.1), ISM and distances (Sect. 6.2), stellar spectroscopic
+(Sect. 6.3) and evolutionary (Sect. 6.4) parameters, extragalactic
+redshifts (Sect. 6.5), outliers (Sect. 6.6), and auxiliary parame-
+ters (Sect. 6.7).
+6.1. Classiﬁcation
+Class probabilities and class labels are provided by three Apsis
+modules for three categories of objects: DSC provides the prob-
+abilities for all sources to belong to the classes quasar, galaxy,
+star, white dwarf, and physical binary star; OA classiﬁes sources
+with lower probabilities from DSC; and ESP-ELS provides a
+spectral type classiﬁcation and emission-line star types for stel-
+lar sources.
+6.1.1. DSC
+DSC provides normalized posterior probabilities for ﬁve classes
+from Specmod and Combmod, and for three classes (not white
+dwarfs or physical binaries) from Allosmod. These are all
+listed in the astrophysical_parameters table. The Comb-
+mod probabilities for quasars and galaxies also appear in
+the qso_candidates and galaxy_candidates tables, and the
+15 including the two ﬁelds from DSC reproduced in three archive tables
+Article number, page 13 of 35
+
+--- Page 14 ---
+A&A proofs: manuscript no. apsis1
+Table 4. Overview of the contents of each table in the Gaia archive containing Apsis products, organised by product type. A subset of the products
+from DSC and GSP-Phot also appear in gaia_source.
+product type Gaia DR3 archive tables overview content
+classiﬁcation astrophysical_parameters object class probabilities (quasar, galaxy, star, white dwarf, physical binary star),
+emission-line class probabilities and label, spectral types
+galaxy_candidates galaxy and QSO class probabilities and label, outlier class label
+qso_candidates galaxy and QSO class probabilities and label, outlier class label
+interstellar astrophysical_parameters monochromatic extinction and extinction in GBP, GRP, G,
+colour excess, distances, diﬀuse interstellar band characteristics
+astrophysical_parameters_supp monochromatic extinction and extinction in GBP, GRP, G,
+colour-excess, distances
+total_galactic_extinction_mapa total Galactic extinction 2D map at HEALpix levels 6, 7, 8, 9
+total_galactic_extinction_map_opta total Galactic extinction 2D map at HEALpix level 9 based on
+the optimal HEALPix level
+stellar astrophysical_parameters atmospheric parameters for single and binary stars,
+chemical abundances, equivalent widths,
+rotation and activity parameters, evolutionary parameters
+astrophysical_parameters_supp atmospheric and evolutionary parameters
+mcmc_samples_gsp_phota MCMC samples of stellar parameters from GSP-Phot
+mcmc_samples_msca MCMC samples of stellar parameters from MSC
+extragalactic qso_candidates redshifts of qso candidates
+galaxy_candidates redshifts of unresolved galaxy candidates
+astrophysical_parameters class probabilities of a source being a galaxy or quasar
+outlier analysis astrophysical_parameters neuron membership and distance between source and neuron
+prototype BP/RP spectra
+oa_neuron_informationa self-organising map (SOM, 30x30) of outlier sources
+oa_neuron_xp_spectraa prototype BP/RP spectra corresponding to each SOM neuron
+auxiliary astrophysical_parameters ﬂags, convergence indicators, bolometric correction, library name
+astrophysical_parameters_supp ﬂags, convergence indicators, bolometric correction, library name
+qso_candidates ﬂags, quality indicators
+Notes. The links in the table point directly to the online data model description. (a) Multi-dimensional table.
+Combmod quasar, galaxy, and star probabilities for all ob-
+jects are duplicated in the gaia_source table. Additionally, two
+class labels derived from these probabilities (deﬁned in Sec-
+tion 11.3.2 of the online documentation), classlabel_dsc and
+classlabel_dsc_joint, are listed in the qso_candidates and
+galaxy_candidates tables.
+DSC Combmod and Specmod provide results for 1.59 billion
+sources. Allosmod has fewer, 1.37 billion sources, because some
+sources have only 2-parameter astrometric solutions (i.e. they
+have positions but lack parallaxes and proper motions). Users
+can classify sources using the probabilities, either by taking the
+class with the largest probability or that with the probability
+above some threshold (in the latter case multiple classiﬁcations
+or no classiﬁcation is possible).
+Taking a probability threshold of 0.5 on Combmod, we get
+around 5.2 million quasars and 3.6 million galaxies, although
+these samples have signiﬁcant contamination. More complete
+numbers are given in Table 11.16 in the online documentation.
+Most objects in Gaia are of course stars, so the star class is of
+little use in practice. Performance on white dwarfs and physi-
+cal binaries is poor (the purities are low), and we recommend
+against using their probabilities for building samples.
+The purity and completeness of samples vary with probabil-
+ity threshold, as well as magnitude and Galactic latitude (and
+other parameters). Assessments of the purity and completeness
+are given in Section 11.3.2 of the online documentation (sum-
+marized in this table), as well as in Bailer-Jones (2022), and in
+more detail in Bailer-Jones (2021). We see there that Specmod,
+Allosmod, and Combmod have rather diﬀerent performances,
+16 17 18 19 20 21
+0 5000 15000 25000
+G [mag]
+counts
+quasars
+galaxies
+Fig. 11. G-band magnitude distribution of the subset of candidates in
+the qso_candidates (blue) and galaxy_candidates (orange) tables
+identiﬁed using the classlabel_dsc_joint ﬁeld. These subsets com-
+prise around 547 thousand quasars and 251 thousand galaxies.
+so users may want to select on one or the other depending on
+their goals. More advice on the use of the DSC results and the
+(non-trivial) interpretation of its performance can be found in
+Delchambre (2022) and Section 11.3.2 of the online documenta-
+tion. The label classlabel_dsc_joint in the qso_candidates
+and galaxy_candidates tables identify a set of extragalactic
+Article number, page 14 of 35
+
+--- Page 15 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Table 5. Summary of CU8 parameters in Gaia DR3 source-based tables. For deﬁnition of ’variants’ and ’related ﬁelds’ see text (Sect. 5.3). aWe
+use xfe in this table to indicate abundances with respect to Fe – these are in fact abundances of 11 diﬀerent elements: N, Mg, Si, S, Ca, Ti, Cr, Ni,
+Zr, Ce, Nd, where x in the ﬁeld name is replaced by the corresponding element symbol in lower-case.
+total maximum
+number of related sources
+parameter description ﬁeldname root variants ﬁelds [million]
+classiﬁcation
+class probabilities classprob 4 24 1 591
+class labels classlabel 4 7 7
+spectral types spectraltype 1 1 218
+interstellar
+extinction in G band ag 7 20 470
+extinction at 541 nm azero 7 20 470
+extinction in GBP band abp 5 15 470
+extinction in GRP band arp 5 15 470
+reddening ebpminrp 6 17 470
+diﬀuse interstellar band dib 1 9 0.5
+distance distance 6 18 470
+stellar-spectroscopic
+eﬀective temperature teff 9 25 470
+surface gravity logg 8 23 470
+global metallicity mh 8 24 470
+α-element over iron abundance alphafe 2 6 5
+iron and elemental abundances fem, feiim, xfea 1 65 3
+activity index activityindex 1 3 3
+projected rotation velocity vsini 1 2 2
+equivalent widths ew 2 8 235
+binary component Teﬀ teff_msc1, teff_msc2 1 6 380
+binary component log g logg_msc1, logg_msc2 1 6 380
+stellar-evolutionary
+luminosity lum 2 6 280
+absolute G magnitude mg 5 15 470
+radius radius 7 21 470
+mass mass 2 6 140
+age age 2 6 130
+evolutionary stage evolstage 2 2 170
+gravitational redshift gravredshift 2 6 280
+extragalactic and outlier analysis
+redshift redshift 2 6 6
+characteristic of outlier neuron neuron 1 3 56
+auxiliary
+logarithm of posterior probability logposterior 6 6
+logarithm of χ2 from ﬁt logchisq 2 2
+bolometric correction bc 2 2
+processing and quality ﬂags flags 10 10
+MCMC acceptance rate mcmcaccept 6 6
+drift of MSC MCMC chain mcmcdrift 1 1
+name of best library libname 1 2
+redshift CCF ratio ccfratio 1 1
+redshift quality indicator zscore 1 1
+sources with purities of around 63%, increasing to around 83%
+for the subsets more than 11.5◦ from the Galactic plane. Their
+magnitude distributions are show in Fig. 11.
+6.1.2. OA
+For Gaia DR3, OA processed around 56 million objects whose G
+magnitudes peaked around 20.8 mag, in general faint stars and
+extragalactic objects. It provides an unsupervised classiﬁcation
+that complements the one produced by DSC, by analysing the
+sources with the lowest classiﬁcation probability from DSC. OA
+produces a self-organising map (SOM, see Sect. 6.6) with 900
+(30 × 30) neurons, see e.g. Fig 12. An object belonging to any of
+the 900 neurons can be found in the astrophysical_parameters
+table by the neuron_oa_id. The associated parameters indi-
+cate how close the source is to the neuron prototype and
+its ranking in distance to that prototype, neuron_oa_dist and
+neuron_oa_dist_percentile_rank. More information on OA
+and its multi-dimensional data is given in Sect. 6.6. Some ex-
+amples of exploiting these data are given in the Appendix C
+Article number, page 15 of 35
+
+--- Page 16 ---
+A&A proofs: manuscript no. apsis1
+Fig. 12. SOM map lattice visualised using the GUASOM tool (Álvarez et al. 2021) representing the speciﬁc class labels assigned to each neuron
+by the OA module. The OA module analysed the 56 million sources with the poorest classiﬁcation probabilities from DSC. Those neurons for
+which such a label can not be attributed remain as “undeﬁned”.
+6.1.3. ESP-ELS
+ESP-ELS provides for 218 million targets with G ≤ 17.65 one of
+the following spectral type tags spectraltype_esphs16: CSTAR,
+M, K, G, F, A, B, and O (see Table A.1). An indicator of the
+spectral tag quality is stored in the second digit (reading from left
+to right) of flags_esphs. In most cases, its value ranges from 1
+to 5 (the lower, the better) and is based on the relative value of the
+ﬁrst and second highest probabilities. Value 0 was added during
+the validation to identify those candidate carbon stars (CSTAR
+tag) having BP/RP spectra with signiﬁcantly stronger C2 and
+CN molecular bands than in normal stars (Creevey 2022). The
+distribution of the spectral types according to the quality ﬂag is
+shown in Fig. 13. As can be seen, only the ’CSTAR’ type has a
+value of 0.
+The module also identiﬁed 57 511 emission-line stars, for
+which it suggests a stellar class (classlabel_espels) based
+on the combined probabilities (e.g. classprob_espels_wcstar)
+provided by two random forest classiﬁers. The ELS classes
+that were considered, as well as the corresponding classlabel
+are: Be stars (beStar), Herbig Ae/Be stars (HerbigStar), T
+Tauri stars (TTauri), active M dwarf stars (RedDwarfEmStar),
+Wolf-Rayet WC (wC) and WN (wN), and planetary nebula
+(PlanetaryNebula)17.
+6.2. Interstellar medium characterisation and distances
+The second category of astrophysical parameters concerns the
+characterisation of the interstellar medium (ISM) and distances.
+Source-based ISM characterisation is provided by GSP-Phot,
+ESP-HS, and MSC, as one of the spectroscopic parameters esti-
+mated from BP/RP spectra (A0, AG, ABP, ARP, E(GBP − GRP))
+16 ESP-HS and ESP-ELS are related modules, and this ﬁeld was origi-
+nally produced by ESP-HS at the time of the archive data model deﬁni-
+tion, but it was ﬁnally produced by the upstream ESP-ELS module
+17 The classprob_espels_* corresponding names are bestar,
+herbigstar, ttauri, dmestar, wcstar, wnstar, pne.
+Fig. 13. Histogram of the distribution of spectraltype_esphs which
+processed sources with G ≤ 17.65. A coloured distinction is made be-
+tween the diﬀerent values taken by the quality assessment ﬂag (second
+digit of flags_esphs). Usually the ﬂag takes values ranging from 1
+to 5, with the lower value indicating higher quality. However, for the
+CSTAR tag it can also be “0”.
+and by GSP-Spec based on the analysis of the λ862 nm dif-
+fuse interstellar band (DIB). The TGE module exploits individ-
+ual source-based extinction from GSP-Phot to provide a 2D total
+Galactic extinction map. Both GSP-Phot and MSC additionally
+estimate distances. Further details on most of these parameters is
+found in Fouesneau (2022), while TGE is discussed in Delcham-
+bre (2022).
+6.2.1. GSP-Phot
+GSP-Phot estimates the monochromatic extinction A0, called
+azero_gspphot, for all processed sources by ﬁtting the ob-
+served BP/RP spectrum, parallax, and apparent G magnitude.
+GSP-Phot also estimates the broad-band extinctions AG, ABP,
+and ARP. The latter are not free ﬁt parameters but instead ob-
+tained from integrating an attenuated model SEDs (see Sec-
+tion 11.2.3 of the online documentation). Using these extinc-
+Article number, page 16 of 35
+
+--- Page 17 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+tion estimates, one can also compute reddenings, e.g. E(GBP −
+GRP) = ABP − ARP. These extinction and reddening estimates
+along with upper and lower conﬁdence levels are available in the
+astrophysical_parameters table (A0, AG, ABP, ARP, E(GBP −
+GRP)) from the best library i.e. the library that produced the high-
+est posterior probability for that source, see libname_gspphot.
+The astrophysical_parameters_supp table contains the ﬁve
+ISM parameters A0, AG, ABP, ARP, E(GBP − GRP) for the in-
+dividual library results (MARCS, PHOENIX, A, OB). GSP-
+Phot additionally derives a distance estimate to be consistent
+with the inferred parameters. The parameters azero_gspphot,
+ag_gspphot, ebpminrp_gspphot, and distance_gspphot, and
+their upper and lower conﬁdence levels are copied from the
+astrophysical_parameters table to the gaia_source table, for
+convenience to the user. A sample of the MCMC from GSP-Phot
+inference is also made available as a datalink product.
+6.2.2. MSC
+Like GSP-Phot, MSC also estimates the A0 parameter but
+by assuming that the BP/RP spectrum is a composite of
+the two components of an unresolved binary i.e. two stars
+at the same distance with a common interstellar extinc-
+tion. These parameters for sources with G ≤ 18.25 are
+found in the astrophysical_parameters table: azero_msc and
+distance_msc along with their upper and lower conﬁdence lev-
+els. By assuming that the ﬂux comes from a combined system,
+the distances are necessarily larger than the GSP-Phot ones, see
+Section 11.4.1 of the online documentation.
+6.2.3. ESP-HS
+For stars hotter than 7 500 K, and using a preliminary classiﬁ-
+cation from ESP-ELS, ESP-HS measures the A0 interstellar ex-
+tinction by ﬁtting the observed BP/RP and, where available, also
+the RVS data, called azero_esphs. While A0 is the free param-
+eter representing interstellar absorption during the ﬁt, the corre-
+sponding extinction in the G band, AG, and interstellar redden-
+ing, E(GBP − GRP), along with uncertainties are derived simul-
+taneously and provided as well. These results are found in the
+astrophysical_parameters table for hot stars with G < 17.65.
+We show in Fig. 14 a comparison between the A0 estimates for
+the 1 433 932 hot stars (Teﬀ > 7 500 K) in common between
+GSP-Phot and ESP-HS. The synthetic spectra adopted by the
+modules are slightly diﬀerent, as ESP-HS makes some correc-
+tions to account for systematics between the observations and
+simulations, and the wavelength range above 800 nm was not
+taken into account. The impact of this is mostly seen in the B-
+and O-type star Teﬀ range where ESP-HS estimates tend to be
+slightly larger than those obtained by GSP-Phot.
+6.2.4. GSP-Spec
+For the sources where an analysis of the DIB in the RVS
+spectra is possible, see Fig. 3 lower right panel, we pro-
+vide a measurement of the DIB λ862 nm equivalent width
+dibew_gspspec, and the modelled depth dibp0_gspspec and
+width dibp2_gspspec parameters, together with uncertainties.
+A quality ﬂag dibqf_gspspec is also available ranging from 0
+(highest quality) to 5 (lowest quality). Results for DIB mea-
+surements are available for 476 117 stars, and are found in
+the astrophysical_parameters table for Teﬀ ranging from
+∼3000 - 50 000 K. A comparison between dibew_gspspec and
+Fig. 14. Distribution of the A0 derived by GSP-Phot vs. A0 derived by
+ESP-HS. The gray diagonal is the identity relation, while the blue and
+orange lines were ﬁtted through the values obtained for targets cooler
+and hotter than 10 000 K, respectively.
+0.2 0.4 0.6
+EW [Å]
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+3.0
+3.5
+4.0
+4.5
+E(BP RP) [mag]
+25
+50
+75
+100
+125
+150
+175
+200
+Number of stars
+Fig. 15. Comparison between GSP-Spec DIB equivalent width and
+GSP-Phot E(GBP −GRP). The red dots are the median values of E(GBP −
+GRP) taken in EW bins from 0.0 to 0.6 Å with a step of 0.05 Å. The error
+bars show the standard deviations of E(GBP − GRP) for each EW bin.
+ebpminrp_gspphot is shown for a high-quality sub-sample in
+Fig. 15 for stars with dibqf_gspspec < 2 , where the median
+DIB EW increases with E(GBP −GRP). A detailed discussion be-
+tween the correlation of the DIB carrier and the dust extinction
+can be found in (Schultheis 2022).
+Article number, page 17 of 35
+
+--- Page 18 ---
+A&A proofs: manuscript no. apsis1
+6.2.5. TGE
+All-sky HEALPix maps of the total Galactic extinc-
+tion are made available in two separate tables in the
+Gaia DR3 archive at various resolutions (HEALPix lev-
+els), namely the tables total_galactic_extinction_map and
+total_galactic_extinction_map_opt. The estimation of the
+total Galactic extinction in each HEALPix is taken as the median
+A0 of the extinction tracers, as measured by GSP-Phot, where
+the tracers are giants outside the ISM layer of the disc of the
+Milky Way. The ﬁrst table, total_galactic_extinction_map,
+contains HEALPix maps at levels 6 through 9 (corresponding to
+pixel sizes of 0.839 to 0.013 deg2), with extinction estimates for
+all HEALPixes that have at least three extinction tracers. The
+second map is a reduced version of this ﬁrst map, using a subset
+of the pixels to construct a map at variable resolution, using the
+highest HEALPix level available (6 through 9) that has at least
+ten tracers for that HEALPix level. An example of the TGE map
+for the Chameleon region is shown in Fig. 16.
+6.3. Stellar spectroscopic parameters
+The BP/RP and RVS spectra contain information about atmo-
+spheric parameters of stars: Teﬀ, log g, [M/H], along with chem-
+ical abundances, an activity index, equivalent widths and v sin i.
+The parameters are derived by the two general stellar parametriz-
+ers: GSP-Phot and GSP-Spec based on the BP/RP and RVS spec-
+tra respectively, assuming a single source. Other estimates of
+these parameters are produced by modules working in speciﬁc
+stellar regimes, and depending on the scientiﬁc case the user
+may prefer to use these results: ESP-HS, ESP-CS, and ESP-UCD
+are tailored to analyse hot stars, cool active stars, and ultra-cool
+dwarfs, respectively. Finally, MSC provides two Teﬀ, two log g,
+and one [M/H] parameter assuming that the BP/RP spectra are
+a combination of two components of an unresolved binary. The
+quality, validation and use of the stellar spectroscopic and evo-
+lutionary parameters are described in the accompanying Paper II
+(Fouesneau 2022).
+6.3.1. GSP-Phot
+GSP-Phot provides estimates of the Teﬀ, log g, [M/H], and up-
+per and lower conﬁdence intervals for 470 million sources.
+These parameters are estimated at the same time as extinc-
+tion, see Sect. 6.2.1 for details. These parameters are also avail-
+able in the mcmc_samples_gsp_phot. The values for the best
+library are provided in the astrophysical_parameters table,
+and these are duplicated to gaia_source for convenience to
+the user. The auxiliary parameter logposterior_gspphot indi-
+cates how well the data ﬁts the model. Results from individ-
+ual libraries (MARCS, PHOENIX, A, OB) are available in the
+astrophysical_parameters_supp table. A HR diagram using
+GSP-Phot Teﬀ and FLAME L is shown in Sect. 3.11 (Fig. 24),
+colour-coded by evolutionary stage.
+6.3.2. GSP-Spec
+The GSP-Spec Matisse-Gauguin method provides 23 indepen-
+dent APs in the astrophysical_parameters table for up to 6
+million sources derived from the RVS spectra, see Fig. 3 top
+panels. These include: Teﬀ, log g, [M/H], [α/Fe], goodness-of-ﬁt
+over the entire spectral range, individual chemical abundances of
+12 elements, CN equivalent width and its ﬁtting parameters, DIB
+equivalent width and its ﬁtting parameters. For each chemical el-
+ement abundance, the number of used spectral lines, as well as
+the line-to-line scatter are presented. A histogram with the avail-
+able chemical abundances and equivalent widths of the CN line
+and DIB is shown in Fig. 17.
+A second method, GSP-Spec-ANN, based on the ANN
+method (Dafonte et al. 2016; Manteiga et al. 2010), pro-
+vides four APs in the astrophysical_parameters_supp ta-
+ble: teff_gspspec_ann, logg_gspspec_ann, mh_gspspec_ann,
+alphafe_gspspec_ann, and their upper and lower conﬁdence
+values, along with a goodness-of-ﬁt over the entire spectral range
+logchisq_gspspec_ann.
+Finally, following the results of the internal GSP-
+Spec validation a long GSP-Spec catalogue ﬂag has
+been implemented during the post-processing and pub-
+lished in both the astrophysical_parameters and the
+astrophysical_parameters_supp tables, and the users should
+therefore check this ﬂag depending on the use case of the param-
+eters, see flags_gspspec, and flags_gspspec_ann (more details
+on the use of these ﬂags are provided in Recio-Blanco 2022b).
+A HR diagram using Teﬀ from GSP-Spec Matisse-Gauguin
+and the FLAME luminosity is shown in Sect. 3.11 (Fig. 24),
+colour-coded by stellar age.
+6.3.3. ESP-ELS
+The ESP-ELS module identiﬁes emission-line stars (ELS) in
+the Hα wavelength domain. An estimate of the Hα pseudo-
+equivalent width (pEW Hα), ew_espels_halpha, for 235 million
+stars is provided in the catalogue. For stars having teff_gspphot
+≤ 5000 K, a correction was applied to mitigate the impact of
+blends with spectral lines and molecular bands present in the
+spectra of cooler stars as follows
+ew_espels_halpha =
+{pEWHα Teﬀ > 5 000 K
+pEWHα− pEWHαmodel Teﬀ ≤ 5 000 K
+(1)
+where pEWHαmodel is the pEW Hα value as measured on the
+simulated/synthetic spectrum that best corresponds to the as-
+trophysical parameters provided by GSP-Phot. The value of
+the correction is provided by ew_espels_halpha_model. When
+the correction was applied, the value of the Hα quality ﬂag,
+ew_espels_halpha_flag, was set to one, if not it was set to zero.
+We show in Fig. 18 the temperature distribution of the pseudo-
+equivalent width (pEW). As expected, when the model estimate
+is subtracted for the cooler stars (middle panel), the Hα pEW
+peaks in absorption (i.e. positive values) at temperatures between
+8000 and 9000 K. When the model estimate is also applied for
+the hotter Teﬀ (right panel), the negative estimates are expected
+to belong to emission-line stars.
+6.3.4. ESP-HS
+ESP-HS determines the astrophysical parameters Teﬀ
+(teff_esphs) and log g (logg_esphs) of ∼2 million stars
+hotter than 7500 K according to the spectral type tag provided
+by ESP-ELS (spectraltype_esphs). These results are found
+in the astrophysical_parameters table. The module assumes
+a solar chemical composition, and therefore no corresponding
+metallicity value is saved in the catalogue. The parameters are
+derived by ﬁtting the BP/RP spectra and, when available, the
+RVS spectra, see Fig. 3 lower panels. If RVS data are used,
+Article number, page 18 of 35
+
+--- Page 19 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Fig. 16. Total galactic extinction of the Chamaeleon region from the total_galactic_extinction_map_opt, showing the extinction at the
+optimal HEALPix level (between 6 and 9).
+Fig. 17. Histogram showing the number of sources for each chemical species with abundances or equivalent widths in Gaia DR3 produced by the
+GSP-Spec Matisse-Gauguin method, in logarithmic scale. [α/Fe] is derived at the same time as the atmospheric parameters (Teﬀ, log g, [M/H])
+and is available for ∼5 million sources. A quality ﬂag flags_gspspec is provided for the best use of the elemental abundances.
+ESP-HS also estimates a line broadening term (i.e. aimed to
+take into account the broadening mechanisms not included
+when preparing the simulated/synthetic spectra) by assuming
+that it is only due to the axial rotation of the star (v sin i). Note
+that an attempt to measure it can only be made on the RVS
+data, when the instrumental broadening does not dominate.
+Therefore, a value of v sin i (vsini_esphs) is provided along
+with the spectroscopic parameters for the brighter targets
+(where RVS spectra was available for processing). The mode
+adopted to process the data is stored in the ﬁrst digit reading
+from the left of the ESP-HS ﬂag flags_esphs. Its value is 0
+for BP/RP+RVS processing and 1 for BP/RP-only processing.
+We show in Fig. 19 the Kiel diagram obtained in both modes.
+In the fainter magnitude regime (i.e. BP/RP-only mode), the
+overdensity perpendicular to the main sequence is mainly due
+to hot horizontal branch stars as was conﬁrmed by a systematic
+query in the Simbad database (Wenger et al. 2000).
+6.3.5. ESP-UCD
+ESP-UCD provides Teﬀ estimates, teff_espucd, and uncertain-
+ties for ultracool dwarfs (UCDs) for ∼ 94 000 sources in the
+astrophysical_parameters table. An input target list was pro-
+vided in order to process UCDs, see Sect. 5.1, and these sources
+were selected according to the following criteria: ϖ > 1.7 mas,
+G − GRP > 1.0 mag, q33 > 60, q50 > 71, and q67 > 83, where
+q33, q50 and q67 represent the pixel indices at which the 33.33,
+50 and 66.67 percentiles of the total ﬂux in the RP spectrum are
+attained. These criteria were deﬁned using the Gaia Ultra Cool
+Dwarf Sample and include a safety margin to go as far as M6.
+In order for the source to appear in the catalogue, we required
+a Teﬀ estimate in the 500 K to 2700 K range, rp_n_transits
+≥ 15 and log10(σϖ) ≥−0.8 + 1.3 log10(ϖ), where ϖ is the par-
+allax. We also imposed criteria on the RP ﬂux and distance be-
+tween the source RP spectrum and its nearest training set tem-
+plate in order to retain the source in the DR3 catalogue18. Be-
+cause the Teﬀ is based on a regression module trained with em-
+pirical data, it should be noted by the user that results may be
+18 These criteria are the following: the normalized RP spectrum me-
+dian curvature τ < 2.0 × 10−5 (see Section 11.3.10 of the online doc-
+umentation for deﬁnition of τ), log10(dTS ) < −2.05 where dTS is the
+distance to the template, the sum of negative normalised RP spectrum
+ﬂuxes ≤−0.1, and the reddest ﬂux corresponding to the 120-th pixel of
+the (normalized) RP spectrum is less than 0.015.
+Article number, page 19 of 35
+
+--- Page 20 ---
+A&A proofs: manuscript no. apsis1
+Fig. 18. Distribution of the Hα pseudo-equivalent width (pEW) obtained by ESP-ELS for 135 258 targets chosen in order to homogeneously cover
+the temperature domain as a function of the eﬀective temperature derived by GSP-Phot and ESP-HS (Teﬀ > 7500 K only for the latter). Left panel:
+We report the value obtained before the removal of the model estimate. Middle panel: We show the result saved in ew_espels_halpha (the model
+value is removed for sources with Teﬀ ≤ 5000 K). Right panel: We show the result obtained when the model value (ew_espels_halpha_model)
+is also removed for stars hotter than 5000 K.
+Fig. 19. Kiel diagram of ESP-HS results obtained in BP/RP+RVS (left panel) and BP/RP-only (right panel) processing modes. Left panel: The
+evolutionary tracks of Georgy et al. (2013) for solar metallicity, and ω ωc = 0.8 (rotation at 80% of its critical velocity) are shown in blue. The initial mass in solar masses is indicated at the start of each track. Right panel: The region occupied by hot horizontal branch (HB) stars is delimited by
+the expected zero age (ZAHB) and terminal age (TAHB) HB lines. ZAHB and TAHB boundaries are taken from Dorman et al. (1993).
+biased for sources with metallicity and gravity departing sig-
+niﬁcantly from the training sample values (solar metallicity and
+5.0 ≲ log g ≲ 5.5).
+The ﬁnal catalogue of Gaia UCDs contains a total of 94 158
+sources in three quality categories, flags_espucd = 0 (best), 1,
+2 (see Section 11.3.10 of the online documentation for a more
+detailed deﬁnition). In Fig. 20 we show the distribution of Teﬀ
+for each of the quality levels across the full Teﬀ range of ultra-
+cool dwarfs. The inset shows the distribution of these sources in
+magnitude–parallax space, colour-coded by teff_espucd.
+6.3.6. ESP-CS
+In Gaia DR3, ESP-CS estimates a stellar activ-
+ity index activityindex_espcs and its uncertainties
+activityindex_espcs_uncertainty, in nm units, from the
+calcium infrared triplet (Ca ii IRT, at 849.8, 854.2, and
+866.2 nm) in the RVS spectra, see . These parameters and a
+further parameter, activityindex_espcs_input are found in
+the astrophysical_parameters table for ∼2 million sources.
+The latter parameter indicates whether the source APs used
+in deﬁning the purely photospheric spectrum to which the
+Article number, page 20 of 35
+
+--- Page 21 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Fig. 20. Distribution of the Teﬀ of ultra-cool dwarfs from ESP-UCD
+according to their quality ﬂag (note the log scale), flags_espucd (0
+= 40 633, 1 = 26 795, 2 = 26 730 sources). Inset: Distribution of these
+same sources in G and parallax, colour-coded by Teﬀ.
+Fig. 21. Distribution of diﬀerence in surface gravity (log g1 − log g2
+versus eﬀective temperature ratio Teﬀ,1/Teﬀ,2 of a half million random
+sources with results from MSC. MSC assumes that each source is an
+unresolved binary with the same [M/H], distance, and A0. The peak
+uncertainty in Teﬀ,1/Teﬀ,2 ∼ 0.2 and log g1 − log g2 ∼ 0.7.
+RVS spectrum is compared with are from GSP-Spec "M1" or
+GSP-Phot "M2". During the processing, the default value is to
+use the parameters from GSP-Spec because the activity index is
+derived from the same data as the atmospheric parameters, but
+when they are not available, the ones from GSP-Phot are used.
+ESP-CS has processed stars with G ≲ 15, Teﬀ in the range
+(3000 K, 7000 K), log g in the (3.0, 5.0) range, and [M/H] in the
+(−0.5, 1.0) range. Only results for sources with the RVS spec-
+trum SNR ≥ 20 are found in the archive.
+In Fig. 22 two examples of the ESP-CS analysis are
+shown. One is the case of the chromospherically ac-
+tive star Gaia DR3 4891212046355683328 (HIP 20737), with
+activityindex_espcs ≈ 0.05 nm. From the analysis of ESO-
+FEROS archive spectra, Lanzafame (2022) derive a correspond-
+ing activity index R′ HK = −3.72 (Noyes et al. 1984) from the Ca ii H&K doublet. The second example is the case of the T Tauri star
+Gaia DR3,6243393817024157184 with a mass accretion rate
+log ˙M = −10.51 M⊙yr−1 (Manara et al. 2020).
+The ESP-CS activity index is given as an enhancement factor
+in the core of Ca ii IRT lines with respect to a synthetic template
+representing the spectrum of an inactive star with the same Teﬀ,
+log g, and [M/H], see Lanzafame (2022) for details. Despite the
+fact that the method ensures that the photospheric contribution
+is removed from the activity index parameter, in principle, be-
+cause of the contrast eﬀect with the underlying continuum, the
+index derived gives a relative measure of the stellar activity at a
+given Teﬀ. In practice, it can be used to compare stars with sim-
+ilar Teﬀ or same spectral type, but it is unsuitable for comparing
+stars with very diﬀerent Teﬀ or spectral type. Lanzafame (2022)
+provides a method to derive an index R′ IRT from the ESP-CS ac- tivity index and Teﬀ, which is analogous to the R′ HK and largely independent from the contrast eﬀect.
+In general, a value of the activity index around 0.03 – 0.05
+separates the regimes in which the chromospheric activity or
+mass accretion dominate. The separation in terms of R′ IRT is dis- cussed in Lanzafame (2022).
+6.3.7. MSC
+MSC assumes that the BP/RP spectrum is a composition of two
+unresolved components of a binary system, and it estimates Teﬀ,
+teff_msc1 and teff_msc2, and log g, logg_msc1 and logg_msc2,
+for the two components for 349 million sources, with upper and
+lower conﬁdence intervals. It assumes a solar metallicity prior
+and estimates one unique metallicity for each source mh_msc.
+These parameters are inferred at the same time as A0 and dis-
+tance, see Sect. 6.2.2 In Fig. 21 we show the distribution of the
+temperature ratio and log g diﬀerences of the individual com-
+ponents according to the MSC assumption of an unresolved bi-
+nary. The grey dashed lines indicate where two sources are of
+equal mass i.e. same Teﬀ and log g. Results from MSC are in
+Gaia DR3 if G < 18.25. However, a user will need to construct
+a binary sample using external literature sources, or other indi-
+cators of binarity, such as classprob_dsc_combmod_binary
+or the other tables in the archive indicating binarity, see Arenou
+(2022).
+6.4. Stellar evolutionary parameters
+By stellar evolutionary parameters we imply the following: mass
+M19, luminosity L, absolute magnitude MG, radius R, radial ve-
+locity20 correction for the stellar gravitational redshift, rvGR, the
+age of a star τ, and the evolutionary stage (evolstage). The pa-
+rameters rvGR and age are in units of kilometers per second and
+gigayears, respectively. The parameter evolstage is an integer
+from 100 to 1300 indicating the phase the star is in, in the evolu-
+tion sequence, see Hidalgo et al. (2018). Most of these parame-
+19 Mass is technically not an evolution parameter but it is the most im-
+portant physical property responsible for evolution.
+20 The radial_velocity parameter produced by CU6 is found in
+gaia_source. In Gaia DR3 it is not corrected for the gravitational red-
+shift nor the convective shift.
+Article number, page 21 of 35
+
+--- Page 22 ---
+A&A proofs: manuscript no. apsis1
+Fig. 22. Examples of the activity index derived by the ESP-CS module. Top panel: Ca ii IRT RVS spectrum of the chromospherically active star
+Gaia DR3 4891212046355683328 (HIP 20737) with a measured R′ HK = −3.72 from FEROS spectra using the Ca H&K doublet. Bottom panel:
+RVS spectrum for the T Tauri star Gaia DR3 6243393817024157184 with a mass accretion rate log ˙M = −10.51 M⊙yr−1. The same method is
+applied to measure these activity indices for both types of excess ﬂux. Black lines are the observed spectra. Red lines are the purely photospheric
+spectrum template. The orange ﬁlled spectral regions are the area over which the integral of the excess ﬂux is evaluated to produce the activity
+index.
+Article number, page 22 of 35
+
+--- Page 23 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Fig. 23. Comparison of the mass derived from GSP-Phot using log g
+and R, Mlog g,phot, and mass_flame for stars of diﬀerent metallicities.
+The histograms are normalised for visual purposes and the relative num-
+ber of stars in each sample is indicated in the label.
+ters are derived by FLAME but GSP-Phot also derives MG and R.
+These parameters show good agreement between the two mod-
+ules in most parameter ranges, see Paper II (Fouesneau 2022)
+and Sect. 11.4.5 of the online documentation for these compar-
+isons.
+6.4.1. FLAME
+FLAME produces all of the evolutionary parameters except for
+MG, although this can be derived directly using L and BCG.
+Two separate results are provided in the archive: the ﬁrst in the
+astrophysical_parameters table is based on the "best" library
+from GSP-Phot for ∼280 million sources. A second set of results
+are based on the Matisse-Gauguin GSP-Spec parameters for ap-
+proximately 5 million sources, and these are found in the supple-
+mentary table astrophysical_parameters_supp. Not only are
+the data found in separate tables, but the ﬁeld names are also
+distinguishable with the latter containing spec e.g. mass_flame
+and mass_flame_spec.
+The values of M, R, L, rvGR, and age are accompanied by
+an upper and lower conﬁdence level encompassing a conﬁdence
+interval of 68% e.g. mass_flame_upper. To derive L a bolo-
+metric correction for the G band is needed, see Sect. 4.3, and
+this is provided as an auxiliary parameter bc_flame(_spec)21.
+An estimate of the distance is also needed: for the results in
+the astrophysical_parameters table either the parallax or
+distance_gspphot is used. This processing information is pro-
+vided as the second character of flags_flame where ’0’ implies
+the use of the parallax, ’1’ is the use of distance_gspphot,
+while ’2’ is also parallax but where convergence issues with
+distance_gspphot have been reported, see the online documen-
+tation for details.
+A solar metallicity-prior was assumed for deriving M, age
+and evolstage, due to known but unquantiﬁed issues with [M/H]
+at the time of operations, see Sect. 8. This assumption does have
+an impact on the results for non-solar metallicity stars, in par-
+ticular for the age, where metal-poor/metal-rich stars will have a
+biased age towards younger/older ages, see Creevey & Lebreton
+(2022) for further discussion. One should therefore be cautious
+when using the age value outside of the –0.5 < [M/H] < +0.5
+regime.
+As we can derive a mass using logg_gspphot and
+radius_gspphot we can investigate the impact of the solar-
+metallicity assumption on the masses by comparing these to
+21 A tool has been provided to calculate this, see https://gitlab.
+oca.eu/ordenovic/gaiadr3_bcg
+mass_flame. In Fig. 23 we show the diﬀerences in the two mass
+determinations, normalised by their joint uncertainties, for solar-
+metallicity stars (grey), and then for non-solar metallicity stars
+(blue, green, red). The histogram is normalised for visual pur-
+poses and the percentage of stars in each histogram out of the to-
+tal is indicated on the label. One can see that for low-metallicity
+stars (< −2.0), the mass from GSP-Phot diﬀers by typically 2σ
+or more from FLAME. One may prefer to use such an estimate
+of mass for the roughly 2% of lower-metallicity stars.
+Determining the masses and ages of giants is a delicate task
+compared to the less evolved stars, and our validation showed
+that the masses should be used with caution for evolved stars.
+We have therefore added quality information in flags_flame and
+flags_flame_spec which takes a value of ’1’ as the ﬁrst charac-
+ter to indicate that the star is a giant with a published mass (and
+usually an age) and that these corresponding parameters should
+be used with caution. Additional validation showed that results
+for giants with M > 2 M⊙ are mis-classiﬁed and should not be
+used.
+HR diagrams are shown in Fig. 24 using a random subset of 2
+million sources from Gaia DR3: the top panel shows lum_flame
+versus teff_gspphot colour-coded by evolstage_flame while
+the bottom panel shows lum_flame_spec versus teff_gspspec
+colour-coded by age_flame_spec.
+6.4.2. GSP-Phot
+Given GSP-Phot’s use of isochrones in a forward model context,
+see Sect. 6.2.1, GSP-Phot also provides estimates of absolute
+magnitude MG and radius R, mg_gspphot and radius_gspphot,
+and upper and lower conﬁdence levels. These parameters are
+found in the astrophysical_parameters table for 470 million
+sources, and the results for the individual libraries are found
+in the astrophysical_parameters_supp table. From these GSP-
+Phot results, the user could also compute GSP-Phot estimates of
+the (bolometric) luminosity,
+L
+L⊙
+=
+( R
+R⊙
+)2 ( Teﬀ
+5772K
+)4
+. (2)
+While GSP-Phot does not directly provide absolute magnitudes
+in the BP or RP bands, GSP-Phot does estimate the distance and
+extinctions ABP and ARP. Therefore, the user can compute ab-
+solute magnitudes MXP using the observed apparent magnitudes
+GXP via
+MXP = GXP − AXP − 5 log10 d + 5 , (3)
+where XP stands for BP or RP, and d is the distance in parsec.
+Given those, the user can then compute bolometric corrections
+in those bands via
+BCXP = 4.74 − 2.5 log10(L/L⊙) − MXP . (4)
+Uncertainties on those additional quantities can be obtained from
+the GSP-Phot MCMC samples (see Appendix B) by processing
+all samples through those equations and then computing, e.g.,
+their median values and quantiles.
+6.5. Extragalactic redshifts
+The redshifts of extragalactic objects are produced by
+two modules, QSOC and UGC, which analyse BP/RP
+spectra of quasars and galaxies, respectively. The selec-
+tion of the processed sources uses the Combmod class
+Article number, page 23 of 35
+
+--- Page 24 ---
+A&A proofs: manuscript no. apsis1
+Fig. 24. HR diagrams colour-coded by FLAME parameters. Note that
+the colour-scale is linear and not a density plot. Top: lum_flame ver-
+sus teff_gspphot colour-coded by evolstage_flame for stars with
+relative parallax errors better than 10%. We have applied the rec-
+ommended FLAME ﬁlter for giants. Lower: lum_flame_spec ver-
+sus teff_gspspec colour-coded by age_flame_spec for stars with
+flags_gspspec like ’0000000000000%’. In the background the
+red clump can be seen in grey. These have no age values associated
+with them. Even though we have made selections on quality on certain
+parameters, there are still some artefacts that can be seen, such as the
+high-luminosity, low Teﬀ giants in the upper panel colour-coded by yel-
+low, or the high-luminosity low mass main sequence stars in the lower
+panel. These artefacts can be removed by ﬁltering on luminosity un-
+certainty, or requiring that the Teﬀ from both GSP-Spec and GSP-Phot
+agree to e.g. 300 K, or ﬁltering on spectra SNR.
+probabilities of DSC, classprob_dsc_combmod_quasar and
+classprob_dsc_combmod_galaxy. The CU8 extragalactic param-
+eters are found in the qso_candidates and galaxy_candidates
+tables. More details on the quality and processing of these pa-
+rameters are given in the accompanying Paper III (Delchambre
+2022).
+Fig. 25. Galactic sky distribution of the fraction of QSOC predictions
+that do not raise warning ﬂags (i.e. flags_qsoc= 0), even if they are
+based on BP/RP spectra of lower quality (i.e. ﬂag Z_BAD_SPEC= 16
+can be set). Fractions are computed within radii of 1◦ over the whole
+celestial sphere.
+6.5.1. QSOC
+QSOC predicts quasar redshifts redshift_qsoc and as-
+sociated conﬁdence levels redshift_qsoc_lower and
+redshift_qsoc_upper in the range 0.0826 < z < 6.1295.
+Intentionally, the module chose to be complete and produced
+results on 6.4 million sources, which is three times the expected
+number of quasars that Gaia should theoretically observe. Al-
+though this choice may seem questionable, it gives the ﬁnal user
+a much higher chance of ﬁnding the redshift of the sources they
+are interested in, at the expense of having many contaminating
+stars amongst these predictions (see however Bailer-Jones 2022,
+their Section 8 for the selection of purer samples).
+In order to help discriminating valuable redshift predic-
+tions from those where potential processing issues may arise,
+we deﬁned two quality measurements: ccfratio_qsoc and
+zscore_qsoc. The ccfratio_qsoc ﬁeld is associated with the χ2
+resulting from the ﬁt of the BP/RP spectra to the templates at the
+predicted redshift. Predictions whose redshift is associated with
+a minimal χ2 (compared to the χ2 resulting from alternative red-
+shifts) have ccfratio_qsoc = 1 and less than one otherwise. The
+zscore_qsoc ﬁeld is associated with the successful modelling of
+common quasar emission lines. We have that zscore_qsoc = 1 if
+all covered quasar emission lines appear in the spectrum whereas
+the miss of a single emission line often leads to very low values
+of zscore_qsoc. These quality measurements are summarised in
+the flags_qsoc ﬁeld where boolean ﬂags are set that principally
+depend on the values of the ccfratio_qsoc and zscore_qsoc
+ﬁelds.
+To illustrate the potential ﬁltering that can be done using
+flags_qsoc, in Fig. 25 we show the sky distribution of the frac-
+tion of QSOC predictions for which all ﬂags other than the
+Z_BAD_SPEC22 ﬂag are set to zero. These correspond to sources
+where no processing error occurs, even though some predictions
+are based on spectra of lower quality (i.e. predictions with either
+flags_qsoc = 0 or flags_qsoc = 16). We can clearly see that
+high stellar density regions (Galactic plane, Magellanic Clouds,
+globular clusters and nearby galaxies) usually have a lower frac-
+tion of predictions with flags_qsoc = {0, 16}. Imprints of the
+scanning law are also seen. These arise from the higher or lower
+number of spectral transits that leads to a higher or lower SNR
+22 The Z_BAD_SPEC ﬂag is raised for sources of lower quality, and rely
+on a combination of the source G magnitude and number of BP/RP
+spectral transits.
+Article number, page 24 of 35
+
+--- Page 25 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Fig. 26. Magnitude-magnitude diagrams for the 1.4 million galaxies for
+which redshifts are provided by UGC. Each panel shows the density
+distribution of a diﬀerent redshift range in a diﬀerent colour, while the
+distribution in grey shows the whole sample.
+of the spectra and hence more or less conﬁdent predictions by
+QSOC.
+6.5.2. UGC
+The UGC module provides galaxy redshift parameters
+redshift_ugc, with 0.0 ≤ z ≤ 0.6, and associated uncertainties
+redshift_ugc_lower and redshift_ugc_upper, for 1, 367, 153
+sources in the galaxy_candidates table. Note that these uncer-
+tainties are computed from the standard deviation of the SVM
+predictions of sources with known redshift and should accord-
+ingly not be considered as per-source conﬁdence intervals but
+rather as a measure of the SVM performance.
+As the sources in UGC may have a relatively low probability
+to be galaxies (our selection is classprob_dsc_combmod_galaxy
+> 0.25), we expect a number of misclassiﬁed quasars to contam-
+inate the redshift_ugc results. Potentially, about 1% of these
+are true quasars with redshifts z > 0.6. It is also expected that
+some true high-redshift galaxies are erroneously processed by
+UGC, however their number is estimated to be negligibly small.
+Their predicted redshifts would therefore be underestimated by
+UGC. Estimated redshifts below 0.02 or larger than 0.40 are not
+well constrained, and there is a suspicious peak of sources in a
+very narrow bin at 0.0707 < z < 0.0709 (for details see Sec-
+tion 11.3.13 of the online documentation). In Fig. 26 we show
+GRP versus GBP diagrams illustrating the magnitude ranges for
+which we ﬁnd galaxies with speciﬁc redshifts. Higher-redshift
+galaxies (z ∼ 0.6) are only found at the very faint end, as ex-
+pected.
+6.6. Outlier analysis
+The results produced by OA can be helpful to perform an exten-
+sive analysis of those sources that were assigned a lower classi-
+ﬁcation probability by DSC. Such sources are usually faint stars
+or extragalactic objects, which can be studied through the pa-
+rameters generated by OA, but they also contain known objects
+such as white dwarfs and brown dwarfs. The sources classiﬁed
+as outliers are given in the astrophysical_parameters table, as
+explained in Sect. 6.1.2. Two multi-dimensional tables are also
+available to further interpret these data.
+The oa_neuron_information table is a self-organising map
+(SOM) arranged in a rectangular lattice composed of 900 neu-
+rons, where each neuron groups similar objects that are de-
+scribed by means of diﬀerent statistical parameters. In order to
+assess the quality of the clustering, diﬀerent indices are available
+in this same table, so that high quality or low quality neurons can
+be identiﬁed and ﬁltered as required by the user to perform their
+own analysis or to isolate speciﬁc types or groups of objects. To
+ease such an analysis, an indication of the astronomical type of
+the sources is also provided for the best quality neurons. The
+SOM is shown in Fig. 12 and the coloured neurons are the best
+quality ones with class labels.
+Each neuron is associated with a synthetic BP/RP spectrum,
+the so-called prototype, which is representative of the spectra of
+the sources that are assigned to a certain neuron. In addition, for
+those neurons where a class label is provided, the BP/RP spec-
+trum of the template is found in the oa_neuron_xp_spectra ta-
+ble. Further information is provided in the accompanying Paper
+III (Delchambre 2022).
+6.7. Auxiliary data products
+The auxiliary data products comprise quality metrics, conver-
+gence indicators, ﬂags, the name of the best library for the GSP-
+Phot results, and the bolometric correction. Most of these auxil-
+iary data products have been described in one of the above sub-
+sections. These are also listed towards the bottom of Table 5.
+7. Validation of results
+The aim of this paper is to explain the production of and overall
+content of the astrophysical parameters from CU8 in Gaia DR3.
+The accompanying Papers II and III focus on the validation and
+quality of the results for stellar-based APs (Fouesneau 2022) and
+the non-stellar content and source classiﬁcation (Delchambre
+2022). Additional validation results are also given in the ded-
+icated online documentation chapter. Validation on GSP-Phot,
+GSP-Spec, and ESP-CS-speciﬁc products are also found in their
+dedicated papers (Andrae 2022; Lanzafame 2022; Recio-Blanco
+2022b). Here we brieﬂy describe our validation procedures.
+The validation of the CU8 data products included several
+steps. At a ﬁrst level, many Apsis test runs were performed
+prior to receiving the upstream data during the DR3 develop-
+ment stage (2018 – 2020). This repeated validation was done
+on a module-by-module basis for a limited number of mostly
+random sources (10 million). The teams compiled many vali-
+dation tests to ensure that the software performed as intended.
+Such tests comprise checking the astrophysical content of the
+data, e.g. HR diagrams such as Fig. 24, which helped to point
+out weaknesses in the codes in certain parameter spaces. Com-
+parisons with external data allowed the teams to check whether
+their results are consistent with what is already known in the lit-
+erature. It is important to point out, however, that Apsis does not
+Article number, page 25 of 35
+
+--- Page 26 ---
+A&A proofs: manuscript no. apsis1
+do any calibration of its APs to mimic external catalogues. The
+external catalogues were merely used as a consistency check.
+Once the ﬁnal input data had been received (six months before
+operations), further test runs were performed to reﬁne the codes
+and to adapt parameter settings to the ﬁnal data.
+A higher level of validation was performed using a validation
+database hosted at the ESAC operations center in Madrid. This
+allowed the CU8 team to perform many cross-checks between
+the individual parameters, e.g. Fig. 14, and provided important
+feedback for necessary modiﬁcations to the code before the full
+operations sequence. It also allowed a statistical check on the
+full dataset, which then allowed the post-processing codes to be
+prepared for ﬁltering results and setting archive ﬂags.
+A third level of validation was then performed by the Co-
+ordination Unit 9 (CU9) archive team once the operational data
+had been delivered. In essence they were the ﬁrst users of the
+data, and had an external view of the full results in the archive
+just as a user would, see Babusiaux et al. (2022). Once the CU8
+results were ﬁnal, the validation by CU9 only allowed us to per-
+form minor updates on parameters through post-processing, e.g.
+removing results for some sources or removing ﬁelds from the
+Gaia archive. There are, nonetheless, some issues that are now
+known that could not be corrected, and these along with some
+caveats are summarised in the next section.
+8. Caveats and known issues
+There are several caveats that the user should be aware of before
+using the data. Additionally, a number of issues have been found
+following extensive validation. We list both caveats and the main
+issues known to us at the time of writing, starting with general
+comments on variability and crowding, followed by a discussion
+on a module-by-module basis. The user should consider these
+issues when using the APs in Gaia DR3.
+Variability: Apsis processes the mean BP/RP and RVS spectra,
+astrometry, and mean magnitudes provided by upstream process-
+ing systems. Therefore, we advise users to consider the variabil-
+ity of their source before deciding whether the APs from Apsis
+are adapted to their speciﬁc science case. As a concrete exam-
+ple, RR Lyrae stars have large amplitude variability, and a mean
+spectrum for these stars will not necessarily represent the mean
+state of such a star. Additionally, as these spectra vary signiﬁ-
+cantly, the concept of a Teﬀ from one mean spectrum does not
+make astrophysical sense, see e.g. Clementini et al. (2022).
+Crowding: Crowding is a major limitation in dense regions such
+as stellar clusters. As an example, Fig. 27 shows that CU8 results
+diﬀer signiﬁcantly between the dense core and the outer regions
+of the globular cluster Omega Centauri (Calamida et al. 2020).
+For low-resolution BP/RP spectra, the allocated CCD window
+is 3.5 arcsec × 2.1 arcsec (Carrasco et al. 2021), i.e. theoreti-
+cally ∼1.76 million windows would ﬁt into one square degree.
+In practice though, windows on a source over a range of obser-
+vation epochs will have quasi-random orientations on the sky
+and Fig. 27a suggests that CCD windows already start to over-
+lap at ∼600 000 sources per square degree, thereby producing
+blended BP/RP spectra (and photometry, see Fig. 27b) that lead
+to systematically incorrect CU8 results. For RVS spectra, the
+window size is much larger than for BP/RP spectra (74.2 arc-
+sec × 1.8 arcsec prior to June 2015, 75.3 arcsec × 1.8 arcsec
+after June 2015, see Cropper et al. 2018) but RVS spectra are
+deblended (Seabroke & et al. 2022).
+DSC: Performance on white dwarfs and physical binaries is
+poor, and in general the probabilities may not be well calibrated.
+The purity of quasars and galaxies on the full sample is low, but
+this improves (to ∼80%) when excluding low Galactic latitudes
+(|b|< 10◦) and using classlabel_dsc_joint. Note that these
+purities account for the expected dominance of contaminating
+stars in a random sample selected from Gaia.
+GSP-Phot: Distance estimates tend to be underestimated beyond
+2–3 kpc due to a harsh extinction prior. Yet, distances remain
+reliable for high-quality parallax measurements ( ϖ σϖ > 20) even out to 10kpc. Metallicities show an oﬀset of about –0.2 dex com-
+pared to external literature sources with [M/H] > −1 dex, and
+additional systematics exist below –1.0 dex. We recommend cor-
+recting these metallicities using the empirical correction that has
+been made available to the community, see Appendix. E. Also,
+the uncertainties are known to be underestimated. This is most
+probably due to ignoring the oﬀ-diagonal elements of the co-
+variance matrix23. Another possible explanation could be in the
+mismatches between model SEDs and observed BP/RP spectra
+(see Fig. 1 in Andrae 2022). This is the subject of ongoing inves-
+tigations. Comparisons with external data show median absolute
+diﬀerences on the order of 120 K for FGK-type stars, 340 K for
+A stars and 1600 K for B stars, see Table 11.19 in the online
+documentation.
+GSP-Spec: Quality ﬂags with up to 41 characters have been
+provided for the best use of the data; users are strongly encour-
+aged to use these for selecting best sample stars. In the case
+of Matisse-Gauguin (astrophysical_parameters table), the pa-
+rameters log g and [M/H] show some biases with respect to
+the literature, and these depend on log g. Recio-Blanco (2022b)
+have proposed a log g and [M/H]-calibration procedure, to be
+applied only if the user-speciﬁc science case requires it. ANN re-
+sults (astrophysical_parameters_supp) also show biases with
+respect to the literature, as discussed in Recio-Blanco.
+MSC uses a solar-metallicity prior for deriving Teﬀ and log g
+of binary components, and log g values are in general over-
+estimated with respect to external catalogues. Additionally, as
+MSC treats all stars as binaries, one would need an exter-
+nal catalogue to identify a reliable set of binary stars. We
+also note that the value reported as the parameter in the
+astrophysical_parameters table is the median value of the last
+100 values available in the mcmc_samples_msc table, while the
+16th and 84th percentiles come from the full MCMC chain from
+the processing.
+FLAME uses a solar-metallicity prior for deriving masses, ages,
+and evolutionary stage, therefore for stars with known metal-
+licities < −0.5 the age should be used with caution. The un-
+certainties in the FLAME masses and ages are also underesti-
+mated, mainly due to the underestimated uncertainties in Teﬀ.
+For the use of the masses of giants i.e. with the ﬁrst digit of
+flags_flame(_spec) = 1, the published results should only be
+used within the range 1–2 M⊙ (approximately 14 million of 27
+million sources).
+23 Ignoring the covariance matrix could also lead to overestimated un-
+certainties, but tests with GSP-Phot have shown that the eﬀects are pri-
+marily to underestimate them.
+Article number, page 26 of 35
+
+--- Page 27 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Fig. 27. Crowding eﬀects in the globular cluster Omega Centauri. Black contours are identical in all panels and indicate source density dropping
+by factors of 2. Panel a: source density. Panel b: excess factor in photometric ﬂux. Panel c: galaxy class probability from DSC-Combmod. Panel
+d: extinction estimate A0 from GSP-Phot. Panel e: metallicity estimate from GSP-Phot. Panel f: age estimate from FLAME.
+ESP-HS uses a solar-metallicity prior to derive spectroscopic
+parameters of hot stars. The validity of this assumption should
+be considered in the context of the user-speciﬁc science case.
+ESP-UCD uses empirical training data for the prediction of
+Teﬀ, so sources deviating signiﬁcantly from the median metal-
+licities or gravities of the training set, solar metallicities and
+log g ≈ 5 − 5.5, may have biased estimates of Teﬀ. Also, the list
+of UCD candidates in the quality class 2 contains some contam-
+inants due to incorrect astrometry. This is visible in the distribu-
+tion of UCD candidates on the celestial sphere as overdensities
+in the Galactic disk plane (see Sect. 11.3.10 of the online docu-
+mentation). Finally, comparisons with eﬀective temperatures of
+limited samples in the literature show a systematic diﬀerence in
+the sense that ESP-UCD estimates are ∼ 65 K lower than the lit-
+erature values for the hot end of the sample (Teﬀ > 2300 K; see
+Creevey 2022).
+QSOC aims for completeness, not purity, and accordingly pro-
+cessed a large fraction of stars. The prediction of the redshifts
+of 0.9 < z < 1.3 quasars are complicated by the sole detectable
+presence of the Mg ii emission lines in the BP/RP spectra over
+this redshift range. QSOC is designed to process Type-I/core-
+dominated quasars with broad emission lines in the optical and
+accordingly yields only poor predictions on galaxies, type-II
+AGN, and BL Lacertae/Blazar objects. Use of the ﬂags is also
+encouraged.
+UGC: Some contamination by high redshift galaxies and high
+redshift quasars is expected in the sample. There is also a suspi-
+cious peak of sources in the 0.0707 < z < 0.0709 range.
+TGE: While the TGE extinction maps show excellent agreement
+with comparable extinction maps, there is a small bias at very
+small extinctions (A0 < 0.1 mag), and possibly at large extinc-
+tions (A0 > 4 mag). It is not advisable to use the TGE maps at
+very low (|b|< 5◦) Galactic latitudes, see Delchambre (2022) for
+further details.
+9. Conclusions
+Gaia DR3 contains one of the most extensive catalogues of as-
+trophysical parameters to be exploited by the community, and
+it is based on Gaia-only data. It contains valuable information
+on stellar and non-stellar sources, and these parameters appear
+in ten main archive tables. A minor subset of APs also appear
+in gaia_source to simplify querying for a new user of ADQL.
+There are up to 1.6 billion classiﬁcations of objects (star, galaxy,
+...), along with 470 million stellar-based APs and 6 million ex-
+tragalactic redshifts of quasar (6M) and galaxy (2M) candidates,
+along with a self-organising map of outliers, total Galactic ex-
+tinction maps and MCMC samples. All of these were produced
+by the Apsis analysis system (Sect. 3).
+Stellar-based analyses were performed using general meth-
+ods by the Apsis modules GSP-Phot and GSP-Spec which de-
+rived the spectroscopic parameters (Teﬀ, log g, ...) using the
+BP/RP and RVS spectra, respectively, assuming each source to
+be a single star. The MSC module also analysed the BP/RP
+spectra in a general way but assumed the BP/RP spectrum
+of each source to be a composition of two unresolved com-
+ponents of a physical binary. The FLAME module derived
+evolutionary parameters (R, M, ...) using the spectroscopic
+parameters from GSP-Phot and GSP-Spec together with dis-
+tance measures and photometry. Furthermore, specialised mod-
+ules produced results focussing on speciﬁc types of stars:
+ESP-CS, ESP-HS, ESP-UCD, and ESP-ELS analysed cool
+active stars, hot stars, ultra cool dwarfs, and emission-line
+Article number, page 27 of 35
+
+--- Page 28 ---
+A&A proofs: manuscript no. apsis1
+stars, respectively to provide class probabilities and labels of
+emission-line stars, activity index, Teﬀ, v sin i, H-α equivalent
+widths, and spectral types. All of the parameters are found in
+the main astrophysical_parameters table, with supplemen-
+tary results from GSP-Phot, GSP-Spec, and FLAME in the
+astrophysical_parameters_supp table. Samples of the MCMC
+chains are also available for GSP-Phot and MSC, see Ap-
+pendix B.
+Redshifts of galaxies and quasars are available in
+the qso_candidates and galaxy_candidates tables. Two-
+dimensional total Galactic extinction maps are provided, which
+are based on the extinction tracers provided by GSP-Phot, at
+four diﬀerent HEALPix levels and an optimal one. The re-
+sults of an unsupervised analysis of outliers are found in the
+oa_neuron_information and oa_neuron_xp_spectra tables.
+As with any extensive catalogue analysing all sources in a
+homogenous way, there are both high quality as well as low qual-
+ity results. Caveats and known issues with the catalogue are sum-
+marised in Sect. 8. Further information on the quality, validation
+and use of the data is provided in the accompanying Papers II and
+III which target the stellar parameters and the non-stellar content,
+respectively (Fouesneau 2022; Delchambre 2022). More techni-
+cal details are available in the online documentation. Dedicated
+papers focusing on speciﬁc Apsis modules are also available,
+for GSP-Phot (Andrae 2022), GSP-Spec (Recio-Blanco 2022b),
+ESP-CS (Lanzafame 2022) and QSOC (Delchambre 2018). In
+addition to these data, several tools are made available to the
+community to aid their exploitation, see Appendix E.
+Examples of the use and performance of the astrophys-
+ical parameters are shown in several papers accompanying
+Gaia DR3. Bailer-Jones (2022) explores the extra-galactic con-
+tent of Gaia, by combining results from Apsis with other Gaia
+results. Drimmel (2022) exploits the Apsis results along with
+kinematics and known variable sources to map the spiral arms
+of the Milky Way. Creevey (2022) focusses on several regions
+of the HR diagram to provide golden samples of APs, includ-
+ing a focus on Carbon stars and solar-analogues. Recio-Blanco
+(2022a) illustrates the chemo-dynamical analysis of disc and
+halo populations using the chemical analysis from Apsis, and
+Schultheis (2022) traces the spatial structure of the Galactic in-
+terstellar medium using the λ862 nm DIB.
+Gaia DR4 (2025) will be based on the analysis of 66 months
+of Gaia data which is almost twice as long as the data in the
+current data release. This fact along with the application of im-
+proved data processing methods will ensure a signiﬁcant im-
+provement in the quality of the astrometric, photometric and
+spectroscopic data. This, in turn, will impact the quality of the
+astrophysical parameters with improved control of sources of
+systematic errors, to deliver an even more extensive catalogue
+of Gaia-based astrophysical parameters to the community.
+Acknowledgements. We thank the referee for their careful reading of the paper
+and for providing constructive feedback. This work presents results from the
+European Space Agency (ESA) space mission Gaia. Gaia data are processed
+by the Gaia Data Processing and Analysis Consortium (DPAC). Funding for
+the DPAC is provided by national institutions, in particular the institutions
+participating in the Gaia MultiLateral Agreement (MLA). The Gaia mission
+website is https://www.cosmos.esa.int/gaia. The Gaia archive website
+is https://archives.esac.esa.int/gaia. Acknowledgments from the
+ﬁnancial institutions are in Appendix F. We thank our DPAC colleague Hector
+Canovas for providing Python routines to download spectra and MCMC
+samples. The data analysis made use of Vaex (Breddels & Veljanoski 2018),
+TOPCAT (Taylor 2005), and R (R Core Team 2013).
+References
+Abia, C., de Laverny, P., Cristallo, S., Kordopatis, G., & Straniero, O. 2020,
+A&A, 633, A135
+Aguado, D. S., Ahumada, R., Almeida, A., et al. 2019, ApJS, 240, 23
+Ahumada, R., Prieto, C. A., Almeida, A., et al. 2020, ApJS, 249, 3
+Allard, F., Homeier, D., & Freytag, B. 2013, Mem. Soc. Astron. Italiana, 84,
+1053
+Altavilla, G., Marinoni, S., Pancino, E., et al. 2015, Astronomische Nachrichten,
+336, 515
+Álvarez, M. A., Dafonte, C., Manteiga, M., Garabato, D., & Santoveña, R. 2021,
+Neural Computing and Applications
+Andrae, R. 2022, A&A in prep.
+Andrae, R., Fouesneau, M., Creevey, O., et al. 2018, A&A, 616, A8
+Arenou, F. 2022, A&A in prep.
+Babusiaux, C., Fabricius, C., & et al. 2022, A&A in prep.
+Bailer-Jones, C. 2022, A&A in prep.
+Bailer-Jones, C. A. L. 2011, MNRAS, 411, 435
+Bailer-Jones, C. A. L. 2021, GAIA-C8-TN-MPIA-CBJ-094, link
+Bailer-Jones, C. A. L., Fouesneau, M., & Andrae, R. 2019, MNRAS, 490, 5615
+Bailer-Jones, C. A. L., Andrae, R., Arcay, B., et al. 2013, A&A, 559, A74
+Blanton, M. R., Bershady, M. A., Abolfathi, B., et al. 2017, AJ, 154, 28
+Breddels, M. A. & Veljanoski, J. 2018, A&A, 618, A13
+Calamida, A., Zocchi, A., Bono, G., et al. 2020, ApJ, 891, 167
+Carrasco, J. M., Weiler, M., Jordi, C., et al. 2021, A&A, 652, A86
+Chang, C.-C. & Lin, C.-J. 2011, ACM Transactions on Intelligent Systems and
+Technology, 2, 27:1, software available at http://www.csie.ntu.edu.tw/
+~cjlin/libsvm
+Chen, Y., Bressan, A., Girardi, L., et al. 2015, MNRAS, 452, 1068
+Clementini et al. 2022, A&A in prep.
+Coifman, R. R. & Lafon, S. 2006, Applied and Computational Harmonic Anal-
+ysis, 21, 5, special Issue: Diﬀusion Maps and Wavelets
+Contursi, G., de Laverny, P., Recio-Blanco, A., & Palicio, P. A. 2021, A&A, 654,
+A130
+Cortes, C. & Vapnik, V. 1995, Machine Learning, 20, 273
+Creevey, O. 2022, A&A in prep.
+Creevey, O. L. & Lebreton, Y. 2022, Gaia Data Processing and Analysis Consor-
+tium (DPAC) technical note GAIA-C8-TN-OCA-OLC-035, http://www.
+cosmos.esa.int/web/gaia/public-dpac-documents
+Cropper, M., Katz, D., Sartoretti, P., et al. 2018, A&A, 616, A5
+Dafonte, C., Fustes, D., Manteiga, M., et al. 2016, A&A, 594, A68
+De Angeli et al. 2022, A&A in prep.
+Delchambre, L. 2018, MNRAS, 473, 1785
+Delchambre, L. 2022, A&A in prep.
+Dieterich, S. B., Henry, T. J., Jao, W.-C., et al. 2014, AJ, 147, 94
+Dorman, B., Rood, R. T., & O’Connell, R. W. 1993, ApJ, 419, 596
+Drimmel, R. 2022, A&A in prep.
+Ducourant, C. 2022, A&A in prep.
+El-Badry, K. & Rix, H.-W. 2018, MNRAS, 480, 4884
+Fitzpatrick, E. L. 1999, PASP, 111, 63
+Fouesneau, M. 2022, A&A in prep.
+Frémat, Y., Zorec, J., Hubert, A. M., & Floquet, M. 2005, A&A, 440, 305
+Gaia Collaboration, Brown, A., Vallenari, A., et al. 2016, A&A, 595, A2
+Gaia Collaboration, Brown, A. G. A., Vallenari, A., et al. 2018, A&A, 616, A1
+Gaia Collaboration, Brown, A. G. A., Vallenari, A., et al. 2021a, A&A, 650, C3
+Gaia Collaboration, Smart, R. L., Sarro, L. M., et al. 2021b, A&A, 649, A6
+Georgy, C., Ekström, S., Granada, A., et al. 2013, A&A, 553, A24
+Geurts, P., Ernst, D., & Wehenkel, L. 2006, Mach. Learn., 63, 3
+Grevesse, N., Asplund, M., & Sauval, A. J. 2007, Space Sci. Rev., 130, 105
+Gustafsson, B., Edvardsson, B., Eriksson, K., et al. 2008, A&A, 486, 951
+Hastie, T. & Stuetzle, W. 1989, Journal of the American Statistical Association,
+84, 502
+Hidalgo, S. L., Pietrinferni, A., Cassisi, S., et al. 2018, ApJ, 856, 125
+Holtzman, J. A., Shetrone, M., Johnson, J. A., et al. 2015, AJ, 150, 148
+Jönsson, H., Holtzman, J. A., Allende Prieto, C., et al. 2020, AJ, 160, 120
+Kohonen, T. 2001, Self-Organizing Maps, 3rd edn., Springer Series in Informa-
+tion Sciences (Berlin Heidelberg: Springer-Verlag)
+Lanzafame, A. 2022, A&A in prep.
+Lindegren, L., Bastian, U., Biermann, M., et al. 2021, A&A, 649, A4
+Liu, C., Bailer-Jones, C. A. L., Sordo, R., et al. 2012, MNRAS, 426, 2463
+Manara, C. F., Natta, A., Rosotti, G. P., et al. 2020, A&A, 639, A58
+Manteiga, M., Ordóñez, D., Dafonte, C., & Arcay, B. 2010, PASP, 122, 608
+Marigo, P., Girardi, L., Bressan, A., et al. 2017, ApJ, 835, 77
+Marinoni, S., Pancino, E., Altavilla, G., et al. 2016, MNRAS, 462, 3616
+Montegriﬀo et al. 2022, A&A in prep.
+Noyes, R. W., Hartmann, L. W., Baliunas, S. L., Duncan, D. K., & Vaughan,
+A. H. 1984, ApJ, 279, 763
+Pancino, E., Altavilla, G., Marinoni, S., et al. 2012, MNRAS, 426, 1767
+Pâris, I., Petitjean, P., Aubourg, É., et al. 2018, A&A, 613, A51
+Passegger, V. M., Reiners, A., Jeﬀers, S. V., et al. 2018, A&A, 615, A6
+Article number, page 28 of 35
+
+--- Page 29 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+Pastorelli, G., Marigo, P., Girardi, L., et al. 2020, MNRAS, 498, 3283
+Plez, B. 2012, Turbospectrum: Code for spectral synthesis, Astrophysics Source
+Code Library
+Queiroz, A. B. A., Anders, F., Chiappini, C., et al. 2020, A&A, 638, A76
+R Core Team. 2013, R: A Language and Environment for Statistical Computing,
+R Foundation for Statistical Computing, Vienna, Austria
+Rabus, M., Lachaume, R., Jordán, A., et al. 2019, MNRAS, 484, 2674
+Rasmussen, C. & Williams, C. 2006, Gaussian Processes for Machine Learning,
+Adaptive Computation and Machine Learning (Cambridge, MA, USA: MIT
+Press), 248
+Recio-Blanco, A. 2022a, A&A in prep.
+Recio-Blanco, A. 2022b, A&A in prep.
+Recio-Blanco, A., Bijaoui, A., & de Laverny, P. 2006, MNRAS, 370, 141
+Recio-Blanco, A., de Laverny, P., Allende Prieto, C., et al. 2016, A&A, 585, A93
+Reiners, A., Homeier, D., Hauschildt, P. H., & Allard, F. 2007, A&A, 473, 245
+Riello, M., De Angeli, F., Evans, D. W., et al. 2021, A&A, 649, A3
+Rybizki, J., Demleitner, M., Bailer-Jones, C., et al. 2020, PASP, 132, 074501
+Sartoretti, P., Katz, D., Cropper, M., et al. 2018, A&A, 616, A6
+Schultheis, M. 2022, A&A in prep.
+Seabroke, G. & et al. 2022, A&A in prep.
+Smart, R. L., Marocco, F., Caballero, J. A., et al. 2017, MNRAS, 469, 401
+Smart, R. L., Marocco, F., Sarro, L. M., et al. 2019, MNRAS, 485, 4423
+Stephens, D. C., Leggett, S. K., Cushing, M. C., et al. 2009, ApJ, 702, 154
+Tang, J., Bressan, A., Rosenﬁeld, P., et al. 2014, MNRAS, 445, 4287
+Tanga, P. 2022, A&A in prep.
+Taylor, M. B. 2005, in Astronomical Society of the Paciﬁc Conference Se-
+ries, Vol. 347, Astronomical Data Analysis Software and Systems XIV, ed.
+P. Shopbell, M. Britton, & R. Ebert, 29
+Vallenari, A. 2022, A&A in prep.
+Wenger, M., Ochsenbein, F., Egret, D., et al. 2000, A&AS, 143, 9
+Zhao, H., Schultheis, M., Recio-Blanco, A., et al. 2021, A&A, 645, A14
+Zwitter, T., Castelli, F., & Munari, U. 2004, A&A, 417, 1055
+1 Université Côte d’Azur, Observatoire de la Côte d’Azur, CNRS,
+Laboratoire Lagrange, Bd de l’Observatoire, CS 34229, 06304 Nice
+Cedex 4, France
+2 INAF - Osservatorio astronomico di Padova, Vicolo Osservatorio 5,
+35122 Padova, Italy
+3 CNES Centre Spatial de Toulouse, 18 avenue Edouard Belin, 31401
+Toulouse Cedex 9, France
+4 Royal Observatory of Belgium, Ringlaan 3, 1180 Brussels, Belgium
+5 Observational Astrophysics, Division of Astronomy and Space
+Physics, Department of Physics and Astronomy, Uppsala Univer-
+sity, Box 516, 751 20 Uppsala, Sweden
+6 Max Planck Institute for Astronomy, Königstuhl 17, 69117 Heidel-
+berg, Germany
+7 CIGUS CITIC - Department of Computer Science and Information
+Technologies, University of A Coruña, Campus de Elviña s/n, A
+Coruña, 15071, Spain
+8 National Observatory of Athens, I. Metaxa and Vas. Pavlou, Palaia
+Penteli, 15236 Athens, Greece
+9 INAF - Osservatorio Astroﬁsico di Catania, via S. Soﬁa 78, 95123
+Catania, Italy
+10 Aurora Technology for European Space Agency (ESA), Camino
+bajo del Castillo, s/n, Urbanizacion Villafranca del Castillo, Vil-
+lanueva de la Cañada, 28692 Madrid, Spain
+11 Dpto. de Inteligencia Artiﬁcial, UNED, c/ Juan del Rosal 16, 28040
+Madrid, Spain
+12 Institut d’Astrophysique et de Géophysique, Université de Liège,
+19c, Allée du 6 Août, B-4000 Liège, Belgium
+13 INAF - Osservatorio Astroﬁsico di Torino, via Osservatorio 20,
+10025 Pino Torinese (TO), Italy
+14 Institute of Astronomy, University of Cambridge, Madingley Road,
+Cambridge CB3 0HA, United Kingdom
+15 INAF - Osservatorio di Astroﬁsica e Scienza dello Spazio di
+Bologna, via Piero Gobetti 93/3, 40129 Bologna, Italy
+16 ATG Europe for European Space Agency (ESA), Camino bajo del
+Castillo, s/n, Urbanizacion Villafranca del Castillo, Villanueva de la
+Cañada, 28692 Madrid, Spain
+17 European Space Agency (ESA), European Space Astronomy Centre
+(ESAC), Camino bajo del Castillo, s/n, Urbanizacion Villafranca del
+Castillo, Villanueva de la Cañada, 28692 Madrid, Spain
+18 Laboratoire d’astrophysique de Bordeaux, Univ. Bordeaux, CNRS,
+B18N, allée Geoﬀroy Saint-Hilaire, 33615 Pessac, France
+19 Telespazio for CNES Centre Spatial de Toulouse, 18 avenue
+Edouard Belin, 31401 Toulouse Cedex 9, France
+20 Dpto. de Matemática Aplicada y Ciencias de la Computación, Univ.
+de Cantabria, ETS Ingenieros de Caminos, Canales y Puertos, Avda.
+de los Castros s/n, 39005 Santander, Spain
+21 GEPI, Observatoire de Paris, Université PSL, CNRS, 5 Place Jules
+Janssen, 92190 Meudon, France
+22 Centre for Astrophysics Research, University of Hertfordshire, Col-
+lege Lane, AL10 9AB, Hatﬁeld, United Kingdom
+23 APAVE SUDEUROPE SAS for CNES Centre Spatial de Toulouse,
+18 avenue Edouard Belin, 31401 Toulouse Cedex 9, France
+24 Theoretical Astrophysics, Division of Astronomy and Space
+Physics, Department of Physics and Astronomy, Uppsala Univer-
+sity, Box 516, 751 20 Uppsala, Sweden
+25 European Space Agency (ESA), European Space Astronomy Centre
+(ESAC), Camino bajo del Castillo, s/n, Urbanizacion Villafranca del
+Castillo, Villanueva de la Cañada, 28692 Madrid, Spain
+26 Data Science and Big Data Lab, Pablo de Olavide University, 41013,
+Seville, Spain
+27 Department of Astrophysics, Astronomy and Mechanics, National
+and Kapodistrian University of Athens, Panepistimiopolis, Zo-
+grafos, 15783 Athens, Greece
+28 Dipartimento di Fisica e Astronomia ""Ettore Majorana"", Univer-
+sità di Catania, Via S. Soﬁa 64, 95123 Catania, Italy
+29 LESIA, Observatoire de Paris, Université PSL, CNRS, Sorbonne
+Université, Université de Paris, 5 Place Jules Janssen, 92190
+Meudon, France
+30 Université Rennes, CNRS, IPR (Institut de Physique de Rennes) -
+UMR 6251, 35000 Rennes, France
+31 Niels Bohr Institute, University of Copenhagen, Juliane Maries Vej
+30, 2100 Copenhagen Ø, Denmark
+32 DXC Technology, Retortvej 8, 2500 Valby, Denmark
+33 CIGUS CITIC, Department of Nautical Sciences and Marine En-
+gineering, University of A Coruña, Paseo de Ronda 51, 15071, A
+Coruña, Spain
+34 IPAC, Mail Code 100-22, California Institute of Technology, 1200
+E. California Blvd., Pasadena, CA 91125, USA
+35 IRAP, Université de Toulouse, CNRS, UPS, CNES, 9 Av. colonel
+Roche, BP 44346, 31028 Toulouse Cedex 4, France
+36 Thales Services for CNES Centre Spatial de Toulouse, 18 avenue
+Edouard Belin, 31401 Toulouse Cedex 9, France
+37 Institute of Global Health, University of Geneva
+38 Applied Physics Department, Universidade de Vigo, 36310 Vigo,
+Spain
+39 Sorbonne Université, CNRS, UMR7095, Institut d’Astrophysique
+de Paris, 98bis bd. Arago, 75014 Paris, France
+40 Departamento de Astrofísica, Centro de Astrobiología (CSIC-
+INTA), ESA-ESAC. Camino Bajo del Castillo s/n. 28692 Villanueva
+de la Cañada, Madrid, Spain
+41 Aix Marseille Univ, CNRS, CNES, LAM, Marseille, France
+42 Hamburger Sternwarte, Gojenbergsweg 112, 21029 Hamburg, Ger-
+many
+43 INAF-Osservatorio Astronomico d’Abruzzo, via M. Maggini, sn.
+64100, Teramo, Italy
+44 INFN – Sezione di Pisa, Largo Pontecorvo 3, 56127 Pisa, Italy
+45 European Organisation for Astronomical Research in the South-
+ern Hemisphere, Alonso de Córdova 3107, Vitacura, 19001 Casilla,
+Santiago de Chile, Chile
+46 Institut für Astrophysik, Georg-August-Universität, D-37077 Göt-
+tingen, Germany
+47 Instituto de Astrofísica de Andalucía (Consejo Superior de Investi-
+gaciones Cientíﬁcas), E-18008 Granada, Spain
+Article number, page 29 of 35
+
+--- Page 30 ---
+A&A proofs: manuscript no. apsis1
+Appendix A: Empirical training in Apsis modules
+Here we provide details of algorithm training using empirical
+data for the modules that take this approach, namely DSC, UGC,
+ESP-UCD, ESP-ELS, and MSC.
+Appendix A.1: DSC
+DSC classiﬁes sources into one of ﬁve classes: quasar, galaxy,
+star, white dwarf, physical binary star. DSC is trained empiri-
+cally, meaning it is trained on a labelled subset of the Gaia data
+it is later applied to. We select an external catalogue for each
+class of objects (e.g. quasars), assumed to have high purity, and
+cross-match this to Gaia sources. The BP/RP spectra, photome-
+try, and astrometry of those matched sources (of order 105) are
+then used as the training data for that class. Once trained, the ma-
+chine learning models – ExtraTrees and Gaussian Mixture Mod-
+els – map the Gaia data to the class probability for each source.
+For the quasar and galaxy classes, sources were selected
+from spectroscopically-conﬁrmed objects in SDSS catalogues
+(Pâris et al. 2018; Aguado et al. 2019). White dwarfs were taken
+from the Montreal White Dwarf Database24. Binaries were con-
+structed artiﬁcially by combining real BP/RP spectra of single
+stars; hence this class (only) is deﬁned by objects that do not ap-
+pear explicitly in the Gaia data. The ﬁnal class in DSC, ‘star’,
+is simply a sample of objects drawn at random from Gaia DR3
+that are not in the other training sets. This class is, therefore,
+strictly an anonymous class of objects. But as the vast majority
+of sources in Gaia are stars (well over 99%), and most of these
+appear single in Gaia data, this class is essentially equivalent to
+apparently single stars.
+As usual in empirical training, the selection of the training
+objects deﬁnes the DSC classes. Note, therefore, that the galaxy
+class does not include all conceivable galaxies, but only that
+subset of galaxies that both Gaia and SDSS observe. Note fur-
+ther that not all types of galaxies have complete data in Gaia
+(many lack parallaxes and proper motions, for example, meaning
+they cannot be classiﬁed by DSC-Allosmod). DSC is a posterior
+probabilistic classiﬁer, meaning that its published probabilities
+depend both on a likelihood model, and on a prior for each class.
+This prior is set explicitly to reﬂect their expected global oc-
+currence in Gaia DR3, in particular the rareness of extragalactic
+objects. Such a prior must be used in any classiﬁcation project
+to avoid misleading performance, as explained in more detail in
+Bailer-Jones et al. (2019). More details of the training sets and
+the DSC models can be found in the online documentation for
+Gaia DR3.
+Appendix A.2: UGC
+UGC uses support vector machines (SVM) through the LIB-
+SVM (Chang & Lin 2011) package for the SVM model devel-
+opment, conﬁguration, tuning, training, and testing. The SVM-
+models for redshift prediction are trained empirically, using a
+set of BP/RP spectra of unresolved galaxies observed by Gaia
+and sampled by SMSgen. The selection of sources suitable for
+this was taken from the SDSS DR16 archive (Ahumada et al.
+2020; Blanton et al. 2017). There are 2 714 637 sources with
+SDSS class “GALAXY” that have reliable photometry as well
+as spectroscopic redshifts. Of these sources, 1 189 812 have been
+observed by Gaia while BP/RP spectra are available for 711 600
+24 http://www.montrealwhitedwarfdatabase.org/
+tables-and-charts.html
+of them. These spectra, along with the corresponding SDSS red-
+shifts, were used for training and testing the SVM models. Be-
+cause of the very small number of galaxies with redshifts lower
+than 0.01 and higher than 0.6, the redshift range for which the
+SVMs were trained was limited to 0.01 ≤ z ≤ 0.60, leaving
+709 449 galaxies, of which 6000 were selected for the SVM
+models training set, while the rest were used for performance
+testing.
+The suitability of the galaxies selected for training has been
+established via a number of rules and conditions involving var-
+ious source parameters. The allowed range of magnitudes was
+limited to 13.0 ≤ G ≤ 21.0, and the galaxy class probability as
+estimated by DSC-Combmod had to be larger than 0.25. More-
+over, the galaxy image size, as deﬁned in SDSS by the Petrosian
+radius at 50% of the total ﬂux in the r-band, was restricted to
+0.5′′ ≤ petroRad50_r ≤ 5.0′′ so as to avoid both suspiciously
+compact sources and very extended ones. An interstellar extinc-
+tion (as deﬁned by the SDSS r-band) upper limit of 0.5 was also
+applied, to exclude signiﬁcantly reddened sources. Finally, it was
+required that the mean BP/RP spectrum was constructed from at
+least six epoch spectra, and that the mean ﬂuxes lie within lim-
+its 0.3 ≤ bp_flux_mean ≤ 100 e−s−1 and 0.5 ≤ rp_flux_mean
+≤ 200 e−s−1, thus removing spectra with low signal-to-noise ra-
+tios or with suspiciously high signals. Details on the SVM model
+preparation can be found in Delchambre (2022).
+Appendix A.3: ESP-UCD
+The eﬀective temperatures inferred by the ESP-UCD module
+come from a Gaussian Process regression model (Rasmussen
+& Williams 2006) trained on the set of Gaia RP spectra de-
+scribed below. Empirical training was adopted for ESP-UCD be-
+cause systematic diﬀerences were found between the simulated
+RP spectra (see Section 4.6 above) obtained for the synthetic li-
+brary of BT Settl spectra (Allard et al. 2013) and the observed RP
+spectra of ultracool dwarfs in the Gaia UltraCool Dwarf Sam-
+ple (Smart et al. 2017, 2019, hereafter GUCDS). The empirical
+training set is composed of a total of 995 observed Gaia RP spec-
+tra. The ﬁrst 36 are GUCDS sources deﬁned as spectral standards
+and their eﬀective temperatures are derived from the calibration
+by Stephens et al. (2009). We then added 282 sources with tem-
+perature determinations from high resolution spectra (Passegger
+et al. 2018) or derived using interferometric radii (see e.g. Rabus
+et al. 2019; Dieterich et al. 2014), most (but not all) of them
+are hotter than the UCD regime but included to allow for ex-
+trapolation. These 36+282 examples with eﬀective temperature
+estimates were not enough and did not cover homogeneously the
+range of eﬀective temperatures of the UCD regime. In order to
+complete the training set, we added 679 sources selected from
+the Gaia Catalogue of Nearby Stars (GCNS Gaia Collaboration
+et al. 2021b), lying outside the high source density regions of the
+sky (Galactic bulge and disk, and the Magellanic Clouds), with
+G < 19 mag and G − GRP < 1.8 mag. Their RP spectra were
+visually inspected to conﬁrm their UCD nature. Since these 679
+sources did not have eﬀective temperature estimates, we had to
+infer them – as described below – in order to use them as part of
+the training set.
+The data set then consists of 995 RP spectra with 120 ﬂux
+values each. The features of these RP spectra were assumed to
+vary smoothly as a function of temperature so that we could use
+the labelled spectra (those of the 36+282 sources with eﬀective
+temperatures in the literature) to calibrate the relation and assign
+temperatures to the unlabelled sources. If this assumption holds,
+it is justiﬁed to add the 679 sources to the training set. Quanti-
+Article number, page 30 of 35
+
+--- Page 31 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+●
+●
+●●
+●●
+●
+●
+●
+●●●
+●
+●●●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+−2.5 −2.0 −1.5 −1.0 −0.5 0.0 0.5
+−0.1 0.0 0.1 0.2 0.3
+Diffusion Map coordinate 1
+Diffusion Map coordinate 2
+●
+●
+●
+●●
+●
+●
+●
+●
+●
+●
+●●
+●●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●●
+●
+●
+●
+●
+● ●●
+●
+●
+●●●
+●
+●
+●●● ●● ● ● ●
+●●
+●
+●
+●
+●● ● ●
+●
+●
+●●● ●
+●
+●●
+●
+●
+●
+●
+●●
+●●●●●●●● ●●●●●
+●
+●
+●●
+●
+●
+●●●
+●●●● ●
+●
+●
+●
+●
+●●●●●
+●
+●
+●●
+●●
+●
+●
+●
+●
+●
+●
+●
+●●●●● ● ● ●●●●● ●
+●●
+●
+●●●●●●●●●● ●
+●
+●●● ●●● ●●
+●
+●●●● ●●●● ● ●● ● ●● ● ● ●●● ●●●●●●●● ●● ● ●●●●●
+●
+●
+●
+●
+●●
+●●● ●
+●
+●●
+●
+●
+●●
+●●●●● ● ●● ● ●● ●● ● ●● ● ● ●●● ●●●●●●●●●● ●●●● ●● ●● ● ●●●●●●●●● ●
+●
+●●
+●●●●● ● 1500
+2000
+2500
+3000
+3500
+4000
+●
+●
+●●
+●
+●
+●● ●●●●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+0.0 0.1 0.2 0.3 0.4 0.5
+−0.05 0.00 0.05 0.10
+●
+●
+●
+●
+●
+●
+●●
+●●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●
+●●
+●
+●
+●●
+●
+Fig. A.1. Projection onto the ﬁrst two diﬀusion map coordinates of the
+set of 995 spectra deﬁned in the text. The colour code reﬂects the tem-
+peratures assigned according to their spectral types (ﬁlled circles) or
+literature values (empty circles). Black dots represent the entire set of
+sources used to construct the Diﬀusion Map. The inset plot is a zoom
+of the problematic zone around 2000 K where temperature variations
+causes only very subtle changes in the RP spectrum.
+fying the relation between the 120 ﬂuxes of each spectrum and
+the eﬀective temperatures is however a high-dimensional prob-
+lem. In order to simplify the task we constructed a Diﬀusion Map
+(Coifman & Lafon 2006) to reduce the dimensionality of the data
+set and found that, as hypothesized, the 995 RP spectra trace
+a curve in the ﬁrst two Diﬀusion Map coordinates with a very
+small scatter around it. The two-dimensional curve shown in Fig-
+ure A.1 represents in practice an ordering of the 995 RP spectra
+where the position along the curve (non-linearly) parametrizes
+the temperature as shown by the coloured circles.
+We used the position of the sources with eﬀective tempera-
+ture estimates from the literature to calibrate the relation between
+the Diﬀusion Map coordinates and temperature. This was done
+by ﬁtting a Principal Curve (Hastie & Stuetzle 1989) to the ﬁrst
+two Diﬀusion Map coordinates and the G+5 log10(ϖ)+5 (=MG)
+values of the 995 sources. The third coordinate was introduced
+to avoid the non-monotonicity of the curve in the Diﬀusion Map
+coordinates. The Principal Curve represents the minimum scat-
+ter maximum-likelihood ﬁt and implicitly deﬁnes a parameter λ
+along it. We then calibrated the relation between the curve pa-
+rameter λ and the eﬀective temperature using the labelled ex-
+amples and a spline regression model. The resulting calibration
+is shown in Figure A.2. Finally, we used this regression model
+to infer eﬀective temperatures for the set of 679 sources which
+were then included in the training set.
+Appendix A.4: ESP-ELS
+Three Random Forest classiﬁers were used during the processing
+of ESP-ELS: ELSRFC1, ELSRFC2, and ELSRFC3.
+0 5 10 15
+1000 2000 3000 4000
+λ
+Teff
++
++
+++
++
++
++
++
++
++
+++
++
++
+++
+++ +
+++
++
++
++
++
++
++
++
++
++
++
++
++
+++
+++ + +
++
++
++
++
+++
++++
++
++
++
+++ + ++
++
+++
++
++
++
++
++
++
+++
++
+++++
++
++
++
++
+++ +
++
+++++
++
++++ ++
++
++
++
+++
++
++
++
++++ +
++
++++++
++
++++ + + +++ + + +++ ++ ++ + + + + + + +++++ + + +
++
+++
++
++ ++ ++++++ + + +++++ + + + +++ +++++ + +++++ + + +++ ++++++++++ ++++ +++++ + ++ ++ ++++ ++++++ + + ++ ++++++++++ + ++ + ++++ + + + +++ +++ ++ ++++++ +++ ++++++++ +++ ++ + ++ ++ +++++ ++ + +++++ ++++++ ++ + + + +++++ + ++ +++ + + +
++
+++
++
+++
++
++
+++
++
++
++
++
++
++++
++++++
+++ ++
++
++
++
++
++
++
+++
++
++++++
+++
++
++++++
++
++
++
++
+++
++
++
++
++
++
++
+++ + +
++
++
++
++
++
+++
++
++
+++
+++
++
++
++++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+++
++
++
++++
++
++
++
+++
++
+++
++
++
++
+++
++
++
++
++
++
++
++
++
++
++
+++
++
++
++
++
++
+++
++++
++
++
+++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+++++++
+++
+++
++
++
++
++
++
++
++
++
++
++
++
++
+++
+++
+++
++
++
++
++
++
+++
++
++
++
++
++
++
++++
++
++
++
++
++
++
+++++
++
++++
++
++
++
++
++
+++++++
+++
++
++
++
++
++++++++
++
+++
+++
++
++
+++
++
++
++++
++++
++
++
++
++++
++
+++
++
++
++
+++
++
+++
++
++
+++
++
++
++++++++ +
++
++
++
+++
+++
++
++
++
++
++
++
++
++
+++++
++
++
++++ + + +++++++ + +++ ++
++
++
++++
++
++
++
++
+++
++
++
++
++
++
++++
++
++++
++
++
++
++
++
+++++
++
++
++
++
+++
+++
++
++
+++++
++
+++
++
++
++
++++ +++
++
+++
++
++
++
++
++
++
++
++
++
+++++
++
++
++++ + +++ + ++
++
+++
++
+++
++
++++
++
++
++
+++
+++
+++
++++++++ + +
++
+++++++
++
++
++
++
++
++
++
++
++
++
+++
++
++
++
++
++
++
+++
++
++
++
++
+++
+++
+++
++
++++
++
+++
++
++
++
++
+++
+++
++
++++++
++
+++
++
++
++
+++
++
+++++
++
+++++
++++
++
++
++
+++
++
+++
++
++
++
++
++
++
++
++
++
++
+++
++
++
++
++
++
++
++
++
++
++
+++
++
++
++
++
++
++
++
++
+++ +
+++
++
+++
++
+++
++
++
++
++++
++
++
++
+++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+++
++
++
+++
++
++
++
++
++
++++
++
++
++
++
++
+Fig. A.2. Calibration in temperature of the position of sources along the
+principal curve ﬁt in the 3D space comprised of the two ﬁrst Diﬀusion
+Map coordinates and the absolute magnitude, MG. The position along
+the curve is parametrized with λ and artiﬁcial scatter is added to help
+visualize the number of sources used. Black points represent sources
+with eﬀective temperatures derived from high-resolution spectra and
+GUCDS standards while orange points represent the rest of GUCDS
+sources.
+ELSRFC1 provides a spectral type tag to each star in order to
+avoid processing carbon stars and to allow ESP-HS to preselect
+O-, B- and A-type stars. It was trained on the MARCS, OB, A,
+and BTSettl synthetic spectra, see Sect. 4.1) with spectral type
+tags: “O”, “B”, “A”, “F”, “G”, “K”, “M” (see Table A.1) and
+on the observed BP/RP spectra of the Galactic carbon N stars
+compiled by Abia et al. (2020) with spectral type tag “CSTAR”.
+The wavelength domain considered during the training varied
+from 340 to 600 nm in BP, and from 640 to 850 nm in RP. Both
+passbands were normalized individually to their respective in-
+tegrated ﬂux, while their colour indices (GBP−G) and (G−GRP)
+were added to the ﬂux arrays.
+Table A.1. Adopted eﬀective temperature range covered by the spec-
+tral type tag assigned to each synthetic spectrum during the training of
+ELSRFC1.
+tag Teﬀ range [K]
+O > 30 000
+B 9 790 - 30 000
+A 7 300 - 9 790
+F 5 940 - 7 300
+G 5 150 - 5 940
+K 3 840 - 5 150
+M ≤ 3 840
+ELSRFC2 identiﬁes those BP/RP spectra belonging to the
+Wolf-Rayet stars, WC and WN, and planetary nebula, PN. To
+these three classes we added the tag “unknown” to be given to
+all targets not showing features expected in Wolf Rayet stars or
+planetary nebulae. The classiﬁcation is based on the ﬂux mea-
+sured in various wavelength domains extracted from the BP/RP
+Article number, page 31 of 35
+
+--- Page 32 ---
+A&A proofs: manuscript no. apsis1
+spectra and normalized at their edges, as well as on the astro-
+physical parameters (i.e. Teﬀ, log g, and A0). These wavelength
+ranges were selected following the line features generally ex-
+pected to be seen in emission in various classes of ELS (see
+Fig. 8). Before the extraction and normalisation of the features,
+the spectra are divided by the instrument response provided by
+the MIOG simulator. For the training, we adopted the available
+MARCS, OB, A, and BTSettl synthetic libraries as representa-
+tive of the spectra of non-emission line stars. We further added
+the observed BP/RP spectra of Be, Herbig Ae/Be, T Tauri, and
+dMe stars (i.e. as a representation of targets that are not Wolf-
+Rayet nor planetary nebulae), and observed BP/RP spectra of
+WC, WN, and PNe. The observed data of targets with known
+stellar classiﬁcation were carefully inspected to only keep those
+spectra with striking and unambiguous emission features. The
+number of targets ﬁnally considered is given in the online docu-
+mentation.
+ELSRFC3 only processed targets with previously detected Hα
+emission. It was trained on the same features as ELSRFC2, but
+this time only extracted and normalized for the reference Be,
+Herbig Ae/Be, T Tauri, and active M dwarf stars. To the spec-
+troscopic information, we further also added the astrophysical
+parameters derived by GSP-Phot during the processing (i.e. no
+ﬁlters and correction applied).
+Appendix A.5: MSC
+MSC uses an ExtraTrees algorithm (Geurts et al. 2006) to ini-
+tialise its MCMC chain. The algorithm was trained on stellar pa-
+rameters from a wide binary sample (El-Badry & Rix 2018) for
+which we artiﬁcially summed the BP/RP spectra25. The forward
+model used in the MCMC inference is based on an empirical
+BP/RP spectra grid (next paragraph). The distance and extinc-
+tion prior use data from Rybizki et al. (2020) and the ﬂux ratio
+and HR-diagram prior are based on the wide binary sample’s pa-
+rameter distribution.
+MSC uses a model grid of empirical BP/RP spectra instead
+of simulated spectra. We thereby circumvent the problem of in-
+strument modelling and the unavoidable mismatch between sim-
+ulated and real spectra. The grid is a function of Teﬀ, log g,
+[M/H], and A0 in the space of absolute BP/RP spectra (i.e. ﬂux
+at 10 pc distance). We used the ExtraTrees machine learning al-
+gorithm (Geurts et al. 2006) on data from a sample of 80 000
+APOGEE (Holtzman et al. 2015) stars for which distance and
+extinction estimates are available from StarHorse (Queiroz et al.
+2020) and Teﬀ, log g, and [M/H] estimates from the ASPCAP
+pipeline (Jönsson et al. 2020) crossmatched with Gaia BP/RP
+spectra.
+Appendix B: Accessing MCMC chains for GSP-Phot
+and MSC
+MCMC chains are provided for GSP-Phot and MSC through the
+Gaia Archive DataLink. There are two methods to access them.
+First, for any ADQL query results, the user can click on the
+right-most symbol showing two interlocked links. This will open
+25 The stellar parameters were inferred from Gaia parallaxes and pho-
+tometry using https://github.com/jan-rybizki/isochrone_
+fitting_example with PARSEC isochrones (Marigo et al. 2017) un-
+der the assumption of equal age, extinction, metallicity and distance.
+The extinction was ﬁxed using a 3D extinction map from Rybizki et al.
+(2020).
+a pop-up window where the user needs to select “Gaia DR3” as
+data release and “RAW” as data structure, and the MCMC data
+available for download will be listed (together with, e.g., BP/RP
+spectra also available for download). However, this is limited to
+a maximum of 5000 MCMC chains.
+Second, MCMC chains (and also BP/RP or RVS spectra)
+can be downloaded without the 5000 limit using Python. A
+tutorial with example Python scripts for downloads can be found
+here: https://www.cosmos.esa.int/web/gaia-users/
+archive/datalink-products#datalink_jntb_get_
+above_lim
+Appendix C: Accessing outlier results
+The OA products are essentially contained in three diﬀerent ta-
+bles of the archive:
+– oa_neuron_information table contains non-
+multidimensional parameters related to the neurons,
+such as statistical descriptions for diﬀerent Gaia products
+(G, GBP, GRP, ϖ, GBP − GRP, etc.), and some quality
+measurements about the clustering itself. Moreover, a class
+label is also provided for the best quality neurons.
+– oa_neuron_xp_spectra table contains multidimensional
+data related to BP/RP spectrophotometry of the neu-
+rons, so that the preprocessed spectra for both prototypes
+(xp_spectrum_prototype_flux) and templates (if available,
+xp_spectrum_template_flux) for each neuron can be re-
+trieved.
+– astrophysical_parameters table contains information
+about the correspondence between the sources and the
+neurons, among other results produced by many diﬀerent
+modules from Apsis. Regarding OA parameters, these
+are the identiﬁcation of the neuron within which a source
+lies (if it was processed by OA, neuron_oa_id), distance
+between the source BP/RP spectra and the neuron prototype
+(neuron_oa_dist, and neuron_oa_dist_percentile_rank).
+Additionally, it also provides a processing ﬂag (flags_oa).
+The following examples can guide the interested users to ac-
+cess OA results in the Gaia Archive:
+1. Retrieve the identiﬁcations of all the sources that belong to
+a certain neuron. In this example the ﬁrst neuron (located at
+(0, 0), and identiﬁed by neuron_id = 202105281205440000)
+is used.
+Query:
+SELECT a.source_id
+FROM gaiadr3.oa_neuron_information n
+JOIN gaiadr3.astrophysical_parameters a ON
+n.neuron_id = a.neuron_oa_id
+WHERE n.neuron_id = 202105281205440000;
+2. Retrieve the identiﬁcations of all the sources that belong
+to a SOM neuron that were assigned a speciﬁc class label.
+For this example all galaxy labels were considered. Please,
+note that this type of query could potentially lead to a huge
+amount of data being accessed.
+Query:
+SELECT a.source_id
+FROM gaiadr3.oa_neuron_information n
+JOIN gaiadr3.astrophysical_parameters a ON
+n.neuron_id = a.neuron_oa_id
+WHERE n.class_label ILIKE ’%GAL%’;
+Article number, page 32 of 35
+
+--- Page 33 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+3. Obtain all the neurons that achieve a certain quality category
+threshold. In this example, just high quality neurons are re-
+trieved.
+Query:
+SELECT *
+FROM gaiadr3.oa_neuron_information
+WHERE quality_category < 4;
+Appendix D: Selection function
+The processing limits and ﬁltering performed during post-
+processing can lead in some cases to a complicated selection
+function, see also Fig. 10. We summarise the ﬁlters that were
+imposed on the results for each module in the Apsis pipeline in
+Section 11.4 of the online documentation.
+Appendix E: CU8 tools for the community
+CU8 has made available a number of tools and datasets for the
+community to accompany Gaia DR3 APs.
+The datasets are made available on the Gaia cos-
+mos webpage at https://www.cosmos.esa.int/web/gaia/
+dr3-auxiliary-data. The ﬁrst of these is a set of parameter
+simulation ﬁles26 used in Apsis. These comprise the full set of
+parameters that deﬁnes the BP/RP spectral simulations of stel-
+lar sources, along with extinction in G, GBP, and GRP passbands,
+and the corresponding V and E(B − V), see Sections 4.1 and 4.2
+for details. We also provide the wavelength sampling scheme27
+that was used in Apsis processing.
+Information on the tools provided by CU8 can be found on
+the Gaia DR3 tools pages https://www.cosmos.esa.int/
+web/gaia/dr3-software-tools. These are the following:
+– A visualisation tool28 GUASOM ﬂavour DR329 has been de-
+veloped to analyse the outputs produced by OA (Álvarez et al.
+2021), and it allows the user to interactively explore the SOM
+maps through several visualisations.
+– The results from TGE have been implemented into the python
+dustmaps package30, and allows one to retrive the total Galactic
+extinction based on coordinates31.
+– A G-band bolometric correction function32 has been provided
+in python33 based on the method that was used in FLAME.
+– A GSP-Phot metallicity calibration34 tool has been made avail-
+able in python35 based on LAMOST DR636
+– A set of tools to compute photometric extinction coeﬃcients37
+26 https://www.cosmos.esa.int/web/gaia/
+dr3-astrophysical-parameter-inference
+27 https://www.cosmos.esa.int/web/gaia/
+dr3-aps-wavelength-sampling
+28 https://www.cosmos.esa.int/web/gaia/
+dr3-oa-self-organising-map-tool
+29 https://guasom.citic.udc.es
+30 https://dustmaps.readthedocs.io
+31 https://www.cosmos.esa.int/web/gaia/
+dr3-extinction-as-function-of-l-b
+32 https://www.cosmos.esa.int/web/gaia/
+dr3-bolometric-correction-tool
+33 https://gitlab.oca.eu/ordenovic/gaiadr3_bcg
+34 https://www.cosmos.esa.int/web/gaia/
+dr3-gspphot-metallicity-calibration
+35 https://github.com/mpi-astronomy/gdr3apcal
+36 http://dr6.lamost.org/v2/catalogue
+37 https://www.cosmos.esa.int/web/gaia/
+dr3-extinction-coefficients-in-various-passbands
+has been made available through the dustapprox38 python
+package.
+Appendix F: DPAC Acknowledgements
+The Gaia mission and data processing have ﬁnancially been
+supported by, in alphabetical order by country:
+– the Algerian Centre de Recherche en Astronomie, Astro-
+physique et Géophysique of Bouzareah Observatory;
+– the Austrian Fonds zur Förderung der wissenschaftlichen
+Forschung (FWF) Hertha Firnberg Programme through grants
+T359, P20046, and P23737;
+– the BELgian federal Science Policy Oﬃce (BELSPO)
+through various PROgramme de Développement d’Expériences
+scientiﬁques (PRODEX) grants, the Research Foundation
+Flanders (Fonds Wetenschappelijk Onderzoek) through grant
+VS.091.16N, the Fonds de la Recherche Scientiﬁque (FNRS),
+and the Research Council of Katholieke Universiteit (KU)
+Leuven through grant C16/18/005 (Pushing AsteRoseismology
+to the next level with TESS, GaiA, and the Sloan DIgital Sky
+SurvEy – PARADISE);
+– the Brazil-France exchange programmes Fundação de Amparo
+à Pesquisa do Estado de São Paulo (FAPESP) and Coordenação
+de Aperfeicoamento de Pessoal de Nível Superior (CAPES) -
+Comité Français d’Evaluation de la Coopération Universitaire
+et Scientiﬁque avec le Brésil (COFECUB);
+– the Chilean Agencia Nacional de Investigación y Desarrollo
+(ANID) through Fondo Nacional de Desarrollo Cientíﬁco y Tec-
+nológico (FONDECYT) Regular Project 1210992 (L. Chemin);
+– the National Natural Science Foundation of China (NSFC)
+through grants 11573054, 11703065, and 12173069, the
+China Scholarship Council through grant 201806040200, and
+the Natural Science Foundation of Shanghai through grant
+21ZR1474100;
+– the Tenure Track Pilot Programme of the Croatian Science
+Foundation and the École Polytechnique Fédérale de Lausanne
+and the project TTP-2018-07-1171 ‘Mining the Variable Sky’,
+with the funds of the Croatian-Swiss Research Programme;
+– the Czech-Republic Ministry of Education, Youth, and Sports
+through grant LG 15010 and INTER-EXCELLENCE grant
+LTAUSA18093, and the Czech Space Oﬃce through ESA PECS
+contract 98058;
+– the Danish Ministry of Science;
+– the Estonian Ministry of Education and Research through
+grant IUT40-1;
+– the European Commission’s Sixth Framework Programme
+through the European Leadership in Space Astrometry (ELSA)
+Marie Curie Research Training Network (MRTN-CT-2006-
+033481), through Marie Curie project PIOF-GA-2009-255267
+(Space AsteroSeismology & RR Lyrae stars, SAS-RRL), and
+through a Marie Curie Transfer-of-Knowledge (ToK) fellow-
+ship (MTKD-CT-2004-014188); the European Commission’s
+Seventh Framework Programme through grant FP7-606740
+(FP7-SPACE-2013-1) for the Gaia European Network for
+Improved data User Services (GENIUS) and through grant
+264895 for the Gaia Research for European Astronomy Train-
+ing (GREAT-ITN) network;
+– the European Cooperation in Science and Technology (COST)
+through COST Action CA18104 ‘Revealing the Milky Way
+with Gaia (MW-Gaia)’;
+– the European Research Council (ERC) through grants 320360,
+647208, and 834148 and through the European Union’s Horizon
+38 https://mfouesneau.github.io/dustapprox/
+Article number, page 33 of 35
+
+--- Page 34 ---
+A&A proofs: manuscript no. apsis1
+2020 research and innovation and excellent science programmes
+through Marie Skłodowska-Curie grant 745617 (Our Galaxy at
+full HD – Gal-HD) and 895174 (The build-up and fate of self-
+gravitating systems in the Universe) as well as grants 687378
+(Small Bodies: Near and Far), 682115 (Using the Magellanic
+Clouds to Understand the Interaction of Galaxies), 695099
+(A sub-percent distance scale from binaries and Cepheids –
+CepBin), 716155 (Structured ACCREtion Disks – SACCRED),
+951549 (Sub-percent calibration of the extragalactic distance
+scale in the era of big surveys – UniverScale), and 101004214
+(Innovative Scientiﬁc Data Exploration and Exploitation Appli-
+cations for Space Sciences – EXPLORE);
+– the European Science Foundation (ESF), in the framework of
+the Gaia Research for European Astronomy Training Research
+Network Programme (GREAT-ESF);
+– the European Space Agency (ESA) in the framework of
+the Gaia project, through the Plan for European Cooper-
+ating States (PECS) programme through contracts C98090
+and 4000106398/12/NL/KML for Hungary, through contract
+4000115263/15/NL/IB for Germany, and through PROgramme
+de Développement d’Expériences scientiﬁques (PRODEX)
+grant 4000127986 for Slovenia;
+– the Academy of Finland through grants 299543, 307157,
+325805, 328654, 336546, and 345115 and the Magnus Ehrn-
+rooth Foundation;
+– the French Centre National d’Études Spatiales (CNES),
+the Agence Nationale de la Recherche (ANR) through grant
+ANR-10-IDEX-0001-02 for the ‘Investissements d’avenir’
+programme, through grant ANR-15-CE31-0007 for project
+‘Modelling the Milky Way in the Gaia era’ (MOD4Gaia),
+through grant ANR-14-CE33-0014-01 for project ‘The Milky
+Way disc formation in the Gaia era’ (ARCHEOGAL),
+through grant ANR-15-CE31-0012-01 for project ‘Unlocking
+the potential of Cepheids as primary distance calibrators’
+(UnlockCepheids), through grant ANR-19-CE31-0017 for
+project ‘Secular evolution of galxies’ (SEGAL), and through
+grant ANR-18-CE31-0006 for project ‘Galactic Dark Matter’
+(GaDaMa), the Centre National de la Recherche Scientiﬁque
+(CNRS) and its SNO Gaia of the Institut des Sciences de
+l’Univers (INSU), its Programmes Nationaux: Cosmologie et
+Galaxies (PNCG), Gravitation Références Astronomie Métrolo-
+gie (PNGRAM), Planétologie (PNP), Physique et Chimie du
+Milieu Interstellaire (PCMI), and Physique Stellaire (PNPS),
+the ‘Action Fédératrice Gaia’ of the Observatoire de Paris, the
+Région de Franche-Comté, the Institut National Polytechnique
+(INP) and the Institut National de Physique nucléaire et de
+Physique des Particules (IN2P3) co-funded by CNES;
+– the German Aerospace Agency (Deutsches Zentrum für
+Luft- und Raumfahrt e.V., DLR) through grants 50QG0501,
+50QG0601, 50QG0602, 50QG0701, 50QG0901, 50QG1001,
+50QG1101, 50QG1401, 50QG1402, 50QG1403, 50QG1404,
+50QG1904, 50QG2101, 50QG2102, and 50QG2202, and
+the Centre for Information Services and High Performance
+Computing (ZIH) at the Technische Universität Dresden for
+generous allocations of computer time;
+– the Hungarian Academy of Sciences through the Lendület
+Programme grants LP2014-17 and LP2018-7 and the Hungarian
+National Research, Development, and Innovation Oﬃce (NK-
+FIH) through grant KKP-137523 (‘SeismoLab’);
+– the Science Foundation Ireland (SFI) through a Royal Society
+- SFI University Research Fellowship (M. Fraser);
+– the Israel Ministry of Science and Technology through grant
+3-18143 and the Tel Aviv University Center for Artiﬁcial
+Intelligence and Data Science (TAD) through a grant;
+– the Agenzia Spaziale Italiana (ASI) through contracts
+I/037/08/0, I/058/10/0, 2014-025-R.0, 2014-025-R.1.2015, and
+2018-24-HH.0 to the Italian Istituto Nazionale di Astroﬁsica
+(INAF), contract 2014-049-R.0/1/2 to INAF for the Space Sci-
+ence Data Centre (SSDC, formerly known as the ASI Science
+Data Center, ASDC), contracts I/008/10/0, 2013/030/I.0, 2013-
+030-I.0.1-2015, and 2016-17-I.0 to the Aerospace Logistics
+Technology Engineering Company (ALTEC S.p.A.), INAF, and
+the Italian Ministry of Education, University, and Research
+(Ministero dell’Istruzione, dell’Università e della Ricerca)
+through the Premiale project ‘MIning The Cosmos Big Data
+and Innovative Italian Technology for Frontier Astrophysics and
+Cosmology’ (MITiC);
+– the Netherlands Organisation for Scientiﬁc Research (NWO)
+through grant NWO-M-614.061.414, through a VICI grant
+(A. Helmi), and through a Spinoza prize (A. Helmi), and the
+Netherlands Research School for Astronomy (NOVA);
+– the Polish National Science Centre through HAR-
+MONIA grant 2018/30/M/ST9/00311 and DAINA grant
+2017/27/L/ST9/03221 and the Ministry of Science and Higher
+Education (MNiSW) through grant DIR/WK/2018/12;
+– the Portuguese Fundação para a Ciência e a Tecnologia
+(FCT) through national funds, grants SFRH/BD/128840/2017
+and PTDC/FIS-AST/30389/2017, and work contract DL
+57/2016/CP1364/CT0006, the Fundo Europeu de Desen-
+volvimento Regional (FEDER) through grant POCI-01-0145-
+FEDER-030389 and its Programa Operacional Competitividade
+e Internacionalização (COMPETE2020) through grants
+UIDB/04434/2020 and UIDP/04434/2020, and the Strategic
+Programme UIDB/00099/2020 for the Centro de Astrofísica e
+Gravitação (CENTRA);
+– the Slovenian Research Agency through grant P1-0188;
+– the Spanish Ministry of Economy (MINECO/FEDER, UE),
+the Spanish Ministry of Science and Innovation (MICIN), the
+Spanish Ministry of Education, Culture, and Sports, and the
+Spanish Government through grants BES-2016-078499, BES-
+2017-083126, BES-C-2017-0085, ESP2016-80079-C2-1-R,
+ESP2016-80079-C2-2-R, FPU16/03827, PDC2021-121059-
+C22, RTI2018-095076-B-C22, and TIN2015-65316-P (‘Com-
+putación de Altas Prestaciones VII’), the Juan de la Cierva Incor-
+poración Programme (FJCI-2015-2671 and IJC2019-04862-I for
+F. Anders), the Severo Ochoa Centre of Excellence Programme
+(SEV2015-0493), and MICIN/AEI/10.13039/501100011033
+(and the European Union through European Regional De-
+velopment Fund ‘A way of making Europe’) through grant
+RTI2018-095076-B-C21, the Institute of Cosmos Sciences
+University of Barcelona (ICCUB, Unidad de Excelencia ‘María
+de Maeztu’) through grant CEX2019-000918-M, the University
+of Barcelona’s oﬃcial doctoral programme for the development
+of an R+D+i project through an Ajuts de Personal Investigador
+en Formació (APIF) grant, the Spanish Virtual Observatory
+through project AyA2017-84089, the Galician Regional Gov-
+ernment, Xunta de Galicia, through grants ED431B-2021/36,
+ED481A-2019/155, and ED481A-2021/296, the Centro de
+Investigación en Tecnologías de la Información y las Comu-
+nicaciones (CITIC), funded by the Xunta de Galicia and the
+European Union (European Regional Development Fund – Gali-
+cia 2014-2020 Programme), through grant ED431G-2019/01,
+the Red Española de Supercomputación (RES) computer
+resources at MareNostrum, the Barcelona Supercomputing
+Centre - Centro Nacional de Supercomputación (BSC-CNS)
+through activities AECT-2017-2-0002, AECT-2017-3-0006,
+AECT-2018-1-0017, AECT-2018-2-0013, AECT-2018-3-0011,
+AECT-2019-1-0010, AECT-2019-2-0014, AECT-2019-3-0003,
+Article number, page 34 of 35
+
+--- Page 35 ---
+O.L. Creevey
+ et al.: Overview of astrophysical parameters in Gaia DR3
+AECT-2020-1-0004, and DATA-2020-1-0010, the Departa-
+ment d’Innovació, Universitats i Empresa de la Generalitat de
+Catalunya through grant 2014-SGR-1051 for project ‘Models
+de Programació i Entorns d’Execució Parallels’ (MPEXPAR),
+and Ramon y Cajal Fellowship RYC2018-025968-I funded
+by MICIN/AEI/10.13039/501100011033 and the European
+Science Foundation (‘Investing in your future’);
+– the Swedish National Space Agency (SNSA/Rymdstyrelsen);
+– the Swiss State Secretariat for Education, Research, and
+Innovation through the Swiss Activités Nationales Complémen-
+taires and the Swiss National Science Foundation through an
+Eccellenza Professorial Fellowship (award PCEFP2_194638 for
+R. Anderson);
+– the United Kingdom Particle Physics and Astronomy Re-
+search Council (PPARC), the United Kingdom Science and
+Technology Facilities Council (STFC), and the United King-
+dom Space Agency (UKSA) through the following grants
+to the University of Bristol, the University of Cambridge,
+the University of Edinburgh, the University of Leicester, the
+Mullard Space Sciences Laboratory of University College
+London, and the United Kingdom Rutherford Appleton Labo-
+ratory (RAL): PP/D006511/1, PP/D006546/1, PP/D006570/1,
+ST/I000852/1, ST/J005045/1, ST/K00056X/1, ST/K000209/1,
+ST/K000756/1, ST/L006561/1, ST/N000595/1, ST/N000641/1,
+ST/N000978/1, ST/N001117/1, ST/S000089/1, ST/S000976/1,
+ST/S000984/1, ST/S001123/1, ST/S001948/1, ST/S001980/1,
+ST/S002103/1, ST/V000969/1, ST/W002469/1, ST/W002493/1,
+ST/W002671/1, ST/W002809/1, and EP/V520342/1.
+The GBOT programme uses observations collected at (i) the
+European Organisation for Astronomical Research in the South-
+ern Hemisphere (ESO) with the VLT Survey Telescope (VST),
+under ESO programmes 092.B-0165, 093.B-0236, 094.B-0181,
+095.B-0046, 096.B-0162, 097.B-0304, 098.B-0030, 099.B-
+0034, 0100.B-0131, 0101.B-0156, 0102.B-0174, and 0103.B-
+0165; and (ii) the Liverpool Telescope, which is operated on the
+island of La Palma by Liverpool John Moores University in the
+Spanish Observatorio del Roque de los Muchachos of the In-
+stituto de Astrofísica de Canarias with ﬁnancial support from
+the United Kingdom Science and Technology Facilities Coun-
+cil, and (iii) telescopes of the Las Cumbres Observatory Global
+Telescope Network.
+Article number, page 35 of 35

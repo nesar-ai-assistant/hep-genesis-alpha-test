@@ -1225,3 +1225,45 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-21-combo/cases/C1-multi-server-research.out
 
+
+## 2026-12-22-auto-research-deep — 2 pass / 4 flagged
+
+### R1a-primordial-bbn — Research deep 1a: Primordial BBN yields across Neff, eta, tau_n
+
+- rc=1, duration=10.2s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-22-auto-research-deep/cases/R1a-primordial-bbn.out
+
+### R1b-primordial-bbn-followup — Research deep 1b follow-up: Primordial BBN yields across Neff, eta, tau_n
+
+- rc=1, duration=6.9s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-22-auto-research-deep/cases/R1b-primordial-bbn-followup.out
+
+### R2a-gaia-cmd — Research deep 2a: Gaia colour-magnitude diagram and stellar populations
+
+- rc=1, duration=9.5s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-22-auto-research-deep/cases/R2a-gaia-cmd.out
+
+### R2b-gaia-cmd-followup — Research deep 2b follow-up: Gaia colour-magnitude diagram and stellar populations
+
+- rc=1, duration=7.4s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-22-auto-research-deep/cases/R2b-gaia-cmd-followup.out
+
+
+## 2026-12-22-research — 1 pass / 2 flagged
+
+### R1-primordial-bbn — Research (deep): Primordial BBN yields across Neff, eta, tau_n
+
+- rc=1, duration=48.0s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-22-research/cases/R1-primordial-bbn.out
+
+### R2-primordial-bbn-followup — Research follow-up (deepening pass): Primordial BBN yields across Neff, eta, tau_n
+
+- rc=1, duration=45.9s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-22-research/cases/R2-primordial-bbn-followup.out
+
