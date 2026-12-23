@@ -424,8 +424,12 @@ Judge heuristic can't see this (rc=0, substantive output → PASS).
 - Reproduced in quick mode: project `repro-dispatch-pack`, chat `t1-1223`,
   transcript `runs/2026-12-23-s0-frontier/repro-dispatch-pack-GH15.out`; the model answered
   "NO pack_path reported" and `find <project> -type d -name packs` was empty.
+  The model saw only ~20,000 of the 78,672 chars; the full saved results
+  (`runs/*/tool-results/*.txt`, both projects) contain no `pack_path` either.
 - `grep -rIl dispatch_pack` over the installed wheel matches only prompts.py,
-  the skill and mcp_factory.py (docstrings and error text). No save code found.
+  the skill and mcp_factory.py (docstrings, error text and the
+  `_pack_path_confinement_error` path check, which validates a path but does
+  not create one). No save code found.
 - Unverified guess: the save step lives only in the desktop app (prompts.py
   calls its guidance blocks "Ports of prompts.ts").
 
@@ -438,8 +442,10 @@ Judge heuristic can't see this (rc=0, substantive output → PASS).
 - `bbn`, `sbbn` and `cmb` `auth_status` all return "hep-genesis backend not
   installed in this server's environment".
 - With #30 also broken, a frontier run has no working route to a facility,
-  independent of the Globus re-auth blocker. Fix on our side: install the
-  wheel with the `iri` extra into the serve-bbn/sbbn/cmb venvs. Not done on
+  independent of the Globus re-auth blocker. The error text names the fix
+  (`pip install -e <hep-genesis-agent>/backend[iri]` in each server venv).
+  Whether installing the released wheel with its `iri` extra is equivalent is
+  untested. Not done on
   2026-12-23: it would change the server envs between two ramp runs, and
   staging still stops at the Globus 403 until Nesar re-authenticates.
 
@@ -454,8 +460,11 @@ Judge heuristic can't see this (rc=0, substantive output → PASS).
 - The tool's own note says its partial-thermalisation fit gives ΔN_eff = 0.40
   where a full QKE gives 0.93 (Δm² = 1 eV², sin²2θ = 1e-3), so ΔN_eff values
   below full thermalisation are not reliable to better than a factor of two.
-- Minor, bbn server: `scan_bbn_grid` reports Standard Model N_eff = 3.041 for
-  the 12-reaction network while its documentation quotes 3.044.
+- Minor, bbn server: the `scan_bbn_grid` summary returns `neff_sm: 3.041`,
+  while the grid CSV it writes has Neff = 3.04439 on the delta_neff = 0 rows
+  (bbn_grid_fe044e.csv). The two outputs of one call disagree by 0.003. The
+  agent also noted that describe_bbn_inputs quotes 3.044; I did not read that
+  tool's output myself.
 
 ---
 
@@ -1357,7 +1366,8 @@ Clean run — no flags.
   3131 s with
   `stop:budget: wall clock of 40 min used`. The run then entered the report
   and honesty phases and the harness killed it at 3300 s (rc=124).
-- Consequence: X3 wrote findings f-080 to f-091 to the board but no final
+- Consequence: X3 wrote 16 findings (f-076 to f-091, directions d-22 to
+  d-24) to the board but no final
   answer, no uncertainty-budget table and no draft abstract. The X4 report
   (reports/261223_060940/report.pdf) says so in its own abstract: "The
   synthesis step's opening shows a literature and tool survey, not its final
