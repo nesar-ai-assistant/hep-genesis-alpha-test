@@ -410,7 +410,56 @@ Judge heuristic can't see this (rc=0, substantive output → PASS).
 
  ---
 
- ## Run log (auto-appended by harness)
+### 30. CLI: `export_dispatch_pack` result is never saved to disk, no `pack_path` reported, so `run_pack_kernel` cannot be used **[GH#15]** — open (v0.5.4)
+
+- Filed 2026-12-23: https://github.com/HEP-KE/hep-genesis-releases/issues/15
+- Prompt (`agent/research/prompts.py`), bundled skill
+  (`skills/run-hosted-pack-on-hpc.md`) and the `run_pack_kernel` docstring all
+  say the app saves the exported pack and reports `pack_path`. In the CLI the
+  78,672-char result comes back in-band, has no `pack_path` key, and no
+  `code/packs/` directory is created.
+- Seen in 2026-12-23-s0-frontier X1 (d-09, 03:46):
+  `alcf-tools__run_pack_kernel(pack=<project>/code/packs/bbn-server/tools, ...)`
+  → `Invalid pack ...: Kernels pack root ... does not exist..`
+- Reproduced in quick mode: project `repro-dispatch-pack`, chat `t1-1223`,
+  transcript `runs/2026-12-23-s0-frontier/repro-dispatch-pack-GH15.out`; the model answered
+  "NO pack_path reported" and `find <project> -type d -name packs` was empty.
+- `grep -rIl dispatch_pack` over the installed wheel matches only prompts.py,
+  the skill and mcp_factory.py (docstrings and error text). No save code found.
+- Unverified guess: the save step lives only in the desktop app (prompts.py
+  calls its guidance blocks "Ports of prompts.ts").
+
+### 31. Frontier ramp: server venvs lack the hep-genesis backend, so server-side `set_dispatch` always fails **[local, test setup]** — open
+
+- 2026-12-23-s0-frontier X1 (d-02, 02:49): `bbn__set_dispatch(site=polaris)` →
+  `HPC dispatch needs the hep-genesis backend in this server's environment.
+  Install it with: pip install -e <hep-genesis-agent>/backend[iri]
+  (import failed: No module named 'hep_genesis')`.
+- `bbn`, `sbbn` and `cmb` `auth_status` all return "hep-genesis backend not
+  installed in this server's environment".
+- With #30 also broken, a frontier run has no working route to a facility,
+  independent of the Globus re-auth blocker. Fix on our side: install the
+  wheel with the `iri` extra into the serve-bbn/sbbn/cmb venvs. Not done on
+  2026-12-23: it would change the server envs between two ramp runs, and
+  staging still stops at the Globus 403 until Nesar re-authenticates.
+
+### 32. sterile-nu-bbn server: unphysical relic density at the short-baseline point **[local, Nesar's server]** — open
+
+- `check_sterile_nu_sbl_anomaly` (m_s = 1.14 eV, sin²2θ = 0.42, mechanism DW)
+  returns `Ω_s h² = 29.31` and "Overproduces dark matter". A fully thermalised
+  1.14 eV species gives Ω h² ≈ m/94 eV ≈ 0.012 (my estimate, standard relic
+  formula). The DW production formula is being applied far past saturation
+  while the same output caps ΔN_eff at 1.
+- Same output labels λ_fs = 9.43e5 kpc as "warm DM".
+- The tool's own note says its partial-thermalisation fit gives ΔN_eff = 0.40
+  where a full QKE gives 0.93 (Δm² = 1 eV², sin²2θ = 1e-3), so ΔN_eff values
+  below full thermalisation are not reliable to better than a factor of two.
+- Minor, bbn server: `scan_bbn_grid` reports Standard Model N_eff = 3.041 for
+  the 12-reaction network while its documentation quotes 3.044.
+
+---
+
+## Run log (auto-appended by harness)
 
 
 ## 2026-10-15-r1-core — 10 pass / 0 flagged
@@ -1290,4 +1339,36 @@ Clean run — no flags.
 - rc=1, duration=60.5s, note: nonzero exit rc=1
 
 - transcript: runs/2026-12-22-combo/cases/C1-multi-server-research.out
+
+
+## 2026-12-23-s0-frontier — 3 pass / 1 flagged
+
+### X3-neff-tension-bridge-synthesis — Frontier synthesis + abstract: Can one ΔN_eff reconcile BBN, CMB and the H0 ladder?
+
+- rc=124, duration=3300.0s, note: harness timeout
+
+- transcript: runs/2026-12-23-s0-frontier/cases/X3-neff-tension-bridge-synthesis.out
+
+- Diagnosis (cron review 2026-12-23 07:00): harness limit, not an app crash.
+  X3 ran with `--wall-clock 40`. Two local 195-point BBN grids (1236 s and
+  1276 s) were in flight, so wave 1 ended at 3131 s with
+  `stop:budget: wall clock of 40 min used`. The run then entered the report
+  and honesty phases and the harness killed it at 3300 s (rc=124).
+- Consequence: X3 wrote findings f-080 to f-091 to the board but no final
+  answer, no uncertainty-budget table and no draft abstract. The X4 report
+  (reports/261223_060940/report.pdf) says so in its own abstract: "The
+  synthesis step's opening shows a literature and tool survey, not its final
+  headline number or uncertainty budget."
+- harness.py was modified at 06:17, after this run ended, and now gives X3
+  5400 s. I did not see the value used at run time; the 3300.0 s duration in
+  the case meta is the only evidence of it.
+- HPC in this run: no facility job was submitted. Server-side `set_dispatch`
+  failed (#31), the client pack route failed (#30), and X3 did not try because
+  `nersc-tools__auth_status` reported Globus Connect Personal disconnected at
+  05:19 (it had reported connected at 03:33). GCP restarted at about 07:10 and
+  `gcp_local.status()` then returned connected. The Globus Transfer 403 was
+  not reached in this run; it was last seen at 02:39-02:40 in
+  runs/2026-12-23-hpc-smoke on both Polaris and Perlmutter.
+- Model flake, twice: `post_finding` called with empty arguments (pydantic
+  "Field required" for claim and evidence_tool_call_ids), d-07 and d-18.
 

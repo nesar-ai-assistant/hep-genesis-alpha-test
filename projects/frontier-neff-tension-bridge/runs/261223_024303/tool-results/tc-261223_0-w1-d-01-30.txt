@@ -1,0 +1,831 @@
+Attached 18 tool(s) — callable from your next turn:
+[
+ {
+  "name": "scan_bbn_grid",
+  "server": "bbn",
+  "description": "Joint BBN constraint on baryon density and dark radiation: Omega_b h^2 x Delta N_eff grid.\n\n    Use for \"how many relativistic species does BBN allow?\" questions. Runs\n    PRyMordial (12-reaction network) at every grid point, builds chi^2 against\n    the measured D/H and/or Yp (measurement and nuclear-rate errors in\n    quadrature, optionally with the Planck Omega_b h^2 prior) and writes a\n    CSV (scan_bbn_parameter columns + chi2, one row per grid point). Metadata:\n    the grid best fit, the 1D profile-likelihood intervals (Delta chi^2 <= 1)\n    on Delta N_eff and Omega_b h^2, and N_eff. Pass the CSV to plot_bbn_grid.\n    HEAVY: every Delta N_eff != 0 point re-solves the thermal history (~4-10 s\n    per point on one laptop core; the default 8 x 4 grid takes ~1-2 min, a\n    30 x 15 grid ~30 min serial). With set_dispatch(\"polaris\"|\"perlmutter\")\n    it runs as ONE facility job using every core of a node. Grid size is\n    capped at 1200 points.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory where the grid CSV is written.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "omega_b_h2_min": {
+     "default": 0.019,
+     "description": "Lowest Omega_b h^2 on the grid.",
+     "maximum": 0.05,
+     "minimum": 0.005,
+     "title": "Omega B H2 Min",
+     "type": "number"
+    },
+    "omega_b_h2_max": {
+     "default": 0.026,
+     "description": "Highest Omega_b h^2 on the grid.",
+     "maximum": 0.05,
+     "minimum": 0.005,
+     "title": "Omega B H2 Max",
+     "type": "number"
+    },
+    "n_omega_b": {
+     "default": 8,
+     "description": "Grid points in Omega_b h^2.",
+     "maximum": 60,
+     "minimum": 3,
+     "title": "N Omega B",
+     "type": "integer"
+    },
+    "delta_neff_min": {
+     "default": -0.5,
+     "description": "Lowest Delta N_eff on the grid.",
+     "maximum": 3.0,
+     "minimum": -2.0,
+     "title": "Delta Neff Min",
+     "type": "number"
+    },
+    "delta_neff_max": {
+     "default": 1.0,
+     "description": "Highest Delta N_eff on the grid.",
+     "maximum": 3.0,
+     "minimum": -2.0,
+     "title": "Delta Neff Max",
+     "type": "number"
+    },
+    "n_delta_neff": {
+     "default": 4,
+     "description": "Grid points in Delta N_eff.",
+     "maximum": 40,
+     "minimum": 2,
+     "title": "N Delta Neff",
+     "type": "integer"
+    },
+    "tau_n_s": {
+     "default": 878.4,
+     "description": "Neutron lifetime held fixed, seconds.",
+     "maximum": 1000.0,
+     "minimum": 800.0,
+     "title": "Tau N S",
+     "type": "number"
+    },
+    "observables": {
+     "default": [
+      "D_H_x1e5",
+      "Yp_BBN"
+     ],
+     "description": "Measured abundances in the chi^2 (deuterium pins Omega_b h^2, helium pins N_eff).",
+     "items": {
+      "enum": [
+       "D_H_x1e5",
+       "Yp_BBN"
+      ],
+      "type": "string"
+     },
+     "minItems": 1,
+     "title": "Observables",
+     "type": "array"
+    },
+    "cmb_prior": {
+     "default": false,
+     "description": "Add the Planck Omega_b h^2 = 0.02237 +- 0.00015 as a Gaussian prior (BBN+CMB constraint on N_eff).",
+     "title": "Cmb Prior",
+     "type": "boolean"
+    },
+    "n_workers": {
+     "default": 1,
+     "description": "Local worker processes (0 = every core, 1 = serial). Ignored under HPC dispatch, which always uses every core of the node.",
+     "maximum": 256,
+     "minimum": 0,
+     "title": "N Workers",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "plot_bbn_grid",
+  "server": "bbn",
+  "description": "Plot the BBN Omega_b h^2 x Delta N_eff constraint from a scan_bbn_grid CSV.\n\n    Use after scan_bbn_grid. Draws the 68% and 95% joint contours (Delta\n    chi^2 = 2.30, 6.18), the grid best fit, the Planck CMB Omega_b h^2 band\n    and the Standard Model line Delta N_eff = 0 (N_eff = 3.044). Contours use\n    the same spline-interpolated abundances as scan_bbn_grid's intervals.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "grid_file": {
+     "description": "CSV written by scan_bbn_grid.",
+     "minLength": 1,
+     "title": "Grid File",
+     "type": "string"
+    },
+    "output_dir": {
+     "description": "Directory where the PNG (and PDF) is written.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "save_pdf": {
+     "default": false,
+     "description": "Also write a vector PDF next to the PNG.",
+     "title": "Save Pdf",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "grid_file",
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "bbn__auth_status",
+  "server": "bbn",
+  "description": "Report the facility sign-in state THIS server sees for its own\n    HPC dispatch (ALCF and NERSC).\n\n    Call this before set_dispatch to a remote site, or when one of this\n    server's remote calls fails with an auth error. It says nothing about\n    the facility servers' own tokens - ask those servers directly. Sign-in\n    happens outside this server (hep-genesis auth CLIs or the desktop app's\n    HPC panel); tokens are re-read on every call.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  }
+ },
+ {
+  "name": "bbn__set_dispatch",
+  "server": "bbn",
+  "description": "Set where THIS server's heavy tools execute: 'local' (this machine),\n    'polaris' (ALCF) or 'perlmutter' (NERSC).\n\n    Affects only this server's heavy (dispatchable) tools - never other\n    servers' dispatch state. Remote sites run each heavy call as one facility\n    job (staging + queue + walltime: minutes, not seconds) and need facility\n    sign-in - check with auth_status first. Light tools (listing, plotting,\n    small reads) always run locally. Optional artifact_dir sets where\n    produced files are fetched back to. Returns the active configuration.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "site": {
+     "title": "Site",
+     "type": "string"
+    },
+    "artifact_dir": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Artifact Dir"
+    }
+   },
+   "required": [
+    "site"
+   ]
+  }
+ },
+ {
+  "name": "bbn__get_dispatch",
+  "server": "bbn",
+  "description": "Report where THIS server's heavy tools currently execute.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  }
+ },
+ {
+  "name": "check_sterile_nu_sbl_anomaly",
+  "server": "sbbn",
+  "description": "Assess the BEST short-baseline sterile neutrino (\u0394m\u00b2 = 1.3 eV\u00b2, sin\u00b22\u03b8 = 0.42) against BBN and Planck N_eff.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  }
+ },
+ {
+  "name": "predict_sterile_nu_grid",
+  "server": "sbbn",
+  "description": "Predict sterile-neutrino observables for MANY points in one call (max 400).\n\n    Same physics as predict_sterile_nu; returns a compact inline table\n    (Delta N_eff, Omega_s h^2, BBN Delta chi^2 and verdict, overclosure,\n    lifetime, regime) and a CSV with every column. Use for benchmark\n    tables, mass or mixing sweeps, and Delta N_eff-vs-parameter curves.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "masses_eV": {
+     "description": "Masses in eV",
+     "items": {
+      "type": "number"
+     },
+     "maxItems": 100,
+     "minItems": 1,
+     "title": "Masses Ev",
+     "type": "array"
+    },
+    "sin2_2thetas": {
+     "description": "Mixings sin^2(2 theta)",
+     "items": {
+      "type": "number"
+     },
+     "maxItems": 100,
+     "minItems": 1,
+     "title": "Sin2 2Thetas",
+     "type": "array"
+    },
+    "combine": {
+     "default": "product",
+     "description": "'product' = every mass with every mixing; 'zip' = pair the lists element-wise (benchmark points)",
+     "enum": [
+      "product",
+      "zip"
+     ],
+     "title": "Combine",
+     "type": "string"
+    },
+    "mechanism": {
+     "default": "DW",
+     "enum": [
+      "DW",
+      "SF"
+     ],
+     "title": "Mechanism",
+     "type": "string"
+    },
+    "lepton_asymmetry": {
+     "default": 0.001,
+     "exclusiveMinimum": 0,
+     "maximum": 0.1,
+     "title": "Lepton Asymmetry",
+     "type": "number"
+    },
+    "output_dir": {
+     "default": "output",
+     "description": "Directory for output files (default: the client's project output dir, else ./output)",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    }
+   },
+   "required": [
+    "masses_eV",
+    "sin2_2thetas"
+   ]
+  }
+ },
+ {
+  "name": "list_cmb_datasets",
+  "server": "cmb",
+  "description": "List the public datasets this server exposes. Call this first.\n\n    Products are grouped as catalogs (object-level data), summary statistics\n    (measurements with covariance) and published results (chains / parameter\n    constraints, for comparison only). Build analyses on catalogs and summary\n    statistics. Each entry also gives access (bundled vs downloaded on first\n    use) and which tools read it.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only datasets offering this kind of product: 'catalog', 'summary_statistic' or 'published_result'. null = all.",
+     "title": "Kind"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "fetch_cmb_chain",
+  "server": "cmb",
+  "description": "[Published result - for comparison only] Published result, comparison only: download and extract ONE published MCMC chain (never the 11 GB grid).\n\nReturns the getdist chain root path (pass to analyze_chain / plot_triangle) and the\nparameter list. First call downloads into the cache; later calls are instant.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the chain summary JSON.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "chain": {
+     "default": "planck_pr3",
+     "description": "planck_pr3 = Planck 2018 base_plikHM_TTTEEE_lowl_lowE_lensing (65 MB zip); act_dr6_lite / p_act_lite = ACT DR6 LCDM (5-7 MB).",
+     "enum": [
+      "planck_pr3",
+      "act_dr6_lite",
+      "p_act_lite"
+     ],
+     "title": "Chain",
+     "type": "string"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "analyze_chain",
+  "server": "cmb",
+  "description": "[Published result - for comparison only] Published result, comparison only: getdist marginal statistics (mean, std, 68/95%) of a PUBLISHED chain.\n\nUse only to compare against your own fit of maps / bandpowers; never feed these numbers into\na fit as a measurement or prior.\n\nHeavy: downloads/extracts the chain on first use. With set_dispatch('polaris'|\n'perlmutter') it runs as one facility job (the node downloads the archive itself).\nSanity check (Planck 2018): H0 67.36+-0.54, omegam 0.3153+-0.0073, sigma8 0.8111+-0.0060.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for chain_stats JSON/CSV.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "chain": {
+     "default": "planck_pr3",
+     "description": "Which public chain.",
+     "enum": [
+      "planck_pr3",
+      "act_dr6_lite",
+      "p_act_lite"
+     ],
+     "title": "Chain",
+     "type": "string"
+    },
+    "params": {
+     "default": [
+      "H0",
+      "omegam",
+      "sigma8",
+      "S8",
+      "ns",
+      "ombh2",
+      "omch2",
+      "tau",
+      "logA"
+     ],
+     "description": "Short names: H0, omegam, sigma8, S8, ns, ombh2, omch2, tau, logA, theta.",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1,
+     "title": "Params",
+     "type": "array"
+    },
+    "ignore_rows": {
+     "anyOf": [
+      {
+       "exclusiveMaximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Burn-in fraction; default per chain (Planck 0: pre-removed; ACT 0.3).",
+     "title": "Ignore Rows"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "plot_triangle",
+  "server": "cmb",
+  "description": "[Published result - for comparison only] Published result, comparison only: getdist triangle plot (68/95% contours) of published CMB chains.\n\nOverlay planck_pr3 with act_dr6_lite to show the Planck-vs-ACT LCDM agreement.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the PNG.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "chains": {
+     "default": [
+      "planck_pr3"
+     ],
+     "description": "1-3 chains to overlay.",
+     "items": {
+      "enum": [
+       "planck_pr3",
+       "act_dr6_lite",
+       "p_act_lite"
+      ],
+      "type": "string"
+     },
+     "maxItems": 3,
+     "minItems": 1,
+     "title": "Chains",
+     "type": "array"
+    },
+    "params": {
+     "default": [
+      "H0",
+      "omegam",
+      "sigma8",
+      "ns"
+     ],
+     "description": "Short names (see analyze_chain).",
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 8,
+     "minItems": 2,
+     "title": "Params",
+     "type": "array"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "compute_lcdm_theory_spectrum",
+  "server": "cmb",
+  "description": "Compute a lensed LCDM TT/TE/EE/BB + lensing-potential theory spectrum to CSV.\n\n    Model computation: with camb and YOUR parameters this is your own model for\n    fitting the bandpowers. Uses camb (optional dependency, lazily imported; or a facility\n    node via set_dispatch). Without camb and without params it falls back to the bundled\n    Planck 2018 published best-fit theory file (ell<=2508) - that is a published result\n    (comparison only), flagged in metadata.model_source; say so when reporting. Pass the CSV as theory_file to\n    plot_cmb_spectra / compute_cmb_residuals / plot_lensing_spectrum.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the theory CSV.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "params": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "type": "number"
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "LCDM parameters: ombh2, omch2, cosmomc_theta (or H0), tau, logA (or As), ns, mnu. Missing -> Planck 2018 best fit. Requires camb.",
+     "title": "Params"
+    },
+    "lmax": {
+     "default": 3000,
+     "description": "Maximum multipole (ACT needs ~6500).",
+     "maximum": 9000,
+     "minimum": 100,
+     "title": "Lmax",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "fetch_bao_measurements",
+  "server": "galaxy",
+  "description": "Fetch BAO distance measurements for a survey and write to CSV.\n\n    Use this first to get the data. Returns redshifts, DM/rd, DH/rd, DV/rd\n    values, errors (diagonal of covariance), and the full covariance as a\n    separate file. DES Y6 (angular BAO, D_M/r_d only) is non-Gaussian: the\n    row gives the profile minimum and Delta chi2 = 1 half-width; use\n    fetch_des_y6_bao_likelihood for the full chi2(alpha) table.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for output files.",
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "desi_dr2",
+     "description": "BAO dataset key: desi_dr2, desi_dr1, eboss_dr16, eboss_dr16_qso, boss_dr12, boss_dr12_bao, sixdf, sdss_mgs, des_y6, des_y6_nodesi",
+     "title": "Dataset",
+     "type": "string"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "fit_bao_cosmology",
+  "server": "galaxy",
+  "description": "Fit BAO data for Om, H0*rd (LCDM) or Om, H0*rd, w0, wa (w0waCDM).\n\n    This is a HEAVY tool (chi-squared grid scan). Can be dispatched to HPC.\n    Several datasets can be combined (independent blocks: block-diagonal\n    covariance); DES Y6 enters through its exact non-Gaussian chi2(alpha)\n    profile. DES Y6 overlaps the DESI footprint: for DESI DR1/DR2 joint fits\n    prefer 'des_y6_nodesi' (DESI-DR1-tiles removed); 'des_y6' + DESI is\n    returned with a warning.\n    Optional Gaussian priors from CMB or supernovae can be applied.\n    Sanity: DESI DR2 BAO-only LCDM should give Om ~ 0.297, H0*rd ~ 101.5.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for output files.",
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "desi_dr2",
+     "description": "BAO dataset key, or comma-separated keys to combine (e.g. 'desi_dr2,des_y6_nodesi')",
+     "title": "Dataset",
+     "type": "string"
+    },
+    "fit_w0wa": {
+     "default": false,
+     "description": "If True, fit w0waCDM instead of LCDM",
+     "title": "Fit W0Wa",
+     "type": "boolean"
+    },
+    "cmb_prior": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "JSON: {\"Om\":[mean,sigma],\"H0rd\":[mean,sigma]} or null",
+     "title": "Cmb Prior"
+    },
+    "sn_prior": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "JSON: {\"w0\":[mean,sigma],\"wa\":[mean,sigma]} or null",
+     "title": "Sn Prior"
+    },
+    "n_grid": {
+     "default": 80,
+     "description": "Grid resolution per parameter",
+     "maximum": 200,
+     "minimum": 20,
+     "title": "N Grid",
+     "type": "integer"
+    },
+    "datasets": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "List of BAO dataset keys to combine (overrides `dataset`), e.g. ['desi_dr2','des_y6']",
+     "title": "Datasets"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "fetch_sn_sample",
+  "server": "sn",
+  "description": "Download (first use) and tidy one SN Ia Hubble diagram with its FULL stat+sys covariance.\n\n    Use this first: it writes `<dataset>_hd.csv` (cid, survey, z, zhel, mu, mu_err_diag,\n    is_calibrator) and `<dataset>_cov.npy` (the matching sub-covariance in mag^2, same row\n    order). Every other tool can take the dataset name directly, but the CSV is what you\n    hand to plotting or external codes. Union3 is a 22-node binned (compressed) Hubble\n    diagram - there is no public per-SN Union3 table.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the CSV + covariance .npy.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "pantheonplus | des5yr | union3 | des_dovekie (see list_sn_datasets).",
+     "enum": [
+      "pantheonplus",
+      "des5yr",
+      "union3",
+      "des_dovekie"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "zmin": {
+     "anyOf": [
+      {
+       "maximum": 3.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Keep z_HD > zmin. None = release standard (Pantheon+ 0.01, others 0).",
+     "title": "Zmin"
+    },
+    "zmax": {
+     "default": 10.0,
+     "description": "Keep z_HD <= zmax.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 10.0,
+     "title": "Zmax",
+     "type": "number"
+    },
+    "calibrators": {
+     "default": "include",
+     "description": "Pantheon+ Cepheid-host calibrators (IS_CALIBRATOR=1): include | exclude | only. Other samples have none.",
+     "enum": [
+      "include",
+      "exclude",
+      "only"
+     ],
+     "title": "Calibrators",
+     "type": "string"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "fit_sn_cosmology",
+  "server": "sn",
+  "description": "Fit flat LCDM / wCDM / w0waCDM to one SN sample on a grid (+ Nelder-Mead refinement).\n\n    Use for SN-only cosmology: full stat+sys covariance, offset M/H0 marginalised\n    analytically, flat priors over the grid. Writes `<tag>_summary.json` (best fit, chi2,\n    1D marginal mean/sd/68/95%), `<tag>_1d_<p>.csv` and `<tag>_2d_<a>_<b>.csv` (posterior,\n    profile chi2 and in_68/in_95 HPD flags) for plot_sn_contours. Heavy: w0wacdm with\n    the default 41^3 grid on Pantheon+ takes a few minutes locally. When set_dispatch\n    points at an HPC site it runs as one facility job (kernel sn.kernels.fit_sn_cosmology).\n    SN alone barely constrain w0wa; expect posteriors hitting prior edges (flagged).\n    Sanity: Pantheon+ lcdm Om = 0.334 +- 0.018 (Brout+22); DES-SN5YR 0.352 +- 0.017.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for summary JSON + marginal/contour CSVs.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "dataset": {
+     "default": "pantheonplus",
+     "description": "SN sample.",
+     "enum": [
+      "pantheonplus",
+      "des5yr",
+      "union3",
+      "des_dovekie"
+     ],
+     "title": "Dataset",
+     "type": "string"
+    },
+    "model": {
+     "default": "lcdm",
+     "description": "lcdm (flat, Om) | wcdm (flat, Om+w) | w0wacdm (flat CPL, Om+w0+wa).",
+     "enum": [
+      "lcdm",
+      "wcdm",
+      "w0wacdm"
+     ],
+     "title": "Model",
+     "type": "string"
+    },
+    "zmin": {
+     "anyOf": [
+      {
+       "maximum": 3.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "z cut (None = release standard: Pantheon+ 0.01).",
+     "title": "Zmin"
+    },
+    "zmax": {
+     "default": 10.0,
+     "description": "Upper z cut.",
+     "exclusiveMinimum": 0.0,
+     "maximum": 10.0,
+     "title": "Zmax",
+     "type": "number"
+    },
+    "calibrators": {
+     "default": "include",
+     "description": "Pantheon+ calibrators include | exclude | only.",
+     "enum": [
+      "include",
+      "exclude",
+      "only"
+     ],
+     "title": "Calibrators",
+     "type": "string"
+    },
+    "n_grid": {
+     "default": 0,
+     "description": "Grid points per parameter (0 = 401/121/41 by model).",
+     "maximum": 801,
+     "minimum": 0,
+     "title": "N Grid",
+     "type": "integer"
+    },
+    "Om_range": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "[lo, hi] flat prior on Om (default [0.05, 0.65]).",
+     "title": "Om Range"
+    },
+    "w_range": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "[lo, hi] prior on w (wcdm; default [-2, -0.3]).",
+     "title": "W Range"
+    },
+    "w0_range": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "[lo, hi] prior on w0 (default [-2, 0]).",
+     "title": "W0 Range"
+    },
+    "wa_range": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "[lo, hi] prior on wa (default [-6, 3]).",
+     "title": "Wa Range"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "read_text_file",
+  "server": "hep-research-aid",
+  "description": "Read and return the contents of a text file (a PDF's text is extracted).\n\nReturns:\n    File contents as a string",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "filepath": {
+     "type": "string",
+     "description": "Path to the text file to read"
+    }
+   },
+   "required": [
+    "filepath"
+   ]
+  }
+ },
+ {
+  "name": "list_files",
+  "server": "hep-research-aid",
+  "description": "List all files in a directory.\n\nReturns:\n    String listing all files in the directory",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "directory": {
+     "type": "string",
+     "description": "Directory path to list (defaults to current directory)"
+    }
+   },
+   "required": []
+  }
+ }
+]

@@ -1,0 +1,612 @@
+Attached 15 tool(s) — callable from your next turn:
+[
+ {
+  "name": "describe_bbn_inputs",
+  "server": "bbn",
+  "description": "Explain the physics inputs, observables, and workflow of the BBN tools.\n\n    Use this tool first. It lists the three tunable parameters (baryon\n    density, extra relativistic species, neutron lifetime), the measured\n    primordial abundances the predictions are compared against, and the\n    classic questions these tools can answer \u2014 the CMB/BBN concordance test,\n    counting light particle species via N_eff, the neutron-lifetime puzzle,\n    and the lithium problem.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  }
+ },
+ {
+  "name": "compute_bbn_abundances",
+  "server": "bbn",
+  "description": "Predict the primordial light-element abundances (BBN) at one input point.\n\n    Runs the full 63-reaction PRyMordial network and returns N_eff, the\n    helium-4 mass fraction Yp, D/H, He3/H and Li7/H, each compared with the\n    measured primordial values (pull in sigma, measurement and nuclear-rate\n    errors in quadrature). To explore a range, call scan_bbn_parameter once\n    instead of calling this repeatedly.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "omega_b_h2": {
+     "default": 0.02237,
+     "description": "Physical baryon density Omega_b h^2 (CMB: 0.02237).",
+     "maximum": 0.05,
+     "minimum": 0.005,
+     "title": "Omega B H2",
+     "type": "number"
+    },
+    "delta_neff": {
+     "default": 0.0,
+     "description": "Extra relativistic species beyond the SM (0 = none; SM N_eff = 3.044). An INPUT here \u2014 get model-specific values from the model's own server.",
+     "maximum": 3.0,
+     "minimum": -2.0,
+     "title": "Delta Neff",
+     "type": "number"
+    },
+    "tau_n_s": {
+     "default": 878.4,
+     "description": "Neutron lifetime in seconds (PDG average: 878.4).",
+     "maximum": 1000.0,
+     "minimum": 800.0,
+     "title": "Tau N S",
+     "type": "number"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "scan_bbn_grid",
+  "server": "bbn",
+  "description": "Joint BBN constraint on baryon density and dark radiation: Omega_b h^2 x Delta N_eff grid.\n\n    Use for \"how many relativistic species does BBN allow?\" questions. Runs\n    PRyMordial (12-reaction network) at every grid point, builds chi^2 against\n    the measured D/H and/or Yp (measurement and nuclear-rate errors in\n    quadrature, optionally with the Planck Omega_b h^2 prior) and writes a\n    CSV (scan_bbn_parameter columns + chi2, one row per grid point). Metadata:\n    the grid best fit, the 1D profile-likelihood intervals (Delta chi^2 <= 1)\n    on Delta N_eff and Omega_b h^2, and N_eff. Pass the CSV to plot_bbn_grid.\n    HEAVY: every Delta N_eff != 0 point re-solves the thermal history (~4-10 s\n    per point on one laptop core; the default 8 x 4 grid takes ~1-2 min, a\n    30 x 15 grid ~30 min serial). With set_dispatch(\"polaris\"|\"perlmutter\")\n    it runs as ONE facility job using every core of a node. Grid size is\n    capped at 1200 points.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory where the grid CSV is written.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "omega_b_h2_min": {
+     "default": 0.019,
+     "description": "Lowest Omega_b h^2 on the grid.",
+     "maximum": 0.05,
+     "minimum": 0.005,
+     "title": "Omega B H2 Min",
+     "type": "number"
+    },
+    "omega_b_h2_max": {
+     "default": 0.026,
+     "description": "Highest Omega_b h^2 on the grid.",
+     "maximum": 0.05,
+     "minimum": 0.005,
+     "title": "Omega B H2 Max",
+     "type": "number"
+    },
+    "n_omega_b": {
+     "default": 8,
+     "description": "Grid points in Omega_b h^2.",
+     "maximum": 60,
+     "minimum": 3,
+     "title": "N Omega B",
+     "type": "integer"
+    },
+    "delta_neff_min": {
+     "default": -0.5,
+     "description": "Lowest Delta N_eff on the grid.",
+     "maximum": 3.0,
+     "minimum": -2.0,
+     "title": "Delta Neff Min",
+     "type": "number"
+    },
+    "delta_neff_max": {
+     "default": 1.0,
+     "description": "Highest Delta N_eff on the grid.",
+     "maximum": 3.0,
+     "minimum": -2.0,
+     "title": "Delta Neff Max",
+     "type": "number"
+    },
+    "n_delta_neff": {
+     "default": 4,
+     "description": "Grid points in Delta N_eff.",
+     "maximum": 40,
+     "minimum": 2,
+     "title": "N Delta Neff",
+     "type": "integer"
+    },
+    "tau_n_s": {
+     "default": 878.4,
+     "description": "Neutron lifetime held fixed, seconds.",
+     "maximum": 1000.0,
+     "minimum": 800.0,
+     "title": "Tau N S",
+     "type": "number"
+    },
+    "observables": {
+     "default": [
+      "D_H_x1e5",
+      "Yp_BBN"
+     ],
+     "description": "Measured abundances in the chi^2 (deuterium pins Omega_b h^2, helium pins N_eff).",
+     "items": {
+      "enum": [
+       "D_H_x1e5",
+       "Yp_BBN"
+      ],
+      "type": "string"
+     },
+     "minItems": 1,
+     "title": "Observables",
+     "type": "array"
+    },
+    "cmb_prior": {
+     "default": false,
+     "description": "Add the Planck Omega_b h^2 = 0.02237 +- 0.00015 as a Gaussian prior (BBN+CMB constraint on N_eff).",
+     "title": "Cmb Prior",
+     "type": "boolean"
+    },
+    "n_workers": {
+     "default": 1,
+     "description": "Local worker processes (0 = every core, 1 = serial). Ignored under HPC dispatch, which always uses every core of the node.",
+     "maximum": 256,
+     "minimum": 0,
+     "title": "N Workers",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "fit_bbn_baryon_density",
+  "server": "bbn",
+  "description": "Fit the baryon density preferred by BBN abundances and compare with the CMB.\n\n    Builds chi^2(Omega_b h^2) from an omega_b_h2 scan against the chosen\n    measured abundances (measurement and nuclear-rate errors in quadrature),\n    reports the best fit with its 1-sigma interval, and its tension with the\n    Planck value \u2014 the BBN/CMB concordance test in one number. The fit holds\n    delta_neff and tau_n_s at the values the scan was run with (in metadata).",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "scan_file": {
+     "description": "CSV from scan_bbn_parameter with parameter='omega_b_h2'; the range must bracket the minimum (e.g. 0.010-0.032).",
+     "minLength": 1,
+     "title": "Scan File",
+     "type": "string"
+    },
+    "observables": {
+     "default": [
+      "D_H_x1e5",
+      "Yp_BBN"
+     ],
+     "description": "Measured abundances in the chi^2: deuterium is the precision baryometer; helium is a weak cross-check.",
+     "items": {
+      "enum": [
+       "D_H_x1e5",
+       "Yp_BBN"
+      ],
+      "type": "string"
+     },
+     "minItems": 1,
+     "title": "Observables",
+     "type": "array"
+    }
+   },
+   "required": [
+    "scan_file"
+   ]
+  }
+ },
+ {
+  "name": "scan_bbn_parameter",
+  "server": "bbn",
+  "description": "Scan one BBN input and tabulate all light-element abundances to CSV.\n\n    One tool for the three classic scans: baryon density (the Schramm plot\n    and the BBN baryometer), Delta N_eff (BBN as a counter of light species),\n    neutron lifetime (the bottle-vs-beam puzzle). The other two inputs are\n    held at the given fixed values, recorded in the CSV header; every scan\n    gets its own file name, so scans at different fixed values coexist and\n    overlay in plot_bbn_scan. Columns: omega_b_h2, eta10, delta_neff, Neff,\n    tau_n_s, Yp_BBN, D_H_x1e5, He3_H_x1e5, Li7_H_x1e10. Uses the 12-reaction\n    network (abundances within ~0.2% of the full one). Takes ~10-90 s.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory where output files are written.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "parameter": {
+     "description": "Which input to vary: 'omega_b_h2' (baryon density \u2014 the Schramm plot; needed by fit_bbn_baryon_density), 'delta_neff' (dark radiation; each point re-solves the thermal history, ~10 s, max 9 points), or 'tau_n_s' (neutron lifetime).",
+     "enum": [
+      "omega_b_h2",
+      "delta_neff",
+      "tau_n_s"
+     ],
+     "title": "Parameter",
+     "type": "string"
+    },
+    "range_min": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Lower end of the scan. Default: 0.010 (omega_b_h2), -1 (delta_neff), 866 (tau_n_s).",
+     "title": "Range Min"
+    },
+    "range_max": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Upper end. Default: 0.032 (omega_b_h2), 2 (delta_neff), 896 (tau_n_s).",
+     "title": "Range Max"
+    },
+    "n_points": {
+     "default": 9,
+     "description": "Scan points (caps: 30 omega_b_h2, 9 delta_neff, 25 tau_n_s).",
+     "maximum": 30,
+     "minimum": 3,
+     "title": "N Points",
+     "type": "integer"
+    },
+    "omega_b_h2": {
+     "default": 0.02237,
+     "description": "Baryon density held fixed when another parameter is scanned.",
+     "maximum": 0.05,
+     "minimum": 0.005,
+     "title": "Omega B H2",
+     "type": "number"
+    },
+    "delta_neff": {
+     "default": 0.0,
+     "description": "Delta N_eff held fixed when another parameter is scanned.",
+     "maximum": 3.0,
+     "minimum": -2.0,
+     "title": "Delta Neff",
+     "type": "number"
+    },
+    "tau_n_s": {
+     "default": 878.4,
+     "description": "Neutron lifetime held fixed when another parameter is scanned.",
+     "maximum": 1000.0,
+     "minimum": 800.0,
+     "title": "Tau N S",
+     "type": "number"
+    }
+   },
+   "required": [
+    "output_dir",
+    "parameter"
+   ]
+  }
+ },
+ {
+  "name": "predict_sterile_nu",
+  "server": "sbbn",
+  "description": "Predict everything ONE sterile neutrino (m_s, sin\u00b22\u03b8) produces and its constraints.\n\n    Returns Delta N_eff and relic density, the BBN abundances it implies\n    (Yp, D/H, Li7; PRyMordial-calibrated fit) with Delta chi^2 vs the SM and\n    a 95% verdict, the radiative-decay X-ray line and lifetime, the\n    free-streaming length, and a regime flag \u2014 for m_s >= ~1 MeV the BBN\n    numbers ignore decay injection and are NOT constraints. For more than\n    a couple of points use predict_sterile_nu_grid (one call, one table).",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "m_s_eV": {
+     "description": "Sterile neutrino mass in eV (1.14 = BEST; 7100 = 3.5 keV line)",
+     "exclusiveMinimum": 0,
+     "maximum": 10000000000.0,
+     "title": "M S Ev",
+     "type": "number"
+    },
+    "sin2_2theta": {
+     "description": "Mixing sin^2(2 theta)",
+     "exclusiveMinimum": 0,
+     "maximum": 1.0,
+     "title": "Sin2 2Theta",
+     "type": "number"
+    },
+    "mechanism": {
+     "default": "DW",
+     "description": "'DW' (Dodelson-Widrow, non-resonant) or 'SF' (Shi-Fuller, resonant; its Delta N_eff is a heuristic)",
+     "enum": [
+      "DW",
+      "SF"
+     ],
+     "title": "Mechanism",
+     "type": "string"
+    },
+    "lepton_asymmetry": {
+     "default": 0.001,
+     "description": "Lepton asymmetry L (SF only)",
+     "exclusiveMinimum": 0,
+     "maximum": 0.1,
+     "title": "Lepton Asymmetry",
+     "type": "number"
+    },
+    "omega_b_h2": {
+     "default": 0.02237,
+     "description": "Baryon density (Planck 2018: 0.02237)",
+     "maximum": 0.0257,
+     "minimum": 0.019,
+     "title": "Omega B H2",
+     "type": "number"
+    },
+    "tau_n": {
+     "default": 878.4,
+     "description": "Neutron lifetime [s]",
+     "maximum": 890.4,
+     "minimum": 866.4,
+     "title": "Tau N",
+     "type": "number"
+    }
+   },
+   "required": [
+    "m_s_eV",
+    "sin2_2theta"
+   ]
+  }
+ },
+ {
+  "name": "check_sterile_nu_sbl_anomaly",
+  "server": "sbbn",
+  "description": "Assess the BEST short-baseline sterile neutrino (\u0394m\u00b2 = 1.3 eV\u00b2, sin\u00b22\u03b8 = 0.42) against BBN and Planck N_eff.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  }
+ },
+ {
+  "name": "fetch_cmb_chain",
+  "server": "cmb",
+  "description": "[Published result - for comparison only] Published result, comparison only: download and extract ONE published MCMC chain (never the 11 GB grid).\n\nReturns the getdist chain root path (pass to analyze_chain / plot_triangle) and the\nparameter list. First call downloads into the cache; later calls are instant.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the chain summary JSON.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "chain": {
+     "default": "planck_pr3",
+     "description": "planck_pr3 = Planck 2018 base_plikHM_TTTEEE_lowl_lowE_lensing (65 MB zip); act_dr6_lite / p_act_lite = ACT DR6 LCDM (5-7 MB).",
+     "enum": [
+      "planck_pr3",
+      "act_dr6_lite",
+      "p_act_lite"
+     ],
+     "title": "Chain",
+     "type": "string"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "analyze_chain",
+  "server": "cmb",
+  "description": "[Published result - for comparison only] Published result, comparison only: getdist marginal statistics (mean, std, 68/95%) of a PUBLISHED chain.\n\nUse only to compare against your own fit of maps / bandpowers; never feed these numbers into\na fit as a measurement or prior.\n\nHeavy: downloads/extracts the chain on first use. With set_dispatch('polaris'|\n'perlmutter') it runs as one facility job (the node downloads the archive itself).\nSanity check (Planck 2018): H0 67.36+-0.54, omegam 0.3153+-0.0073, sigma8 0.8111+-0.0060.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for chain_stats JSON/CSV.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "chain": {
+     "default": "planck_pr3",
+     "description": "Which public chain.",
+     "enum": [
+      "planck_pr3",
+      "act_dr6_lite",
+      "p_act_lite"
+     ],
+     "title": "Chain",
+     "type": "string"
+    },
+    "params": {
+     "default": [
+      "H0",
+      "omegam",
+      "sigma8",
+      "S8",
+      "ns",
+      "ombh2",
+      "omch2",
+      "tau",
+      "logA"
+     ],
+     "description": "Short names: H0, omegam, sigma8, S8, ns, ombh2, omch2, tau, logA, theta.",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1,
+     "title": "Params",
+     "type": "array"
+    },
+    "ignore_rows": {
+     "anyOf": [
+      {
+       "exclusiveMaximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Burn-in fraction; default per chain (Planck 0: pre-removed; ACT 0.3).",
+     "title": "Ignore Rows"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "list_files",
+  "server": "hep-research-aid",
+  "description": "List all files in a directory.\n\nReturns:\n    String listing all files in the directory",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "directory": {
+     "type": "string",
+     "description": "Directory path to list (defaults to current directory)"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "read_text_file",
+  "server": "hep-research-aid",
+  "description": "Read and return the contents of a text file (a PDF's text is extracted).\n\nReturns:\n    File contents as a string",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "filepath": {
+     "type": "string",
+     "description": "Path to the text file to read"
+    }
+   },
+   "required": [
+    "filepath"
+   ]
+  }
+ },
+ {
+  "name": "web_search",
+  "server": "local",
+  "description": "Search web for scientific info. NOT quotable - use only to find arxiv IDs.\n\n    Args:\n        query: Search terms, e.g. \"galaxy cluster cool core entropy threshold\"\n\n    Returns:\n        Search results as text. Use arxiv IDs found here with other tools.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "title": "Query",
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  }
+ },
+ {
+  "name": "read_arxiv_chunk",
+  "server": "local",
+  "description": "Read a chunk of a text file (a saved paper, a run output). Use to find exact quotes for cite().\n\n    Args:\n        filepath: Path to the text file (e.g. a paper saved by read_arxiv_paper, or a run output)\n        start: Character position to start reading (default 0)\n        length: Number of characters to read (default 10000)\n\n    Returns:\n        Text chunk with position info. If has_more=true, call again with next start.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "filepath": {
+     "title": "Filepath",
+     "type": "string"
+    },
+    "start": {
+     "default": 0,
+     "title": "Start",
+     "type": "integer"
+    },
+    "length": {
+     "default": 10000,
+     "title": "Length",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "filepath"
+   ]
+  }
+ },
+ {
+  "name": "compare_with_published_constraints",
+  "server": "cmb",
+  "description": "[Published result - for comparison only] Published result, comparison only: whisker plot of PUBLISHED H0, S8, Omega_m, n_s (sigma8) constraints.\n\nEvery entry is a published inference product (chains or tables) across CMB experiments\nand late-time probes - for the final \"compare with published\" step of an analysis.\n\nEvery point is either a getdist analysis of a public chain (marked 'chain') or a\npublished table value with its citation. Reports the Gaussian tension of each entry vs\nthe reference: (x - x_ref) / sqrt(s^2 + s_ref^2) - e.g. SH0ES vs Planck H0 ~ 4.9 sigma.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "output_dir": {
+     "description": "Directory for the PNG + CSV.",
+     "minLength": 1,
+     "title": "Output Dir",
+     "type": "string"
+    },
+    "params": {
+     "default": [
+      "H0",
+      "S8",
+      "omegam",
+      "ns"
+     ],
+     "description": "Parameters for whisker panels.",
+     "items": {
+      "enum": [
+       "H0",
+       "S8",
+       "omegam",
+       "ns",
+       "sigma8"
+      ],
+      "type": "string"
+     },
+     "minItems": 1,
+     "title": "Params",
+     "type": "array"
+    },
+    "chains": {
+     "default": [],
+     "description": "Chains to analyse live with getdist ([] = published tables only). Planck chain needs a 65 MB download.",
+     "items": {
+      "enum": [
+       "planck_pr3",
+       "act_dr6_lite",
+       "p_act_lite"
+      ],
+      "type": "string"
+     },
+     "title": "Chains",
+     "type": "array"
+    },
+    "include_published": {
+     "default": true,
+     "description": "Add the cited published table entries (Planck, SPT-3G D1, ACT DR6, CMB-SPA, SH0ES, DES, KiDS).",
+     "title": "Include Published",
+     "type": "boolean"
+    },
+    "reference": {
+     "default": "Planck 2018 (TT,TE,EE+lowE+lensing)",
+     "description": "Entry to measure tensions against (n-sigma, Gaussian).",
+     "title": "Reference",
+     "type": "string"
+    }
+   },
+   "required": [
+    "output_dir"
+   ]
+  }
+ },
+ {
+  "name": "list_cmb_datasets",
+  "server": "cmb",
+  "description": "List the public datasets this server exposes. Call this first.\n\n    Products are grouped as catalogs (object-level data), summary statistics\n    (measurements with covariance) and published results (chains / parameter\n    constraints, for comparison only). Build analyses on catalogs and summary\n    statistics. Each entry also gives access (bundled vs downloaded on first\n    use) and which tools read it.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only datasets offering this kind of product: 'catalog', 'summary_statistic' or 'published_result'. null = all.",
+     "title": "Kind"
+    }
+   },
+   "required": []
+  }
+ }
+]

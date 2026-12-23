@@ -466,6 +466,56 @@ def build_cases(env, run_dir: Path, profile: str = "core"):
                 f"Report deep {idx}: {topic['title']}", 900)
         return cases
 
+    if profile == "frontier":
+        # 10-day frontier ramp (2026-12-23 → 2027-01-02): ONE research-level,
+        # multi-server (+HPC) question per run, three passes on the same board:
+        # deep run -> adversarial referee -> synthesis + report.
+        sys.path.insert(0, str(SCRIPTS))
+        import frontier_topics as FT
+        slot = int(os.environ.get("HG_FRONTIER_SLOT", "0"))
+        day0 = datetime(2026, 12, 23)
+        k = (datetime.now() - day0).days * 2 + slot
+        if os.environ.get("HG_FRONTIER_TOPIC"):
+            topic = next(t for t in FT.TOPICS if t["slug"] == os.environ["HG_FRONTIER_TOPIC"])
+        else:
+            topic = FT.TOPICS[k % len(FT.TOPICS)]
+        rnd = 1 + (k // len(FT.TOPICS))
+        proj = f"frontier-{topic['slug']}"
+        chat = f"r{rnd}"
+        srv = FT.server_args(topic["servers"], SCRIPTS) + f" --servers hep-research-aid={DOM}"
+        hpc_flag = ""
+        if topic.get("hpc"):
+            srv += (" --servers alcf-tools=module:hep_genesis.iri.alcf.mcp_server"
+                    " --servers nersc-tools=module:hep_genesis.iri.nersc.mcp_server")
+            hpc_flag = " --allow-hpc"
+        q = topic["query"].replace('"', "'")
+        if rnd > 1:
+            q = ("ROUND %d on this project. Earlier rounds' reports are under this project's reports/ folder; "
+                 "read them first (list_files / read the latest report .md or .tex), state their headline "
+                 "conclusions, then go materially BEYOND them: tighter numbers, a new probe, or a refutation. "
+                 % rnd) + q
+        if topic.get("hpc"):
+            q += (" HPC: you MAY dispatch heavy scans to a facility (set_dispatch polaris or perlmutter, debug "
+                  "queue, <=2 nodes, <=30 min) - check auth_status first; if dispatch fails, record the exact "
+                  "error as a dead end and continue locally with a coarser grid.")
+        fmt = dict(title=topic["title"], kill=topic["kill"])
+        add(f"X1-{topic['slug']}", "research",
+            f'"{q}" --project {proj} --chat {chat} {srv}{hpc_flag} '
+            '--max-waves 4 --workers 5 --max-tool-calls 160 --wall-clock 90',
+            f"Frontier deep run (r{rnd}): {topic['title']}", 6600)
+        p2 = FT.PASS2.format(**fmt).replace('"', "'")
+        add(f"X2-{topic['slug']}-adversarial", "research",
+            f'"{p2}" --project {proj} --chat {chat} {srv}{hpc_flag} '
+            '--max-waves 3 --workers 4 --max-tool-calls 100 --wall-clock 60',
+            f"Frontier adversarial referee pass: {topic['title']}", 5700)
+        add(f"X3-{topic['slug']}-synthesis", "research",
+            f'"{FT.PASS3.format(**fmt)}" --project {proj} --chat {chat} {srv}{hpc_flag} '
+            '--max-waves 2 --workers 3 --max-tool-calls 60 --wall-clock 40',
+            f"Frontier synthesis + abstract: {topic['title']}", 5400)
+        add(f"X4-report", "cli", f"--report --project {proj} --chat {chat}",
+            f"Frontier PDF report: {topic['title']}", 1200)
+        return cases
+
     if profile == "combo":
         topic = pick_topic()
         proj = f"ramp-combo-{topic['slug']}"
@@ -737,7 +787,7 @@ def append_issues(run_id, metas):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default="core",
-                    choices=["smoke", "core", "research", "research-deep", "combo", "features", "desc", "cosmo"])
+                    choices=["smoke", "core", "research", "research-deep", "combo", "features", "desc", "cosmo", "frontier"])
     ap.add_argument("--date-suffix", default=None,
                     help="e.g. 'am' to make runs/2026-10-16-am-core/'")
     ap.add_argument("--chat-suffix", default=None,
