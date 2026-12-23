@@ -1350,8 +1350,11 @@ Clean run — no flags.
 - transcript: runs/2026-12-23-s0-frontier/cases/X3-neff-tension-bridge-synthesis.out
 
 - Diagnosis (cron review 2026-12-23 07:00): harness limit, not an app crash.
-  X3 ran with `--wall-clock 40`. Two local 195-point BBN grids (1236 s and
-  1276 s) were in flight, so wave 1 ended at 3131 s with
+  X3 ran with `--wall-clock 40`. Two local 195-point BBN grids ran back to
+  back (starts 05:20:54 and 05:41:30; 1236 s and 1276 s, 2512 s together,
+  more than the 2400 s wall clock on their own). The second grid recomputed
+  the same abundances with only the prior term changed. Wave 1 ended at
+  3131 s with
   `stop:budget: wall clock of 40 min used`. The run then entered the report
   and honesty phases and the harness killed it at 3300 s (rc=124).
 - Consequence: X3 wrote findings f-080 to f-091 to the board but no final
@@ -1363,12 +1366,23 @@ Clean run — no flags.
   5400 s. I did not see the value used at run time; the 3300.0 s duration in
   the case meta is the only evidence of it.
 - HPC in this run: no facility job was submitted. Server-side `set_dispatch`
-  failed (#31), the client pack route failed (#30), and X3 did not try because
-  `nersc-tools__auth_status` reported Globus Connect Personal disconnected at
-  05:19 (it had reported connected at 03:33). GCP restarted at about 07:10 and
+  failed (#31) and the client pack route failed (#30) in X1. X3 did not try
+  the pack route at all. Its own note says it launched the local grids
+  without submitting, and adds that `nersc-tools__auth_status` reported
+  Globus Connect Personal disconnected at 05:19 (it had reported connected at
+  03:33); which of the two was the cause is not stated. GCP restarted by the
+  cron review at about 07:10 and
   `gcp_local.status()` then returned connected. The Globus Transfer 403 was
   not reached in this run; it was last seen at 02:39-02:40 in
   runs/2026-12-23-hpc-smoke on both Polaris and Perlmutter.
 - Model flake, twice: `post_finding` called with empty arguments (pydantic
   "Field required" for claim and evidence_tool_call_ids), d-07 and d-18.
+- Mirror hygiene, found during this review: the sync commit of 2026-12-23
+  (31604c8) added 12 arXiv full-text `.txt` files under `projects/*/runs/*/`
+  (e.g. `runs/261223_024303/1807.06209.txt`), and 92 such files were already
+  tracked. The documented rule excludes arXiv PDFs/TXTs under
+  `projects/*/runs/*`; `.gitignore` covers `arxiv_papers/`, `downloads/` and
+  `*.pdf` but not these `.txt` files. Left as is (private repo, public
+  papers); needs a `.gitignore` rule plus `git rm --cached` if the rule is
+  meant to hold.
 
