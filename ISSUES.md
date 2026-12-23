@@ -1282,3 +1282,12 @@ Clean run — no flags.
 
 - transcript: runs/2026-12-22-gpt5-auto-research-deep/cases/R2b-gaia-cmd-followup.out
 
+
+## 2026-12-22-combo — 2 pass / 1 flagged
+
+### C1-multi-server-research — Research with 4 servers: Primordial BBN yields across Neff, eta, tau_n
+
+- rc=1, duration=60.5s, note: nonzero exit rc=1
+
+- transcript: runs/2026-12-22-combo/cases/C1-multi-server-research.out
+
